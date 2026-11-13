@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>歼-20 威龙 · 展示台</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --bg2: #eaeef3;
+    --panel: #ffffff;
+    --line: #d5dde6;
+    --text: #1b2531;
+    --muted: #5f7186;
+    --red: #c8102e;
+    --gold: #9a7722;
+    --hud: #0b7d68;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    overflow-x: hidden;
+  }
+  /* ============ 导航 ============ */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 13px 5vw;
+    background: rgba(255,255,255,.88);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .logo { display: flex; align-items: center; gap: 12px; font-weight: 700; letter-spacing: 2px; }
+  .logo .mark {
+    width: 34px; height: 34px; border: 2px solid var(--red);
+    display: grid; place-items: center; color: var(--red);
+    font-size: 12px; font-weight: 800; transform: skewX(-8deg);
+  }
+  .nav-links { display: flex; gap: 26px; font-size: 14px; }
+  .nav-links a { color: var(--muted); text-decoration: none; transition: color .2s; letter-spacing: 1px; }
+  .nav-links a:hover { color: var(--red); }
+  @media (max-width: 760px) { .nav-links { display: none; } }
+
+  /* ============ HERO ============ */
+  .hero {
+    position: relative; min-height: 90vh;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 0 5vw 9vh;
+    background: url("images/formation.png") center 40% / cover no-repeat;
+  }
+  .hero::before {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(20,28,38,.30) 0%, rgba(20,28,38,.10) 42%, rgba(244,246,249,1) 100%);
+  }
+  .hero > * { position: relative; }
+  .hero .tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    color: #eaf4f1; font-size: 13px; letter-spacing: 4px; margin-bottom: 18px;
+    text-shadow: 0 1px 6px rgba(10,20,30,.6);
+  }
+  .hero .tag::before { content: ""; width: 26px; height: 1px; background: #eaf4f1; }
+  .hero h1 {
+    font-size: clamp(56px, 10vw, 130px); line-height: 1;
+    font-weight: 800; letter-spacing: 6px;
+    color: #ffffff; text-shadow: 0 2px 18px rgba(10,20,30,.55);
+  }
+  .hero h1 .en {
+    display: block; font-size: clamp(15px, 2vw, 22px); font-weight: 400;
+    color: #e3ebf3; letter-spacing: 8px; margin-top: 14px;
+  }
+  .hero .sub { max-width: 600px; margin-top: 22px; line-height: 1.9; font-size: 15px; color: #33404f; }
+  .hero-stats { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+  .chip {
+    border: 1px solid var(--line); background: rgba(255,255,255,.92);
+    padding: 10px 18px; font-size: 13px; color: var(--muted);
+    box-shadow: 0 2px 10px rgba(27,37,49,.06);
+  }
+  .chip b { color: var(--red); font-size: 16px; margin-right: 6px; font-family: Consolas, monospace; }
+
+  /* ============ 通用区块 ============ */
+  section { padding: 90px 5vw; }
+  .sec-head { display: flex; align-items: baseline; gap: 18px; margin-bottom: 14px; }
+  .sec-head .no { font-family: Consolas, monospace; color: var(--red); font-size: 14px; letter-spacing: 2px; }
+  .sec-head h2 { font-size: clamp(26px, 3.6vw, 40px); letter-spacing: 4px; font-weight: 700; }
+  .sec-desc { color: var(--muted); max-width: 660px; line-height: 1.9; font-size: 14.5px; margin-bottom: 40px; }
+
+  /* ============ 3D 结构透视台 ============ */
+  .stage-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .stage-bar button, .stage-bar a {
+    background: var(--panel); color: var(--text); border: 1px solid var(--line);
+    padding: 9px 16px; font-size: 13px; cursor: pointer; letter-spacing: 1px;
+    text-decoration: none; font-family: inherit; transition: all .2s;
+    box-shadow: 0 2px 8px rgba(27,37,49,.06);
+  }
+  .stage-bar button:hover, .stage-bar a:hover { border-color: var(--hud); color: var(--hud); }
+  .stage-bar .hint { margin-left: auto; color: var(--muted); font-size: 12px; letter-spacing: .5px; }
+  #stage-frame {
+    position: relative; width: 100%; aspect-ratio: 16 / 9;
+    border: 1px solid var(--line); background: #f3f2ee; overflow: hidden;
+    box-shadow: 0 4px 24px rgba(27,37,49,.08);
+  }
+  #stage-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+  #stage-frame.full {
+    position: fixed; inset: 0; z-index: 300;
+    width: 100vw; height: 100vh; aspect-ratio: auto; border: 0;
+  }
+  .btn-close {
+    position: fixed; top: 16px; right: 18px; z-index: 310; display: none;
+    background: rgba(255,255,255,.95); color: var(--text); border: 1px solid var(--line);
+    padding: 9px 16px; font-size: 13px; cursor: pointer; font-family: inherit;
+    box-shadow: 0 3px 14px rgba(27,37,49,.18);
+  }
+  .cut-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 22px; }
+  .cut-item {
+    position: relative; overflow: hidden; cursor: pointer; aspect-ratio: 16 / 9;
+    border: 1px solid var(--line); background: #fff; box-shadow: 0 2px 12px rgba(27,37,49,.07);
+  }
+  .cut-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s; }
+  .cut-item:hover img { transform: scale(1.06); }
+  .cut-cap {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 10px 9px;
+    background: linear-gradient(transparent, rgba(16,24,34,.88));
+    font-size: 12px; letter-spacing: .5px; color: #f0f4f8; text-align: center;
+  }
+  .cut-note { margin-top: 14px; color: var(--muted); font-size: 13px; line-height: 1.9; }
+  @media (max-width: 900px) { .cut-strip { grid-template-columns: repeat(2, 1fr); } .stage-bar .hint { margin-left: 0; } }
+
+  /* ============ 图库 ============ */
+  .gallery { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
+  .g-item {
+    position: relative; overflow: hidden; cursor: pointer;
+    border: 1px solid var(--line); background: var(--panel);
+    box-shadow: 0 2px 12px rgba(27,37,49,.07);
+  }
+  .g-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s; }
+  .g-item:hover img { transform: scale(1.06); }
+  .g-cap {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 14px 12px;
+    background: linear-gradient(transparent, rgba(16,24,34,.85));
+    font-size: 13px; letter-spacing: 1px; color: #f0f4f8;
+  }
+  .g-cap small { display: block; color: #b9c6d4; font-size: 11px; margin-top: 3px; letter-spacing: 2px; }
+  .g-item.wide { grid-column: span 3; aspect-ratio: 16/9; }
+  .g-item.tall { grid-column: span 2; aspect-ratio: 4/3; }
+  @media (max-width: 860px) {
+    .gallery { grid-template-columns: repeat(2, 1fr); }
+    .g-item.wide, .g-item.tall { grid-column: span 2; }
+  }
+  /* 灯箱 */
+  #lightbox {
+    position: fixed; inset: 0; z-index: 200; background: rgba(240,244,248,.94);
+    display: none; place-items: center; cursor: zoom-out;
+  }
+  #lightbox.show { display: grid; }
+  #lightbox img { max-width: 92vw; max-height: 86vh; border: 1px solid var(--line); box-shadow: 0 10px 50px rgba(27,37,49,.3); }
+  #lightbox p { position: absolute; bottom: 26px; color: var(--muted); font-size: 13px; letter-spacing: 2px; }
+
+  /* ============ 参数 ============ */
+  .spec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .spec-card { border: 1px solid var(--line); background: var(--panel); padding: 26px 24px; box-shadow: 0 2px 12px rgba(27,37,49,.06); }
+  .spec-card h3 {
+    font-size: 15px; letter-spacing: 3px; color: var(--gold);
+    padding-bottom: 14px; margin-bottom: 6px; border-bottom: 1px dashed var(--line);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .spec-card h3::before { content: "◆"; font-size: 10px; color: var(--red); }
+  .spec-row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 11px 0; border-bottom: 1px solid rgba(213,221,230,.6); font-size: 14px;
+  }
+  .spec-row:last-child { border-bottom: none; }
+  .spec-row .k { color: var(--muted); }
+  .spec-row .v { font-family: Consolas, monospace; color: var(--text); font-size: 14.5px; text-align: right; }
+  .spec-row .v em { color: var(--hud); font-style: normal; font-size: 11px; margin-left: 4px; }
+
+  /* ============ 型号谱系 ============ */
+  .variant-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .v-card {
+    border: 1px solid var(--line); background: var(--panel);
+    padding: 24px; box-shadow: 0 2px 12px rgba(27,37,49,.06);
+    position: relative; overflow: hidden;
+  }
+  .v-card::before { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 3px; background: var(--red); }
+  .v-card .v-tag {
+    display: inline-block; font-family: Consolas, monospace; font-size: 12px;
+    color: #fff; background: var(--red); padding: 3px 10px; letter-spacing: 2px; margin-bottom: 12px;
+  }
+  .v-card .v-tag.alt { background: var(--hud); }
+  .v-card h4 { font-size: 17px; letter-spacing: 2px; margin-bottom: 10px; }
+  .v-card p { color: var(--muted); font-size: 13.5px; line-height: 1.85; }
+  .v-card .v-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .v-card .v-meta span {
+    font-size: 12px; color: var(--muted); border: 1px solid var(--line);
+    padding: 4px 10px; background: var(--bg);
+  }
+
+  /* ============ 实战表现 ============ */
+  .combat-wrap { display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; }
+  @media (max-width: 900px) { .combat-wrap { grid-template-columns: 1fr; } }
+  .combat-main {
+    border: 1px solid var(--line); background: var(--panel); padding: 28px;
+    box-shadow: 0 2px 12px rgba(27,37,49,.06);
+  }
+  .combat-main h3 { font-size: 17px; letter-spacing: 2px; margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
+  .combat-main h3::before { content: "◆"; font-size: 10px; color: var(--red); }
+  .combat-main p { color: #3d4d60; font-size: 14px; line-height: 2; margin-bottom: 12px; }
+  .combat-main .alert {
+    margin-top: 16px; border-left: 3px solid var(--gold);
+    background: #fbf6e9; padding: 14px 16px; font-size: 13px; color: #6d5c25; line-height: 1.9;
+  }
+  .combat-list { display: flex; flex-direction: column; gap: 12px; }
+  .c-item {
+    border: 1px solid var(--line); background: var(--panel); padding: 18px 20px;
+    box-shadow: 0 2px 10px rgba(27,37,49,.05);
+    display: flex; gap: 14px; align-items: flex-start;
+  }
+  .c-item .year {
+    font-family: Consolas, monospace; color: var(--red); font-size: 13px;
+    white-space: nowrap; padding-top: 2px; min-width: 74px;
+  }
+  .c-item h4 { font-size: 14.5px; letter-spacing: 1px; margin-bottom: 5px; }
+  .c-item p { color: var(--muted); font-size: 13px; line-height: 1.8; }
+
+  /* ============ 时间线 ============ */
+  .timeline { position: relative; max-width: 760px; margin-left: 12px; }
+  .timeline::before { content: ""; position: absolute; left: 0; top: 6px; bottom: 6px; width: 1px; background: #c3cfdb; }
+  .t-item { position: relative; padding: 0 0 38px 34px; }
+  .t-item:last-child { padding-bottom: 0; }
+  .t-item::before {
+    content: ""; position: absolute; left: -5px; top: 5px;
+    width: 9px; height: 9px; background: var(--red); transform: rotate(45deg);
+  }
+  .t-item .year { font-family: Consolas, monospace; color: var(--red); font-size: 15px; letter-spacing: 2px; margin-bottom: 6px; }
+  .t-item h4 { font-size: 16px; letter-spacing: 1px; margin-bottom: 6px; }
+  .t-item p { color: var(--muted); font-size: 13.5px; line-height: 1.8; }
+
+  /* ============ 底部 ============ */
+  footer { border-top: 1px solid var(--line); padding: 34px 5vw; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; color: var(--muted); font-size: 12.5px; letter-spacing: 1px; background: var(--bg2); }
+
+  ::-webkit-scrollbar { width: 10px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: #c3cfdb; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo"><div class="mark">歼20</div><span>威龙展示台</span></div>
+  <div class="nav-links">
+    <a href="#stage-sec">3D 结构透视</a>
+    <a href="#gallery-sec">多角度图集</a>
+    <a href="#spec-sec">性能参数</a>
+    <a href="#variant-sec">型号谱系</a>
+    <a href="#combat-sec">实战表现</a>
+    <a href="#timeline-sec">发展历程</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="tag">CHENGDU J-20 · MIGHTY DRAGON</div>
+  <h1>歼-20<span class="en">威 龙 · 中 国 第 五 代 隐 身 战 斗 机</span></h1>
+  <p class="sub">由成都飞机工业集团研制的双发重型隐身战斗机，采用单座双发、全内置弹舱设计的五代机布局。鸭翼 + 三角翼 + 外倾双垂尾的气动构型，兼顾隐身性能与超音速机动能力。2017 年正式服役，是空军夺取制空权的骨干装备。</p>
+  <div class="hero-stats">
+    <div class="chip"><b>20.3m</b>机长</div>
+    <div class="chip"><b>13.0m</b>翼展</div>
+    <div class="chip"><b>Ma 2.0</b>最大速度</div>
+    <div class="chip"><b>20,000m</b>实用升限</div>
+    <div class="chip"><b>2011</b>首飞年份</div>
+  </div>
+</header>
+
+<!-- 3D 展示 -->
+<section id="stage-sec">
+  <div class="sec-head"><span class="no">01 / INTERACTIVE</span><h2>3D 结构透视台</h2></div>
+  <p class="sec-desc">内嵌「歼-20 · 结构透视」3D 拆解控制台：10 个子系统可单独查看，支持拆解程度、鸭翼 / 襟副翼 / 垂尾 / 起落架 / 弹舱 / 尾喷的独立调节，以及实体 / 透视 / 剖面三种显示模式与自动导览。</p>
+  <div class="stage-bar">
+    <button id="btn-full">⛶ 全屏控制台</button>
+    <a href="teardown.html" target="_blank" rel="noopener">↗ 新窗口打开</a>
+    <span class="hint">拖拽旋转 · 滚轮缩放 · 点击左侧子系统 · 空格暂停 · H 隐藏界面 · R 重置</span>
+  </div>
+  <div id="stage-frame">
+    <iframe src="teardown.html" title="歼-20 3D 结构透视台" loading="lazy" allowfullscreen></iframe>
+  </div>
+  <button id="btn-close" class="btn-close">✕ 退出全屏（ESC）</button>
+
+  <div class="cut-strip">
+    <div class="cut-item" data-cap="结构透视台 · 整体界面"><img src="images/teardown-preview.png" alt="结构透视台整体界面"><div class="cut-cap">整体界面</div></div>
+    <div class="cut-item" data-cap="外形闭合 · 隐身构型"><img src="images/struct-closed.png" alt="外形闭合状态"><div class="cut-cap">闭合构型</div></div>
+    <div class="cut-item" data-cap="内置弹舱开启 · 透视模式"><img src="images/struct-bay.png" alt="弹舱开启"><div class="cut-cap">弹舱开启</div></div>
+    <div class="cut-item" data-cap="顶部剖视 · 内部结构"><img src="images/struct-section.png" alt="顶部剖视"><div class="cut-cap">顶部剖视</div></div>
+    <div class="cut-item" data-cap="环绕视角 · 全机检视"><img src="images/struct-orbit.png" alt="环绕视角"><div class="cut-cap">环绕检视</div></div>
+  </div>
+  <p class="cut-note">↑ 结构透视台五种状态预览，点击可放大。控制台为完全自包含的 3D 页面，无需联网即可运行。</p>
+</section>
+
+<!-- 图库 -->
+<section id="gallery-sec" style="background: var(--bg2);">
+  <div class="sec-head"><span class="no">02 / GALLERY</span><h2>多角度图集</h2></div>
+  <p class="sec-desc">覆盖地面停放、正面进气道、顶部翼面布局、座舱细节、弹舱开启、双座型、编队与航展飞行等十个关键观察位。点击图片查看大图。</p>
+  <div class="gallery">
+    <div class="g-item wide" data-cap="侧面轮廓 · 停机坪状态"><img src="images/side.png" alt="侧面轮廓"><div class="g-cap">侧面轮廓<small>SIDE PROFILE · 停机坪状态</small></div></div>
+    <div class="g-item wide" data-cap="正面视角 · DSI 进气道"><img src="images/front.png" alt="正面视角"><div class="g-cap">正面视角<small>FRONT VIEW · DSI 进气道</small></div></div>
+    <div class="g-item tall" data-cap="顶部俯视 · 翼面布局"><img src="images/top.png" alt="顶部俯视"><div class="g-cap">顶部俯视<small>TOP VIEW · 翼面布局</small></div></div>
+    <div class="g-item tall" data-cap="高空巡航 · 金色时刻"><img src="images/flight.png" alt="高空巡航"><div class="g-cap">高空巡航<small>IN FLIGHT · 金色时刻</small></div></div>
+    <div class="g-item wide" data-cap="座舱细节 · 前机身特写"><img src="images/cockpit.png" alt="座舱细节"><div class="g-cap">座舱细节<small>COCKPIT DETAIL · 前机身特写</small></div></div>
+    <div class="g-item wide" data-cap="主弹舱开启 · 霹雳-15 挂载"><img src="images/bay.png" alt="弹舱开启"><div class="g-cap">主弹舱开启<small>WEAPONS BAY · 霹雳-15 挂载</small></div></div>
+    <div class="g-item wide" data-cap="歼-20S 双座型 · 串列座舱"><img src="images/j20s.png" alt="双座型"><div class="g-cap">歼-20S 双座型<small>TWIN-SEAT VARIANT · 串列座舱</small></div></div>
+    <div class="g-item wide" data-cap="三机编队 · 制空阵型"><img src="images/formation.png" alt="编队飞行"><div class="g-cap">三机编队<small>FORMATION · 制空阵型</small></div></div>
+    <div class="g-item tall" data-cap="珠海航展 · 高速通场"><img src="images/zhuhai.png" alt="航展飞行"><div class="g-cap">珠海航展<small>AIRSHOW · 高速通场</small></div></div>
+    <div class="g-item tall" data-cap="加力起飞 · 尾喷焰"><img src="images/afterburner.png" alt="加力起飞"><div class="g-cap">加力起飞<small>AFTERBURNER · 尾喷焰</small></div></div>
+  </div>
+</section>
+
+<!-- 参数 -->
+<section id="spec-sec">
+  <div class="sec-head"><span class="no">03 / SPECIFICATIONS</span><h2>性能参数</h2></div>
+  <p class="sec-desc">以下数据综合公开资料整理，仅供参考展示。</p>
+  <div class="spec-grid">
+    <div class="spec-card">
+      <h3>基本尺寸</h3>
+      <div class="spec-row"><span class="k">机长</span><span class="v">20.3 m</span></div>
+      <div class="spec-row"><span class="k">翼展</span><span class="v">13.0 m</span></div>
+      <div class="spec-row"><span class="k">机高</span><span class="v">4.45 m</span></div>
+      <div class="spec-row"><span class="k">乘员</span><span class="v">1 人<em>双座型 2 人</em></span></div>
+      <div class="spec-row"><span class="k">气动布局</span><span class="v">鸭翼·三角翼·外倾双垂尾</span></div>
+    </div>
+    <div class="spec-card">
+      <h3>飞行性能</h3>
+      <div class="spec-row"><span class="k">最大速度</span><span class="v">≈ Ma 2.0</span></div>
+      <div class="spec-row"><span class="k">实用升限</span><span class="v">20,000 m</span></div>
+      <div class="spec-row"><span class="k">最大航程</span><span class="v">≈ 5,500 km</span></div>
+      <div class="spec-row"><span class="k">作战半径</span><span class="v">≈ 2,000 km</span></div>
+      <div class="spec-row"><span class="k">最大过载</span><span class="v">9 G</span></div>
+    </div>
+    <div class="spec-card">
+      <h3>动力与重量</h3>
+      <div class="spec-row"><span class="k">发动机</span><span class="v">2 × 涡扇-10C<em>批次换装涡扇-15</em></span></div>
+      <div class="spec-row"><span class="k">最大推力</span><span class="v">2 × ≈14 吨级</span></div>
+      <div class="spec-row"><span class="k">空重</span><span class="v">≈ 19 t</span></div>
+      <div class="spec-row"><span class="k">最大起飞重量</span><span class="v">≈ 37 t</span></div>
+      <div class="spec-row"><span class="k">超音速巡航</span><span class="v">具备</span></div>
+    </div>
+    <div class="spec-card">
+      <h3>航电与武器</h3>
+      <div class="spec-row"><span class="k">雷达</span><span class="v">有源相控阵 AESA</span></div>
+      <div class="spec-row"><span class="k">主弹舱</span><span class="v">霹雳-15 × 4<em>中远程空空导弹</em></span></div>
+      <div class="spec-row"><span class="k">侧弹舱</span><span class="v">霹雳-10 × 2<em>红外格斗弹</em></span></div>
+      <div class="spec-row"><span class="k">对地能力</span><span class="v">内置精确制导武器</span></div>
+      <div class="spec-row"><span class="k">传感器融合</span><span class="v">EOTS / 分布式孔径</span></div>
+    </div>
+    <div class="spec-card">
+      <h3>身份档案</h3>
+      <div class="spec-row"><span class="k">北约代号</span><span class="v">Mighty Dragon（威龙）</span></div>
+      <div class="spec-row"><span class="k">制造商</span><span class="v">成都飞机工业集团</span></div>
+      <div class="spec-row"><span class="k">首飞时间</span><span class="v">2011-01-11</span></div>
+      <div class="spec-row"><span class="k">公开亮相</span><span class="v">2016 珠海航展</span></div>
+      <div class="spec-row"><span class="k">正式服役</span><span class="v">2017 年</span></div>
+    </div>
+    <div class="spec-card">
+      <h3>隐身设计</h3>
+      <div class="spec-row"><span class="k">进气道</span><span class="v">无附面层隔道超音速进气道</span></div>
+      <div class="spec-row"><span class="k">弹舱</span><span class="v">全内置 · 隐身外形优先</span></div>
+      <div class="spec-row"><span class="k">蒙皮</span><span class="v">锯齿化舱门 · 隐身涂层</span></div>
+      <div class="spec-row"><span class="k">垂尾</span><span class="v">大外倾角双垂尾</span></div>
+      <div class="spec-row"><span class="k">鸭翼</span><span class="v">全动鸭翼 · 超音速配平</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 型号谱系 -->
+<section id="variant-sec" style="background: var(--bg2);">
+  <div class="sec-head"><span class="no">04 / VARIANTS</span><h2>公开型号谱系</h2></div>
+  <p class="sec-desc">从验证机到「完全体」，歼-20 的公开型号按技术状态可划分为以下几个批次。</p>
+  <div class="variant-grid">
+    <div class="v-card">
+      <span class="v-tag alt">2011 - 2014</span>
+      <h4>验证机批次（2001 / 2002 号机）</h4>
+      <p>技术验证阶段的原型机，采用俄制 AL-31FN 过渡动力，主要验证隐身外形、鸭翼三角翼布局与飞行品质。2011 年 1 月 11 日首飞的即为 2001 号机。</p>
+      <div class="v-meta"><span>AL-31FN 动力</span><span>气动验证</span><span>深灰色涂装</span></div>
+    </div>
+    <div class="v-card">
+      <span class="v-tag alt">2014 - 2017</span>
+      <h4>原型机批次（2011 - 2017 号机）</h4>
+      <p>整体化生产的工程原型机，机头换装 AESA 雷达，动力逐步换装涡扇-10B，侧弹舱、龙勃透镜等细节定型，为量产型铺路。</p>
+      <div class="v-meta"><span>涡扇-10B</span><span>AESA 雷达</span><span>弹舱定型</span></div>
+    </div>
+    <div class="v-card">
+      <span class="v-tag">2017 - 至今</span>
+      <h4>量产型 歼-20</h4>
+      <p>2017 年正式服役并进入批量生产，换装涡扇-10C 国产动力，采用低可视度涂装，陆续列装多个战区航空兵旅，形成战斗值班能力。</p>
+      <div class="v-meta"><span>涡扇-10C</span><span>低可视涂装</span><span>批量列装</span></div>
+    </div>
+    <div class="v-card">
+      <span class="v-tag">2023 - 至今</span>
+      <h4>歼-20A「完全体」</h4>
+      <p>换装涡扇-15「峨眉」发动机的深度改型，推力大幅提升，具备真正意义的超音速巡航能力，机身局部随动力系统优化调整，被视为达到设计终极状态的批次。</p>
+      <div class="v-meta"><span>涡扇-15 峨眉</span><span>超音速巡航</span><span>终极状态</span></div>
+    </div>
+    <div class="v-card">
+      <span class="v-tag">2021 - 至今</span>
+      <h4>歼-20S 双座型</h4>
+      <p>全球首款双座五代机，串列双座布局。后座飞行员被广泛认为承担无人机僚机指挥与体系节点职能，开创「有人机 + 忠诚僚机」作战新形态。</p>
+      <div class="v-meta"><span>串列双座</span><span>指挥僚机</span><span>全球首款</span></div>
+    </div>
+    <div class="v-card">
+      <span class="v-tag alt">未来</span>
+      <h4>持续改进方向</h4>
+      <p>公开信息指向自适应变循环发动机、无人机协同作战（攻击-11 等僚机）、更强的分布式光电与网络化作战能力，型号谱系仍在延展。</p>
+      <div class="v-meta"><span>变循环发动机</span><span>忠诚僚机</span><span>体系协同</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 实战表现 -->
+<section id="combat-sec">
+  <div class="sec-head"><span class="no">05 / COMBAT RECORD</span><h2>实战与任务表现</h2></div>
+  <p class="sec-desc">先说结论：歼-20 至今没有公开的实战交战记录，但已形成实战化战备能力，多次公开执行高等级任务。</p>
+  <div class="combat-wrap">
+    <div class="combat-main">
+      <h3>官方公开的任务表现</h3>
+      <p><b>无实战战果，但有真实对抗。</b>截至目前，歼-20 未参与过公开确认的实战交战，也没有战果记录。但官方多次披露其执行一等战备值班、海上方向战巡和高端对抗训练，实战化程度远超「展览品」定位。</p>
+      <p><b>台海方向常态化战巡。</b>自 2020 年起，歼-20 多次被确认参与台海方向的联合战备警巡与「联合利剑」系列演训，官方发布过多批影像资料，是其最接近实战环境的高强度使用。</p>
+      <p><b>体系对抗演习中担任高端对手。</b>歼-20 部队频繁参加红剑、自由空战等体系对抗演习，扮演高端假想敌与踹门力量，公开报道显示其在对抗三代半战机时保持明显优势。</p>
+      <div class="alert">口径说明：本页只整理官方公开发布与权威媒体报道的内容，不采信网络传言。歼-20 的真实对抗细节多数仍处于保密状态。</div>
+    </div>
+    <div class="combat-list">
+      <div class="c-item"><span class="year">2018</span><div><h4>开始担负战斗值班</h4><p>官方报道歼-20 部队开展海上方向实战化训练，正式担负作战值班任务，从「原型展示」转入「战备力量」。</p></div></div>
+      <div class="c-item"><span class="year">2020+</span><div><h4>台海联合战备警巡</h4><p>歼-20 参与台海方向联合战备警巡成为常态化任务，2022 年环台演训、2024 年「联合利剑」演习中均有公开报道。</p></div></div>
+      <div class="c-item"><span class="year">2022</span><div><h4>美军方披露与 F-35 东海接触</h4><p>美国太平洋空军司令威尔斯巴赫公开表示，F-35 与歼-20 曾在东海空域近距接触，并评价歼-20 飞得「相当不错」，这是西方高端对手罕见的一次正面评价。</p></div></div>
+      <div class="c-item"><span class="year">2023+</span><div><h4>体系对抗与边界空情处置</h4><p>歼-20 参与体系化空战演习并公开部分影像；空军多次披露战机夜间查证驱离外军机（未公布具体型号），隐身力量在边界空情中的作用成为公开讨论话题。</p></div></div>
+      <div class="c-item"><span class="year">观察</span><div><h4>尚未有外销与实战出口记录</h4><p>歼-20 未对外出口，也未参与海外军事行动，实战样本全部来自国内演训体系——这一点与 F-22 类似（F-22 同样没有空战战果）。</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 时间线 -->
+<section id="timeline-sec" style="background: var(--bg2);">
+  <div class="sec-head"><span class="no">06 / HISTORY</span><h2>发展历程</h2></div>
+  <p class="sec-desc">从技术验证到批量列装，歼-20 走过了中国战斗机工业跨越式发展的十五年。</p>
+  <div class="timeline">
+    <div class="t-item"><div class="year">2007</div><h4>项目立项</h4><p>五代机验证项目正式立项，成飞承担总体设计，确立隐身、超音速巡航、高机动的核心指标。</p></div>
+    <div class="t-item"><div class="year">2011.01.11</div><h4>首飞成功</h4><p>2001 号验证机在成都完成首飞，中国成为继美、俄之后第三个自主研制五代机的国家。</p></div>
+    <div class="t-item"><div class="year">2016</div><h4>珠海航展公开亮相</h4><p>两架歼-20 在第十一届珠海航展上短时飞行展示，首次公开亮相。</p></div>
+    <div class="t-item"><div class="year">2017</div><h4>正式服役</h4><p>歼-20 正式列装作战部队，中国空军进入隐身战机时代。</p></div>
+    <div class="t-item"><div class="year">2018-2019</div><h4>换装国产动力</h4><p>逐步换装涡扇-10C 发动机，摆脱对过渡动力方案的依赖，产能进入爬坡阶段。</p></div>
+    <div class="t-item"><div class="year">2021</div><h4>双座型首飞</h4><p>歼-20S 双座型验证机曝光，开创双座五代机先例，指向指挥无人僚机的新形态。</p></div>
+    <div class="t-item"><div class="year">2023 至今</div><h4>涡扇-15 完全体</h4><p>换装涡扇-15「峨眉」发动机的批次陆续交付，推力与超巡性能达到设计目标，被称「完全体」。</p></div>
+  </div>
+</section>
+
+<footer>
+  <div>歼-20 威龙展示台 · 军事爱好者系列</div>
+  <div class="warn">* 页面图片为 AI 生成示意图，3D 结构透视模型为公开资料科普示意，参数与型号信息整理自公开资料，仅供航空爱好者交流参考</div>
+</footer>
+
+<!-- 灯箱 -->
+<div id="lightbox"><img src="" alt=""><p></p></div>
+
+<script>
+/* ---------- 3D 控制台全屏切换 ---------- */
+const stageFrame = document.getElementById('stage-frame');
+const btnFull = document.getElementById('btn-full');
+const btnClose = document.getElementById('btn-close');
+function setFull(on) {
+  stageFrame.classList.toggle('full', on);
+  btnFull.textContent = on ? '退出全屏' : '⛶ 全屏控制台';
+  btnClose.style.display = on ? 'block' : 'none';
+  document.body.style.overflow = on ? 'hidden' : '';
+}
+btnFull.addEventListener('click', () => setFull(!stageFrame.classList.contains('full')));
+btnClose.addEventListener('click', () => setFull(false));
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && stageFrame.classList.contains('full')) setFull(false);
+});
+
+/* ---------- 图库 / 结构图集灯箱 ---------- */
+const lightbox = document.getElementById('lightbox');
+const lbImg = lightbox.querySelector('img');
+const lbCap = lightbox.querySelector('p');
+document.querySelectorAll('.g-item, .cut-item').forEach(item => {
+  item.addEventListener('click', () => {
+    lbImg.src = item.querySelector('img').src;
+    lbCap.textContent = item.dataset.cap;
+    lightbox.classList.add('show');
+  });
+});
+lightbox.addEventListener('click', () => lightbox.classList.remove('show'));
+</script>
+</body>
+</html>

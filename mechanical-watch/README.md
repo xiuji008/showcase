@@ -6,6 +6,8 @@
 | --- | --- |
 | ![浅色版桌面截图](shots/light-desktop.png) | ![深色版桌面截图](shots/dark-desktop.png) |
 
+本页由 [Anatomy](https://github.com/wheresryan22/anatomy) 技能生成，技能介绍见 [ANATOMY.md](ANATOMY.md)（含 GitHub 地址 https://github.com/wheresryan22/anatomy、安装与工作流说明）。
+
 ## 快速开始
 
 **看成品**：直接用浏览器打开 `watch-light.html`（浅色）或 `watch.html`（深色）。两个页面完全自包含，无网络请求、无外部依赖、无需构建、无需起服务器，双击即可运行。
@@ -57,6 +59,7 @@ node build.mjs --audit    # 同上，并追加几何自检
 ```
 mechanical-watch/
 ├── README.md              本文件
+├── ANATOMY.md             Anatomy 技能介绍（含 GitHub 地址、安装、工作流、本项目落地说明）
 ├── build.mjs              构建脚本：生成双主题页面 + 几何自检（--audit）
 ├── kit/
 │   └── iso-kit.mjs        等距投影与绘图核心（投影、挤出、线稿、卡片装帧）
@@ -90,7 +93,7 @@ node build.mjs --audit
 
 自检覆盖四对齿轮的啮合中心距与齿顶间隙、轴承柱脚是否落在主板内、摆轮↔擒纵叉轴与擒纵轮↔擒纵叉轴间距、零件总数与高亮件数量，当前输出 `audit passed`。
 
-线端检查与截图脚本属于本机 `anatomy` 技能包，**不在本仓库内**（路径因机器而异）：
+线端检查与截图脚本属于本机 `anatomy` 技能包（[GitHub](https://github.com/wheresryan22/anatomy)，详见 [ANATOMY.md](ANATOMY.md)），**不在本仓库内**（路径因机器而异）：
 
 ```bash
 SKILL="C:/Users/EDY/.workbuddy/skills/anatomy/scripts"
@@ -106,4 +109,4 @@ node "$SKILL/capture.mjs" watch-light.html --out shots/light-escapement.png \
 
 - 这是**教学图解**，不是机芯仿真器：齿形、桥板轮廓与宝石位置为示意，只有节拍、传动比与计时读数是真实物理。
 - 纯等距 SVG，没有管道、线缆或车削件，因此未使用技能包的光线投射审计，改用本图几何的 Node 自检。
-- 页面由 `anatomy`（等距机械图解助手）技能生成，`build.mjs` 头部注释保留了概念映射、真实模型、零件清单、相机与画家顺序的完整设计记录。
+- 页面由 [`anatomy`](https://github.com/wheresryan22/anatomy)（等距机械图解助手，MIT，遵循 [Agent Skills](https://agentskills.io) 格式）技能生成，`build.mjs` 头部注释保留了概念映射、真实模型、零件清单、相机与画家顺序的完整设计记录；技能与本项目生成关系的完整说明见 [ANATOMY.md](ANATOMY.md)。

@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>辽宁舰 · 展示台</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --bg2: #eaeef3;
+    --panel: #ffffff;
+    --line: #d5dde6;
+    --text: #1b2531;
+    --muted: #5f7186;
+    --red: #c8102e;
+    --gold: #9a7722;
+    --hud: #0b7d68;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    overflow-x: hidden;
+  }
+  /* ============ 导航 ============ */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 13px 5vw;
+    background: rgba(255,255,255,.88);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .logo { display: flex; align-items: center; gap: 12px; font-weight: 700; letter-spacing: 2px; }
+  .logo .mark {
+    width: 34px; height: 34px; border: 2px solid var(--red);
+    display: grid; place-items: center; color: var(--red);
+    font-size: 12px; font-weight: 800; transform: skewX(-8deg);
+  }
+  .nav-links { display: flex; gap: 26px; font-size: 14px; }
+  .nav-links a { color: var(--muted); text-decoration: none; transition: color .2s; letter-spacing: 1px; }
+  .nav-links a:hover { color: var(--red); }
+  @media (max-width: 760px) { .nav-links { display: none; } }
+
+  /* ============ HERO ============ */
+  .hero {
+    position: relative; min-height: 90vh;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 0 5vw 9vh;
+    background: url("images/hero.png") center 40% / cover no-repeat;
+  }
+  .hero::before {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(20,28,38,.30) 0%, rgba(20,28,38,.10) 42%, rgba(244,246,249,1) 100%);
+  }
+  .hero > * { position: relative; }
+  .hero .tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    color: #eaf4f1; font-size: 13px; letter-spacing: 4px; margin-bottom: 18px;
+    text-shadow: 0 1px 6px rgba(10,20,30,.6);
+  }
+  .hero .tag::before { content: ""; width: 26px; height: 1px; background: #eaf4f1; }
+  .hero h1 {
+    font-size: clamp(56px, 10vw, 130px); line-height: 1;
+    font-weight: 800; letter-spacing: 6px;
+    color: #ffffff; text-shadow: 0 2px 18px rgba(10,20,30,.55);
+  }
+  .hero h1 .en {
+    display: block; font-size: clamp(15px, 2vw, 22px); font-weight: 400;
+    color: #e3ebf3; letter-spacing: 8px; margin-top: 14px;
+  }
+  .hero .sub { max-width: 600px; margin-top: 22px; line-height: 1.9; font-size: 15px; color: #33404f; }
+  .hero-stats { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+  .chip {
+    border: 1px solid var(--line); background: rgba(255,255,255,.92);
+    padding: 10px 18px; font-size: 13px; color: var(--muted);
+    box-shadow: 0 2px 10px rgba(27,37,49,.06);
+  }
+  .chip b { color: var(--red); font-size: 16px; margin-right: 6px; font-family: Consolas, monospace; }
+
+  /* ============ 通用区块 ============ */
+  section { padding: 90px 5vw; }
+  .sec-head { display: flex; align-items: baseline; gap: 18px; margin-bottom: 14px; }
+  .sec-head .no { font-family: Consolas, monospace; color: var(--red); font-size: 14px; letter-spacing: 2px; }
+  .sec-head h2 { font-size: clamp(26px, 3.6vw, 40px); letter-spacing: 4px; font-weight: 700; }
+  .sec-desc { color: var(--muted); max-width: 660px; line-height: 1.9; font-size: 14.5px; margin-bottom: 40px; }
+
+  /* ============ 3D 结构透视台 ============ */
+  .stage-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .stage-bar button, .stage-bar a {
+    background: var(--panel); color: var(--text); border: 1px solid var(--line);
+    padding: 9px 16px; font-size: 13px; cursor: pointer; letter-spacing: 1px;
+    text-decoration: none; font-family: inherit; transition: all .2s;
+    box-shadow: 0 2px 8px rgba(27,37,49,.06);
+  }
+  .stage-bar button:hover, .stage-bar a:hover { border-color: var(--hud); color: var(--hud); }
+  .stage-bar .hint { margin-left: auto; color: var(--muted); font-size: 12px; letter-spacing: .5px; }
+  #stage-frame {
+    position: relative; width: 100%; aspect-ratio: 16 / 9;
+    border: 1px solid var(--line); background: #f3f2ee; overflow: hidden;
+    box-shadow: 0 4px 24px rgba(27,37,49,.08);
+  }
+  #stage-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+  #stage-frame.full {
+    position: fixed; inset: 0; z-index: 300;
+    width: 100vw; height: 100vh; aspect-ratio: auto; border: 0;
+  }
+  .btn-close {
+    position: fixed; top: 16px; right: 18px; z-index: 310; display: none;
+    background: rgba(255,255,255,.95); color: var(--text); border: 1px solid var(--line);
+    padding: 9px 16px; font-size: 13px; cursor: pointer; font-family: inherit;
+    box-shadow: 0 3px 14px rgba(27,37,49,.18);
+  }
+  .cut-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 22px; }
+  .cut-item {
+    position: relative; overflow: hidden; cursor: pointer; aspect-ratio: 16 / 9;
+    border: 1px solid var(--line); background: #fff; box-shadow: 0 2px 12px rgba(27,37,49,.07);
+  }
+  .cut-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s; }
+  .cut-item:hover img { transform: scale(1.06); }
+  .cut-cap {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 10px 9px;
+    background: linear-gradient(transparent, rgba(16,24,34,.88));
+    font-size: 12px; letter-spacing: .5px; color: #f0f4f8; text-align: center;
+  }
+  .cut-note { margin-top: 14px; color: var(--muted); font-size: 13px; line-height: 1.9; }
+  @media (max-width: 900px) { .cut-strip { grid-template-columns: repeat(2, 1fr); } .stage-bar .hint { margin-left: 0; } }
+
+  /* ============ 图库 ============ */
+  .gallery { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
+  .g-item {
+    position: relative; overflow: hidden; cursor: pointer;
+    border: 1px solid var(--line); background: var(--panel);
+    box-shadow: 0 2px 12px rgba(27,37,49,.07);
+  }
+  .g-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s; }
+  .g-item:hover img { transform: scale(1.06); }
+  .g-cap {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 14px 12px;
+    background: linear-gradient(transparent, rgba(16,24,34,.85));
+    font-size: 13px; letter-spacing: 1px; color: #f0f4f8;
+  }
+  .g-cap small { display: block; color: #b9c6d4; font-size: 11px; margin-top: 3px; letter-spacing: 2px; }
+  .g-item.wide { grid-column: span 3; aspect-ratio: 16/9; }
+  .g-item.tall { grid-column: span 2; aspect-ratio: 4/3; }
+  @media (max-width: 860px) {
+    .gallery { grid-template-columns: repeat(2, 1fr); }
+    .g-item.wide, .g-item.tall { grid-column: span 2; }
+  }
+  /* 灯箱 */
+  #lightbox {
+    position: fixed; inset: 0; z-index: 200; background: rgba(240,244,248,.94);
+    display: none; place-items: center; cursor: zoom-out;
+  }
+  #lightbox.show { display: grid; }
+  #lightbox img { max-width: 92vw; max-height: 86vh; border: 1px solid var(--line); box-shadow: 0 10px 50px rgba(27,37,49,.3); }
+  #lightbox p { position: absolute; bottom: 26px; color: var(--muted); font-size: 13px; letter-spacing: 2px; }
+
+  /* ============ 参数 ============ */
+  .spec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .spec-card { border: 1px solid var(--line); background: var(--panel); padding: 26px 24px; box-shadow: 0 2px 12px rgba(27,37,49,.06); }
+  .spec-card h3 {
+    font-size: 15px; letter-spacing: 3px; color: var(--gold);
+    padding-bottom: 14px; margin-bottom: 6px; border-bottom: 1px dashed var(--line);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .spec-card h3::before { content: "◆"; font-size: 10px; color: var(--red); }
+  .spec-row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 11px 0; border-bottom: 1px solid rgba(213,221,230,.6); font-size: 14px;
+  }
+  .spec-row:last-child { border-bottom: none; }
+  .spec-row .k { color: var(--muted); }
+  .spec-row .v { font-family: Consolas, monospace; color: var(--text); font-size: 14.5px; text-align: right; }
+  .spec-row .v em { color: var(--hud); font-style: normal; font-size: 11px; margin-left: 4px; }
+
+  /* ============ 型号谱系 ============ */
+  .variant-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .v-card {
+    border: 1px solid var(--line); background: var(--panel);
+    padding: 24px; box-shadow: 0 2px 12px rgba(27,37,49,.06);
+    position: relative; overflow: hidden;
+  }
+  .v-card::before { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 3px; background: var(--red); }
+  .v-card .v-tag {
+    display: inline-block; font-family: Consolas, monospace; font-size: 12px;
+    color: #fff; background: var(--red); padding: 3px 10px; letter-spacing: 2px; margin-bottom: 12px;
+  }
+  .v-card .v-tag.alt { background: var(--hud); }
+  .v-card h4 { font-size: 17px; letter-spacing: 2px; margin-bottom: 10px; }
+  .v-card p { color: var(--muted); font-size: 13.5px; line-height: 1.85; }
+  .v-card .v-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .v-card .v-meta span {
+    font-size: 12px; color: var(--muted); border: 1px solid var(--line);
+    padding: 4px 10px; background: var(--bg);
+  }
+
+  /* ============ 实战表现 ============ */
+  .combat-wrap { display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; }
+  @media (max-width: 900px) { .combat-wrap { grid-template-columns: 1fr; } }
+  .combat-main {
+    border: 1px solid var(--line); background: var(--panel); padding: 28px;
+    box-shadow: 0 2px 12px rgba(27,37,49,.06);
+  }
+  .combat-main h3 { font-size: 17px; letter-spacing: 2px; margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
+  .combat-main h3::before { content: "◆"; font-size: 10px; color: var(--red); }
+  .combat-main p { color: #3d4d60; font-size: 14px; line-height: 2; margin-bottom: 12px; }
+  .combat-main .alert {
+    margin-top: 16px; border-left: 3px solid var(--gold);
+    background: #fbf6e9; padding: 14px 16px; font-size: 13px; color: #6d5c25; line-height: 1.9;
+  }
+  .combat-list { display: flex; flex-direction: column; gap: 12px; }
+  .c-item {
+    border: 1px solid var(--line); background: var(--panel); padding: 18px 20px;
+    box-shadow: 0 2px 10px rgba(27,37,49,.05);
+    display: flex; gap: 14px; align-items: flex-start;
+  }
+  .c-item .year {
+    font-family: Consolas, monospace; color: var(--red); font-size: 13px;
+    white-space: nowrap; padding-top: 2px; min-width: 74px;
+  }
+  .c-item h4 { font-size: 14.5px; letter-spacing: 1px; margin-bottom: 5px; }
+  .c-item p { color: var(--muted); font-size: 13px; line-height: 1.8; }
+
+  /* ============ 时间线 ============ */
+  .timeline { position: relative; max-width: 760px; margin-left: 12px; }
+  .timeline::before { content: ""; position: absolute; left: 0; top: 6px; bottom: 6px; width: 1px; background: #c3cfdb; }
+  .t-item { position: relative; padding: 0 0 38px 34px; }
+  .t-item:last-child { padding-bottom: 0; }
+  .t-item::before {
+    content: ""; position: absolute; left: -5px; top: 5px;
+    width: 9px; height: 9px; background: var(--red); transform: rotate(45deg);
+  }
+  .t-item .year { font-family: Consolas, monospace; color: var(--red); font-size: 15px; letter-spacing: 2px; margin-bottom: 6px; }
+  .t-item h4 { font-size: 16px; letter-spacing: 1px; margin-bottom: 6px; }
+  .t-item p { color: var(--muted); font-size: 13.5px; line-height: 1.8; }
+
+  /* ============ 底部 ============ */
+  footer { border-top: 1px solid var(--line); padding: 34px 5vw; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; color: var(--muted); font-size: 12.5px; letter-spacing: 1px; background: var(--bg2); }
+
+  ::-webkit-scrollbar { width: 10px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: #c3cfdb; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo"><div class="mark">16</div><span>辽宁舰展示台</span></div>
+  <div class="nav-links">
+    <a href="#stage-sec">3D 结构透视</a>
+    <a href="#gallery-sec">多角度图集</a>
+    <a href="#spec-sec">性能参数</a>
+    <a href="#variant-sec">批次与改装</a>
+    <a href="#combat-sec">演训表现</a>
+    <a href="#timeline-sec">发展历程</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="tag">PLA NAVY TYPE 001 · CV-16 LIAONING</div>
+  <h1>辽宁舰<span class="en">中 国 第 一 艘 航 空 母 舰 · 舷 号 16</span></h1>
+  <p class="sub">由未完工的「瓦良格」号舰体续建、改造而成的 001 型航空母舰，采用舰艏滑跃起飞 / 阻拦着舰（STOBAR）方式，以歼-15 舰载战斗机为核心。2012 年 9 月 25 日正式交付海军，中国由此迈入航母时代。</p>
+  <div class="hero-stats">
+    <div class="chip"><b>306.4m</b>舰长</div>
+    <div class="chip"><b>74.4m</b>舰宽</div>
+    <div class="chip"><b>60,900t</b>满载排水量</div>
+    <div class="chip"><b>≥ 28kn</b>最大航速</div>
+    <div class="chip"><b>2012</b>入列年份</div>
+  </div>
+
+</header>
+
+<!-- 3D 展示 -->
+<section id="stage-sec">
+  <div class="sec-head"><span class="no">01 / INTERACTIVE</span><h2>3D 结构透视台</h2></div>
+  内嵌 3D 拆解控制台：10 个子系统可单独查看，支持拆解程度、升降机、机库门、阻拦索、滑跃甲板分段与歼-15 起降姿态的独立调节，以及实体 / 透视 / 剖面三种显示模式与自动导览。舰体内部仅作公开资料科普示意，不代表真实构造。
+  <div class="stage-bar">
+    <button id="btn-full">⛶ 全屏控制台</button>
+    <a href="teardown.html" target="_blank" rel="noopener">↗ 新窗口打开</a>
+    <span class="hint">拖拽旋转 · 滚轮缩放 · 点击左侧子系统 · 空格暂停 · H 隐藏界面 · R 重置</span>
+  </div>
+  <div id="stage-frame">
+    <iframe src="teardown.html" title="辽宁舰 3D 结构透视台" loading="lazy" allowfullscreen></iframe>
+  </div>
+  <button id="btn-close" class="btn-close">✕ 退出全屏（ESC）</button>
+
+  <div class="cut-strip">
+    <div class="cut-item" data-cap="结构透视台 · 整体界面"><img src="images/teardown-preview.png" alt="整体界面"><div class="cut-cap">整体界面</div></div>
+    <div class="cut-item" data-cap="外形闭合 · 滑跃甲板与舰岛"><img src="images/struct-closed.png" alt="闭合构型"><div class="cut-cap">闭合构型</div></div>
+    <div class="cut-item" data-cap="机库与升降机开启 · 透视模式"><img src="images/struct-bay.png" alt="机库开启"><div class="cut-cap">机库开启</div></div>
+    <div class="cut-item" data-cap="飞行甲板剖视 · 标线与站位"><img src="images/struct-section.png" alt="甲板剖视"><div class="cut-cap">甲板剖视</div></div>
+    <div class="cut-item" data-cap="环绕视角 · 全舰检视"><img src="images/struct-orbit.png" alt="环绕检视"><div class="cut-cap">环绕检视</div></div>
+
+  </div>
+  <p class="cut-note">↑ 结构透视台五种状态预览，点击可放大。控制台为完全自包含的 3D 页面，无需联网即可运行。</p>
+</section>
+
+<!-- 图库 -->
+<section id="gallery-sec" style="background: var(--bg2);">
+  <div class="sec-head"><span class="no">02 / GALLERY</span><h2>演训实景 · 多角度图集</h2></div>
+  以官方公开报道中的演训与任务场景为主：远海编队航行、歼-15 滑跃起飞与阻拦着舰、甲板列阵、夜航起降、实弹射击、编队对抗演练、海上阅兵与开放日，另补舰体各观察位。全部为 AI 生成示意图，非官方影像；点击图片查看大图。
+  <div class="gallery">
+    <div class="g-item wide" data-cap="全甲板俯视 · TOP DECK · 滑跃起飞 / 斜角降落区"><img src="images/overview.png" alt="辽宁舰飞行甲板俯视"><div class="g-cap">全甲板俯视<small>TOP DECK · 滑跃起飞 / 斜角降落区</small></div></div>
+    <div class="g-item wide" data-cap="编队远海航行 · TASK GROUP · 远海训练航渡"><img src="images/formation.png" alt="辽宁舰航母编队远海航行"><div class="g-cap">编队远海航行<small>TASK GROUP · 远海训练航渡</small></div></div>
+    <div class="g-item tall" data-cap="舰艏滑跃甲板 · SKI-JUMP · 14° 级上翘甲板"><img src="images/bow.png" alt="辽宁舰舰艏滑跃甲板"><div class="g-cap">舰艏滑跃甲板<small>SKI-JUMP · 14° 级上翘甲板</small></div></div>
+    <div class="g-item tall" data-cap="右舷舰岛 · ISLAND · 舰桥与桅杆"><img src="images/island.png" alt="辽宁舰右舷舰岛特写"><div class="g-cap">右舷舰岛<small>ISLAND · 舰桥与桅杆</small></div></div>
+    <div class="g-item tall" data-cap="舰艉阻拦区 · LANDING AREA · 阻拦索"><img src="images/stern.png" alt="辽宁舰舰艉着舰区"><div class="g-cap">舰艉阻拦区<small>LANDING AREA · 阻拦索</small></div></div>
+    <div class="g-item wide" data-cap="歼-15 滑跃起飞 · LAUNCH · 舰载战斗机放飞"><img src="images/launch.png" alt="歼-15 从辽宁舰滑跃起飞"><div class="g-cap">歼-15 滑跃起飞<small>LAUNCH · 舰载战斗机放飞</small></div></div>
+    <div class="g-item wide" data-cap="歼-15 阻拦着舰 · RECOVERY · 尾钩挂索"><img src="images/recovery.png" alt="歼-15 在辽宁舰阻拦着舰"><div class="g-cap">歼-15 阻拦着舰<small>RECOVERY · 尾钩挂索</small></div></div>
+    <div class="g-item tall" data-cap="甲板调度作业 · DECK CREW · 起飞助理与保障"><img src="images/deckcrew.png" alt="辽宁舰甲板保障人员调度舰载机"><div class="g-cap">甲板调度作业<small>DECK CREW · 起飞助理与保障</small></div></div>
+    <div class="g-item tall" data-cap="升降机与机库口 · ELEVATOR · 甲板—机库转运"><img src="images/elevator.png" alt="辽宁舰舷侧升降机与机库口"><div class="g-cap">升降机与机库口<small>ELEVATOR · 甲板—机库转运</small></div></div>
+    <div class="g-item tall" data-cap="舰体与机库口 · HULL DETAIL · 舷侧与开口"><img src="images/closeup.png" alt="辽宁舰舰体舷侧与机库口细节"><div class="g-cap">舰体与机库口<small>HULL DETAIL · 舷侧与开口</small></div></div>
+    <div class="g-item wide" data-cap="歼-15 甲板列阵 · DECK PARK · 24 架公开画面"><img src="images/deckpark.png" alt="歼-15 舰载机在辽宁舰甲板列阵"><div class="g-cap">歼-15 甲板列阵<small>DECK PARK · 24 架公开画面</small></div></div>
+    <div class="g-item wide" data-cap="远海训练破浪 · BLUE WATER · 大风浪航渡"><img src="images/bluewater.png" alt="辽宁舰在大洋破浪航行"><div class="g-cap">远海训练破浪<small>BLUE WATER · 大风浪航渡</small></div></div>
+    <div class="g-item tall" data-cap="实弹射击训练 · LIVE FIRE · 首次实弹射击课目"><img src="images/livefire.png" alt="辽宁舰组织实弹射击训练"><div class="g-cap">实弹射击训练<small>LIVE FIRE · 首次实弹射击课目</small></div></div>
+    <div class="g-item tall" data-cap="夜航起降作业 · NIGHT OPS · 全天候起降"><img src="images/nightops.png" alt="辽宁舰夜间舰载机起降作业"><div class="g-cap">夜航起降作业<small>NIGHT OPS · 全天候起降</small></div></div>
+    <div class="g-item tall" data-cap="海上补给 · RAS · 编队伴随补给"><img src="images/replenish.png" alt="辽宁舰编队海上横向补给"><div class="g-cap">海上补给<small>RAS · 编队伴随补给</small></div></div>
+    <div class="g-item wide" data-cap="编队对抗演练 · FORCE-ON-FORCE · 综合攻防"><img src="images/exercise.png" alt="辽宁舰航母编队红蓝对抗演练"><div class="g-cap">编队对抗演练<small>FORCE-ON-FORCE · 综合攻防</small></div></div>
+    <div class="g-item wide" data-cap="南海海上阅兵 · FLEET REVIEW · 2018.04"><img src="images/parade.png" alt="辽宁舰参加南海海上阅兵"><div class="g-cap">南海海上阅兵<small>FLEET REVIEW · 2018.04</small></div></div>
+    <div class="g-item tall" data-cap="歼-15 空中编队 · AIR WING · 舰载机编队通场"><img src="images/airwing.png" alt="歼-15 舰载机编队从辽宁舰上空通场"><div class="g-cap">歼-15 空中编队<small>AIR WING · 舰载机编队通场</small></div></div>
+    <div class="g-item tall" data-cap="护航舰艇同框 · ESCORTS · 驱护舰伴随"><img src="images/escort.png" alt="辽宁舰与护航驱护舰同框航行"><div class="g-cap">护航舰艇同框<small>ESCORTS · 驱护舰伴随</small></div></div>
+    <div class="g-item tall" data-cap="香港开放日 · OPEN DAY · 2017.07"><img src="images/hongkong.png" alt="辽宁舰香港开放日向公众开放"><div class="g-cap">香港开放日<small>OPEN DAY · 2017.07</small></div></div>
+
+  </div>
+</section>
+
+<!-- 参数 -->
+<section id="spec-sec">
+  <div class="sec-head"><span class="no">03 / SPECIFICATIONS</span><h2>性能参数</h2></div>
+  以下数据整理自央视、国防部、中国军网、中船集团等官方公开发布与权威媒体报道；官方未公布的项目一律标注「公开资料未披露」。
+  <div class="spec-grid">
+    <div class="spec-card">
+      <h3>舰体尺度</h3>
+      <div class="spec-row"><span class="k">舰长</span><span class="v">306.4 m</span></div>
+      <div class="spec-row"><span class="k">舰宽（最大）</span><span class="v">74.4 m</span></div>
+      <div class="spec-row"><span class="k">最大高度</span><span class="v">65.9 m</span></div>
+      <div class="spec-row"><span class="k">飞行甲板面积</span><span class="v">15,100 m²</span></div>
+    </div>
+    <div class="spec-card">
+      <h3>排水量与航速</h3>
+      <div class="spec-row"><span class="k">正常排水量</span><span class="v">54,500 t</span></div>
+      <div class="spec-row"><span class="k">满载排水量</span><span class="v">60,900 t</span></div>
+      <div class="spec-row"><span class="k">最大航速</span><span class="v">不小于 28 节<em>央视公开口径</em></span></div>
+      <div class="spec-row"><span class="k">动力形式</span><span class="v">常规蒸汽动力<em>详细配置未公开</em></span></div>
+    </div>
+    <div class="spec-card">
+      <h3>航空作业</h3>
+      <div class="spec-row"><span class="k">起飞方式</span><span class="v">舰艏滑跃起飞<em>STOBAR</em></span></div>
+      <div class="spec-row"><span class="k">回收方式</span><span class="v">阻拦索着舰</span></div>
+      <div class="spec-row"><span class="k">滑跃角</span><span class="v">约 14°<em>公开资料常见表述</em></span></div>
+      <div class="spec-row"><span class="k">甲板布局</span><span class="v">右舷舰岛 · 斜角降落区</span></div>
+    </div>
+    <div class="spec-card">
+      <h3>舰载机</h3>
+      <div class="spec-row"><span class="k">主力固定翼</span><span class="v">歼-15 舰载战斗机</span></div>
+      <div class="spec-row"><span class="k">直升机</span><span class="v">直-18 / 直-9 等<em>公开报道机型</em></span></div>
+      <div class="spec-row"><span class="k">甲板停放</span><span class="v">24 架歼-15<em>2022 年《新闻联播》画面</em></span></div>
+      <div class="spec-row"><span class="k">编制搭载数</span><span class="v">公开资料未披露统一口径</span></div>
+    </div>
+    <div class="spec-card">
+      <h3>舰电与武备</h3>
+      <div class="spec-row"><span class="k">雷达</span><span class="v">有源相控阵<em>公开报道</em></span></div>
+      <div class="spec-row"><span class="k">自卫武器</span><span class="v">舰空导弹 / 近防炮<em>公开报道</em></span></div>
+      <div class="spec-row"><span class="k">全舰系统</span><span class="v">六大系统<em>船体 / 动力 / 电力 / 保障 / 航空 / 作战</em></span></div>
+      <div class="spec-row"><span class="k">具体性能参数</span><span class="v">公开资料未披露</span></div>
+    </div>
+    <div class="spec-card">
+      <h3>身份档案</h3>
+      <div class="spec-row"><span class="k">舰名</span><span class="v">中国人民解放军海军辽宁舰</span></div>
+      <div class="spec-row"><span class="k">舷号 / 型号</span><span class="v">16 · 001 型<em>首艘且唯一一艘</em></span></div>
+      <div class="spec-row"><span class="k">入列</span><span class="v">2012.09.25<em>大连交付海军</em></span></div>
+      <div class="spec-row"><span class="k">母港</span><span class="v">青岛<em>公开报道</em></span></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- 型号谱系 -->
+<section id="variant-sec" style="background: var(--bg2);">
+  <div class="sec-head"><span class="no">04 / BATCHES</span><h2>批次与改装</h2></div>
+  001 型仅此一艘，不存在公开确认的改型批次。这里按官方公开表述，把它的技术状态与任务定位分成三个阶段。
+  <div class="variant-grid">
+    <div class="v-card">
+      <span class="v-tag alt">2005 - 2011</span>
+      <h4>续建改造阶段</h4>
+      <p>在未完工的「瓦良格」号舰体基础上，由大连造船厂进行研究、续建与大规模改造。官方对外表述的定位是「用于科研试验和训练」。</p>
+      <div class="v-meta"><span>舰体续建</span><span>科研试验平台</span></div>
+    </div>
+    <div class="v-card">
+      <span class="v-tag">2012 - 2015</span>
+      <h4>入列与试验训练</h4>
+      <p>正式交付海军并命名辽宁舰、舷号 16；歼-15 首次阻拦着舰，完成首次跨海区长时间航行训练与首次实弹射击，逐步实现舰机融合。</p>
+      <div class="v-meta"><span>舷号 16</span><span>舰机融合</span><span>首次实弹</span></div>
+    </div>
+    <div class="v-card">
+      <span class="v-tag">2016 - 至今</span>
+      <h4>编队实战化训练</h4>
+      <p>首次赴西太平洋远海训练，参加南海海上阅兵，展开「背靠背」综合攻防对抗演练；官方表述其逐步建立起航母编队综合攻防体系，形成远海作战运用的系列战法。</p>
+      <div class="v-meta"><span>远海训练</span><span>体系作战</span><span>全天候起降</span></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- 实战表现 -->
+<section id="combat-sec">
+  <div class="sec-head"><span class="no">05 / EXERCISE RECORD</span><h2>演训与任务表现</h2></div>
+  先说结论：辽宁舰无公开实战记录。官方公开发布的是十余年高强度试验、演训与远海训练的轨迹。
+  <div class="combat-wrap">
+    <div class="combat-main">
+      <h3>官方公开的任务表现</h3>
+      <p><b>无公开实战记录。</b>入列至今，官方从未发布辽宁舰参与实战交战的信息。本页不采信网络传言，也不把演训画面解读为战例。</p>
+      <p><b>从试验训练平台到备战打仗先锋。</b>国防部与新华社在入列十周年报道中明确表述：辽宁舰逐步建立起航母编队综合攻防体系，形成了包括远海作战运用的系列战法。</p>
+      <p><b>实战化训练常态化。</b>2016 年起，以辽宁舰为核心的航母编队多次赴南海、西太平洋等海域开展实战化训练，推动全要素、全流程整体训练；2018 年首次在西太平洋海空域展开「背靠背」综合攻防对抗演练。</p>
+      <p><b>舰载机出动能力持续提升。</b>2022 年《新闻联播》画面显示甲板停放 24 架歼-15，为公开报道中最多的一次；官方披露首个 1000 架次起降用了 5 年，第二个 1000 架次只用了两年半。</p>
+      <div class="alert">口径说明：本页只整理国防部、新华社、央视、中国军网、中船集团等官方公开发布与权威媒体报道。官方表述中的「实战化训练」指训练课目与标准，不等于实战；页面图片均为 AI 生成示意图，非真实影像。</div>
+
+    </div>
+    <div class="combat-list">
+      <div class="c-item"><span class="year">2013.11</span><div><h4>首次编队跨海区训练</h4><p>首次以航母编队形式赴南海开展科研试验和军事训练，是入列后首次跨海区长时间航行训练；2014 年 1 月完成 37 天任务返航。</p></div></div>
+      <div class="c-item"><span class="year">2015.07</span><div><h4>首次实弹射击</h4><p>官方报道辽宁舰首次组织实弹射击，取得全部命中的成绩。</p></div></div>
+      <div class="c-item"><span class="year">2016.12</span><div><h4>首次西太平洋远海训练</h4><p>编队首次穿越宫古海峡出第一岛链进入西太平洋，中国舰载战斗机首次飞向西太平洋；随后在南海开展跨海区训练。</p></div></div>
+      <div class="c-item"><span class="year">2017.07</span><div><h4>香港开放日</h4><p>编队抵达香港参加回归祖国暨解放军进驻香港 20 周年活动，并向市民开放参观。</p></div></div>
+      <div class="c-item"><span class="year">2018.04</span><div><h4>南海阅兵与攻防演练</h4><p>首次参加新中国历史上规模最大的海上阅兵；同月在西太平洋某海域展开「背靠背」综合攻防对抗演练。</p></div></div>
+      <div class="c-item"><span class="year">2021.12</span><div><h4>远海实战化训练</h4><p>编队历时 20 余天，跨黄海、东海并经宫古海峡进入西太平洋多个海域，进行多个课题综合演练与互为条件对抗训练。</p></div></div>
+
+    </div>
+  </div>
+</section>
+
+<!-- 时间线 -->
+<section id="timeline-sec" style="background: var(--bg2);">
+  <div class="sec-head"><span class="no">06 / HISTORY</span><h2>发展历程</h2></div>
+  从未完工舰体抵达到形成编队体系作战能力的关键节点，按官方公开发布与权威媒体报道整理。
+  <div class="timeline">
+    <div class="t-item"><div class="year">2002.03</div><h4>舰体抵达大连</h4><p>未完工的「瓦良格」号舰体经长途拖航抵达大连港，此后进入研究与续建准备阶段。</p></div>
+    <div class="t-item"><div class="year">2005</div><h4>续建改造启动</h4><p>大连造船厂开始对舰体进行续建及大规模改造；官方对外表述其用途为科研试验和训练。</p></div>
+    <div class="t-item"><div class="year">2011</div><h4>建造与试验试航</h4><p>按计划完成建造并开展试验试航，为交付海军做准备。</p></div>
+    <div class="t-item"><div class="year">2012.09.25</div><h4>正式交付入列</h4><p>在大连正式交付海军，命名为「中国人民解放军海军辽宁舰」，舷号 16。中国迈入航母时代。</p></div>
+    <div class="t-item"><div class="year">2012.11.23</div><h4>歼-15 首次上舰</h4><p>试飞员戴明盟驾驶歼-15 成功阻拦着舰，人民海军实现舰载战斗机上舰的历史性突破。</p></div>
+    <div class="t-item"><div class="year">2013.11</div><h4>首次跨海区训练</h4><p>从青岛赴南海开展科研试验和训练，首次以航母编队形式组织跨海区长时间航行训练。</p></div>
+    <div class="t-item"><div class="year">2016.12</div><h4>首次远海训练</h4><p>编队首次赴西太平洋海域开展远海训练，首次穿越宫古海峡出第一岛链。</p></div>
+    <div class="t-item"><div class="year">2018.04</div><h4>南海海上阅兵</h4><p>首次参加海上阅兵；同月在西太平洋展开「背靠背」综合攻防对抗演练，央视随后公布歼-15 夜间起降画面。</p></div>
+    <div class="t-item"><div class="year">2021.12</div><h4>远海实战化训练</h4><p>历时 20 余天跨黄海、东海进入西太平洋多个海域，开展多课题综合演练与互为条件对抗训练。</p></div>
+    <div class="t-item"><div class="year">2022.09</div><h4>入列十周年</h4><p>官方发布十周年报道与宣传片，甲板停放 24 架歼-15 的画面公开，展示航母编队战斗力与保障力的成长。</p></div>
+
+  </div>
+</section>
+
+<footer>
+  <div>辽宁舰 · 军事爱好者系列展示台</div>
+  <div class="warn">* 页面图片为 AI 生成示意图（非真实官方影像），3D 结构透视模型为公开资料科普示意、不代表真实内部构造，参数与沿革信息整理自官方公开发布与权威媒体报道，仅供爱好者交流参考</div>
+</footer>
+
+<!-- 灯箱 -->
+<div id="lightbox"><img src="" alt=""><p></p></div>
+
+<script>
+/* ---------- 3D 控制台全屏切换 ---------- */
+const stageFrame = document.getElementById('stage-frame');
+const btnFull = document.getElementById('btn-full');
+const btnClose = document.getElementById('btn-close');
+function setFull(on) {
+  stageFrame.classList.toggle('full', on);
+  btnFull.textContent = on ? '退出全屏' : '⛶ 全屏控制台';
+  btnClose.style.display = on ? 'block' : 'none';
+  document.body.style.overflow = on ? 'hidden' : '';
+}
+btnFull.addEventListener('click', () => setFull(!stageFrame.classList.contains('full')));
+btnClose.addEventListener('click', () => setFull(false));
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && stageFrame.classList.contains('full')) setFull(false);
+});
+
+/* ---------- 图库 / 结构图集灯箱 ---------- */
+const lightbox = document.getElementById('lightbox');
+const lbImg = lightbox.querySelector('img');
+const lbCap = lightbox.querySelector('p');
+document.querySelectorAll('.g-item, .cut-item').forEach(item => {
+  item.addEventListener('click', () => {
+    lbImg.src = item.querySelector('img').src;
+    lbCap.textContent = item.dataset.cap;
+    lightbox.classList.add('show');
+  });
+});
+lightbox.addEventListener('click', () => lightbox.classList.remove('show'));
+</script>
+</body>
+</html>

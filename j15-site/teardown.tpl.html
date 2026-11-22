@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>歼-15 飞鲨 · 3D 结构透视台</title>
+<style>
+  :root{--bg:#eef2f6;--panel:rgba(255,255,255,.92);--line:#d5dde6;--text:#1b2531;--muted:#5f7186;--red:#c8102e;--hud:#0b7d68}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+  #app{position:relative;width:100vw;height:100vh;overflow:hidden}
+  canvas{display:block;width:100%;height:100%;cursor:grab}
+  canvas:active{cursor:grabbing}
+  .bar{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center}
+  #topbar{top:12px;z-index:5}
+  .btn{background:var(--panel);border:1px solid var(--line);color:var(--text);padding:6px 11px;font-size:12px;letter-spacing:.5px;cursor:pointer;border-radius:2px;font-family:inherit;box-shadow:0 1px 5px rgba(27,37,49,.07);transition:.15s}
+  .btn:hover{border-color:var(--hud);color:var(--hud)}
+  .btn.on{background:var(--red);border-color:var(--red);color:#fff}
+  .title{position:absolute;top:52px;left:0;right:0;text-align:center;z-index:4;pointer-events:none}
+  .title h1{font-size:16px;letter-spacing:3px;color:#233246;font-weight:700}
+  .title p{font-size:11px;letter-spacing:2px;color:var(--muted);margin-top:3px}
+  .panel{position:absolute;top:96px;bottom:56px;width:190px;z-index:5;background:var(--panel);border:1px solid var(--line);border-radius:3px;box-shadow:0 4px 18px rgba(27,37,49,.09);overflow:auto;padding:12px}
+  #left{left:14px}
+  #right{right:14px;width:178px}
+  .panel h3{font-size:11px;letter-spacing:2px;color:var(--red);border-bottom:1px dashed var(--line);padding-bottom:8px;margin-bottom:8px}
+  .part{font-size:12px;padding:7px 9px;margin-bottom:4px;border:1px solid transparent;border-radius:2px;cursor:pointer;display:flex;align-items:center;gap:7px;transition:.15s}
+  .part:hover{background:#f4f7fa;border-color:var(--line)}
+  .part.sel{background:#fdecef;border-color:var(--red);color:var(--red);font-weight:600}
+  .dot{width:7px;height:7px;border-radius:50%;flex:0 0 7px}
+  .row{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);padding:5px 0;border-bottom:1px solid rgba(213,221,230,.55)}
+  .row b{color:var(--text);font-family:Consolas,monospace;font-weight:600}
+  input[type=range]{width:100%;margin:8px 0 2px;accent-color:var(--red)}
+  .hint{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:11px;color:var(--muted);letter-spacing:1px;z-index:4;pointer-events:none}
+  #labels{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+  .lab{position:absolute;transform:translate(-50%,-50%);background:rgba(255,255,255,.94);border:1px solid var(--line);border-left:3px solid var(--red);padding:3px 7px;font-size:11px;color:#243447;white-space:nowrap;box-shadow:0 2px 8px rgba(27,37,49,.12);border-radius:2px;transition:opacity .2s}
+  .lab.hide{opacity:0}
+  .foot{position:absolute;bottom:40px;left:0;right:0;text-align:center;font-size:10px;color:#93a1b1;z-index:4;pointer-events:none}
+  .hidden{display:none!important}
+  @media(max-width:820px){.panel{width:150px;top:88px;padding:9px}#right{width:140px}.part{font-size:11px;padding:5px 6px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="topbar" class="bar">
+    <button class="btn on" data-view="iso">等轴</button>
+    <button class="btn" data-view="side">侧视</button>
+    <button class="btn" data-view="top">俯视</button>
+    <button class="btn" data-view="front">前视</button>
+    <button class="btn" data-view="rear">后视</button>
+    <button class="btn" id="btn-spin">自动旋转</button>
+    <button class="btn" id="btn-explode">拆解</button>
+    <button class="btn on" id="btn-label">标注</button>
+    <button class="btn" id="btn-reset">重置</button>
+  </div>
+  <div class="title"><h1>歼-15 飞鲨 · 3D 结构透视台</h1><p>SHENYANG J-15 · CARRIER-BASED FIGHTER · 科普示意模型</p></div>
+  <div id="left" class="panel">
+    <h3>子系统 / SUBSYSTEMS</h3>
+    <div id="partlist"></div>
+  </div>
+  <div id="right" class="panel">
+    <h3>状态 / READOUT</h3>
+    <div class="row"><span>视角</span><b id="r-view">等轴</b></div>
+    <div class="row"><span>选中</span><b id="r-part">整机</b></div>
+    <div class="row"><span>拆解</span><b id="r-exp">0%</b></div>
+    <div class="row"><span>机长</span><b>≈21.2 m</b></div>
+    <div class="row"><span>翼展</span><b>14.7 m</b></div>
+    <div class="row"><span>布局</span><b>三翼面</b></div>
+    <div class="row"><span>发动机</span><b>双发</b></div>
+    <div class="row"><span>舰载</span><b>滑跃/弹射</b></div>
+    <h3 style="margin-top:12px">拆解程度</h3>
+    <input type="range" id="exp" min="0" max="100" value="0">
+    <p style="font-size:10px;color:var(--muted);line-height:1.6;margin-top:6px">拖动滑块分离各子系统；点击左侧列表高亮部件。模型为公开外形的科普示意，非工程图纸。</p>
+  </div>
+  <div id="labels"></div>
+  <div class="foot">拖拽旋转 · 滚轮缩放 · 空格暂停旋转 · H 隐藏界面 · R 重置视角</div>
+  <div class="hint">AI 科普示意模型 · 参数整理自公开资料 · 仅供爱好者交流</div>
+</div>
+<script>/*__INLINE_THREE_JS__*/</script>
+<script>
+(function(){
+  'use strict';
+  const $=s=>document.querySelector(s);
+  const app=$('#app'),canvas=document.createElement('canvas');app.insertBefore(canvas,app.firstChild);
+  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  const scene=new THREE.Scene();scene.background=new THREE.Color(0xeef2f6);
+  scene.fog=new THREE.Fog(0xeef2f6,26,48);
+  const camera=new THREE.PerspectiveCamera(42,1,0.1,500);
+  // lights
+  scene.add(new THREE.HemisphereLight(0xffffff,0xc4d0dc,0.95));
+  const key=new THREE.DirectionalLight(0xffffff,2.0);key.position.set(9,15,11);key.castShadow=true;
+  key.shadow.mapSize.set(2048,2048);key.shadow.camera.left=-14;key.shadow.camera.right=14;key.shadow.camera.top=14;key.shadow.camera.bottom=-14;scene.add(key);
+  const fill=new THREE.DirectionalLight(0xdbe6f2,0.7);fill.position.set(-10,5,-8);scene.add(fill);
+  // ground
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({color:0xe7ecf2,roughness:1}));
+  ground.rotation.x=-Math.PI/2;ground.position.y=-1.9;ground.receiveShadow=true;scene.add(ground);
+  const grid=new THREE.GridHelper(60,60,0xc4cfdb,0xd9e1ea);grid.position.y=-1.88;scene.add(grid);
+
+  const model=new THREE.Group();scene.add(model);
+  const MAT={
+    body:new THREE.MeshStandardMaterial({color:0x8c99a6,metalness:.42,roughness:.58}),
+    body2:new THREE.MeshStandardMaterial({color:0x798798,metalness:.42,roughness:.6}),
+    nose:new THREE.MeshStandardMaterial({color:0x6f7d8c,metalness:.45,roughness:.55}),
+    canopy:new THREE.MeshStandardMaterial({color:0x1d2c3a,metalness:.75,roughness:.18,transparent:true,opacity:.9}),
+    wing:new THREE.MeshStandardMaterial({color:0x8996a4,metalness:.4,roughness:.6}),
+    dark:new THREE.MeshStandardMaterial({color:0x394653,metalness:.6,roughness:.5}),
+    metal:new THREE.MeshStandardMaterial({color:0x6a7480,metalness:.85,roughness:.35}),
+    hot:new THREE.MeshStandardMaterial({color:0x8f9aa6,metalness:.7,roughness:.4,emissive:0x2a3a52,emissiveIntensity:.5}),
+    missile:new THREE.MeshStandardMaterial({color:0xd8dee4,metalness:.35,roughness:.5}),
+    red:new THREE.MeshStandardMaterial({color:0xc8102e,metalness:.2,roughness:.6})
+  };
+  const PARTS=[
+    {id:'nose',name:'机头雷达罩',color:'#6f7d8c',dir:[0,0,-1],anchor:[0,0.2,-4.9]},
+    {id:'canopy',name:'座舱盖',color:'#1d2c3a',dir:[0,1,0],anchor:[0,0.95,-2.1]},
+    {id:'canard',name:'鸭翼（前翼）',color:'#8996a4',dir:[0,1,.2],anchor:[1.7,0.4,-2.2]},
+    {id:'wing',name:'主翼与折叠段',color:'#8996a4',dir:[0,.2,0],anchor:[4.2,0.15,1.9]},
+    {id:'htail',name:'水平尾翼',color:'#8996a4',dir:[0,0,1],anchor:[2.0,0.15,4.3]},
+    {id:'vtail',name:'双垂尾',color:'#8996a4',dir:[0,0.6,.3],anchor:[0.8,2.1,4.0]},
+    {id:'intake',name:'两侧进气道',color:'#394653',dir:[0,-.3,0],anchor:[1.0,-0.55,-1.0]},
+    {id:'engine',name:'双发尾喷',color:'#6a7480',dir:[0,0,1],anchor:[0.5,-0.1,5.8]},
+    {id:'hook',name:'拦阻尾钩',color:'#394653',dir:[0,-1,0],anchor:[0,-1.35,3.9]},
+    {id:'gear',name:'起落架',color:'#394653',dir:[0,-1,0],anchor:[0,-1.7,-2.9]},
+    {id:'weapon',name:'武器挂载',color:'#d8dee4',dir:[0,-.6,0],anchor:[3.3,-0.5,1.1]}
+  ];
+  const groups={};PARTS.forEach(p=>{const g=new THREE.Group();g.userData={id:p.id,dir:new THREE.Vector3(...p.dir),base:new THREE.Vector3(0,0,0)};model.add(g);groups[p.id]=g});
+  function put(id,mesh){mesh.castShadow=true;mesh.receiveShadow=true;groups[id].add(mesh);return mesh}
+  // fuselage
+  const prof=[[0.05,-5.3],[0.2,-4.9],[0.36,-4.3],[0.5,-3.5],[0.58,-2.6],[0.64,-1.5],[0.7,-0.2],[0.71,1.0],[0.65,2.2],[0.56,3.4],[0.5,4.4],[0.47,5.0]];
+  const lathe=new THREE.LatheGeometry(prof.map(p=>new THREE.Vector2(p[0],p[1])),40);lathe.rotateX(Math.PI/2);lathe.scale(1,0.82,1);
+  put('nose',new THREE.Mesh(lathe,MAT.body));
+  // nose cone (radome)
+  const rad=new THREE.Mesh(new THREE.ConeGeometry(0.34,1.3,32),MAT.nose);rad.rotation.x=-Math.PI/2;rad.position.z=-4.75;rad.scale.y=0.85;put('nose',rad);
+  // canopy
+  const can=new THREE.Mesh(new THREE.SphereGeometry(0.44,28,18),MAT.canopy);can.scale.set(0.86,0.62,2.5);can.position.set(0,0.5,-2.1);put('canopy',can);
+  const canopyFrame=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.5,2.4),MAT.dark);canopyFrame.position.set(0,0.78,-2.1);put('canopy',canopyFrame);
+  // wing builder: pts [x,z]
+  function wing(pts,thick,mat,id,tilt){
+    const s=new THREE.Shape();s.moveTo(pts[0][0],pts[0][1]);pts.slice(1).forEach(p=>s.lineTo(p[0],p[1]));s.closePath();
+    const g=new THREE.ExtrudeGeometry(s,{depth:thick,bevelEnabled:false,curveSegments:2});g.rotateX(Math.PI/2);g.translate(0,thick/2,0);
+    const m=new THREE.Mesh(g,mat);if(tilt)m.rotation.z=tilt;return put(id,m);
+  }
+  // canards
+  wing([[0.5,-2.6],[1.95,-1.85],[1.95,-1.35],[0.5,-1.6]],0.1,MAT.wing,'canard',0.06);
+  wing([[-0.5,-2.6],[-1.95,-1.85],[-1.95,-1.35],[-0.5,-1.6]],0.1,MAT.wing,'canard',-0.06);
+  // main wings inner + fold outer
+  wing([[0.55,-0.9],[4.5,1.9],[4.5,2.75],[0.55,1.65]],0.14,MAT.wing,'wing',0.03);
+  wing([[-0.55,-0.9],[-4.5,1.9],[-4.5,2.75],[-0.55,1.65]],0.14,MAT.wing,'wing',-0.03);
+  wing([[2.9,0.85],[4.6,1.95],[4.6,2.7],[2.9,2.3]],0.12,MAT.body2,'wing',0.03);
+  wing([[-2.9,0.85],[-4.6,1.95],[-4.6,2.7],[-2.9,2.3]],0.12,MAT.body2,'wing',-0.03);
+  // horizontal tails
+  wing([[0.42,3.25],[2.3,4.15],[2.3,4.6],[0.42,4.35]],0.11,MAT.wing,'htail',0.08);
+  wing([[-0.42,3.25],[-2.3,4.15],[-2.3,4.6],[-0.42,4.35]],0.11,MAT.wing,'htail',-0.08);
+  // vertical tails: shape (z,y) extruded along x then canted
+  function vtail(sign){
+    const s=new THREE.Shape();s.moveTo(3.0,0.35);s.lineTo(4.45,0.35);s.lineTo(4.65,2.05);s.lineTo(3.75,2.05);s.closePath();
+    const g=new THREE.ExtrudeGeometry(s,{depth:0.11,bevelEnabled:false});g.rotateY(-Math.PI/2);g.rotateZ(-sign*0.24);
+    const m=new THREE.Mesh(g,MAT.wing);m.position.x=sign*0.62;put('vtail',m);
+  }
+  vtail(1);vtail(-1);
+  // intakes
+  [-1,1].forEach(sg=>{
+    const box=new THREE.Mesh(new THREE.BoxGeometry(0.72,0.62,2.1),MAT.body2);box.position.set(sg*0.79,-0.3,-0.35);box.scale.y=.9;put('intake',box);
+    const mouth=new THREE.Mesh(new THREE.BoxGeometry(0.62,0.5,0.06),MAT.dark);mouth.position.set(sg*0.79,-0.3,-1.42);put('intake',mouth);
+  });
+  // engines
+  [-1,1].forEach(sg=>{
+    const e=new THREE.Mesh(new THREE.CylinderGeometry(0.33,0.44,1.15,26),MAT.metal);e.rotation.x=Math.PI/2;e.position.set(sg*0.52,0.02,5.15);put('engine',e);
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(0.33,0.055,8,26),MAT.hot);ring.position.set(sg*0.52,0.02,5.74);put('engine',ring);
+    const inner=new THREE.Mesh(new THREE.CircleGeometry(0.28,24),MAT.dark);inner.position.set(sg*0.52,0.02,5.73);put('engine',inner);
+  });
+  // tailhook
+  const hook=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,1.25,10),MAT.dark);hook.rotation.x=0.42;hook.position.set(0,-0.72,4.15);put('hook',hook);
+  const claw=new THREE.Mesh(new THREE.BoxGeometry(0.24,0.09,0.16),MAT.metal);claw.position.set(0,-1.28,3.9);put('hook',claw);
+  // landing gear
+  const wheelG=new THREE.CylinderGeometry(0.24,0.24,0.14,18);wheelG.rotateZ(Math.PI/2);
+  [[0,-1.55,-3.0],[0.95,-1.55,1.0],[-0.95,-1.55,1.0]].forEach(p=>{
+    const w=new THREE.Mesh(wheelG,MAT.dark);w.position.set(...p);put('gear',w);
+    const strut=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,1.1,10),MAT.metal);strut.position.set(p[0],p[1]+0.55,p[2]);put('gear',strut);
+  });
+  // missiles under wings
+  [-1,1].forEach(sg=>{
+    [2.0,3.3].forEach(x=>{
+      const b=new THREE.Mesh(new THREE.CylinderGeometry(0.085,0.085,1.35,12),MAT.missile);b.rotation.x=Math.PI/2;b.position.set(sg*x,-0.36,1.1);put('weapon',b);
+      const tip=new THREE.Mesh(new THREE.ConeGeometry(0.085,0.34,12),MAT.red);tip.rotation.x=-Math.PI/2;tip.position.set(sg*x,-0.36,1.94);put('weapon',tip);
+    });
+  });
+  // red star roundel (decal via small discs on wings)
+  const starMat=new THREE.MeshStandardMaterial({color:0xc8102e,roughness:.7,side:THREE.DoubleSide});
+  [-1,1].forEach(sg=>{const d=new THREE.Mesh(new THREE.CircleGeometry(0.24,5),starMat);d.rotation.x=-Math.PI/2;d.position.set(sg*3.4,0.08,1.9);put('wing',d)});
+
+  // labels
+  const labelBox=$('#labels'),labelEls={};
+  PARTS.forEach(p=>{const el=document.createElement('div');el.className='lab';el.textContent=p.name;labelBox.appendChild(el);labelEls[p.id]=el});
+  // part list
+  const list=$('#partlist');
+  PARTS.forEach(p=>{
+    const d=document.createElement('div');d.className='part';d.dataset.id=p.id;
+    d.innerHTML='<span class="dot" style="background:'+p.color+'"></span>'+p.name;
+    d.addEventListener('click',()=>select(p.id));list.appendChild(d);
+  });
+  let selected=null,explode=0,spinning=true,labelsOn=true,viewName='等轴';
+  const VIEWS={iso:{t:-0.62,p:1.12,r:17.5,n:'等轴'},side:{t:0,p:1.55,r:16.5,n:'侧视'},top:{t:-0.35,p:0.22,r:17,n:'俯视'},front:{t:-Math.PI/2,p:1.42,r:15,n:'前视'},rear:{t:Math.PI/2,p:1.42,r:15,n:'后视'}};
+  let target={...VIEWS.iso},cur={t:-0.62,p:1.12,r:17.5};
+  function select(id){
+    selected=(selected===id)?null:id;
+    document.querySelectorAll('.part').forEach(d=>d.classList.toggle('sel',d.dataset.id===selected));
+    $('#r-part').textContent=selected?PARTS.find(p=>p.id===selected).name:'整机';
+  }
+  document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{
+    target={...VIEWS[b.dataset.view]};viewName=target.n;$('#r-view').textContent=target.n;
+    document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('on',x===b));
+  }));
+  $('#btn-spin').addEventListener('click',e=>{spinning=!spinning;e.target.classList.toggle('on',spinning)});
+  $('#btn-explode').addEventListener('click',()=>{const v=explode>0?0:100;$('#exp').value=v;setExplode(v)});
+  $('#btn-label').addEventListener('click',e=>{labelsOn=!labelsOn;e.target.classList.toggle('on',labelsOn)});
+  $('#btn-reset').addEventListener('click',reset);
+  $('#exp').addEventListener('input',e=>setExplode(+e.target.value));
+  function setExplode(v){explode=v;$('#r-exp').textContent=v+'%';PARTS.forEach(p=>{const g=groups[p.id];g.position.copy(g.userData.base).addScaledVector(g.userData.dir,v*1.35/100)})}
+  function reset(){target={...VIEWS.iso};cur={t:-0.62,p:1.12,r:17.5};viewName='等轴';$('#r-view').textContent='等轴';setExplode(0);$('#exp').value=0;document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('on',x.dataset.view==='iso'))}
+  // drag & zoom
+  let drag=false,lx=0,ly=0;
+  canvas.addEventListener('mousedown',e=>{drag=true;lx=e.clientX;ly=e.clientY});
+  window.addEventListener('mouseup',()=>drag=false);
+  window.addEventListener('mousemove',e=>{if(!drag)return;const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;target.t-=dx*0.006;target.p=Math.max(0.12,Math.min(Math.PI-0.12,target.p-dy*0.006))});
+  canvas.addEventListener('wheel',e=>{e.preventDefault();target.r=Math.max(8,Math.min(30,target.r*(1+e.deltaY*0.0011)))},{passive:false});
+  // touch
+  canvas.addEventListener('touchstart',e=>{if(e.touches.length===1){drag=true;lx=e.touches[0].clientX;ly=e.touches[0].clientY}},{passive:true});
+  canvas.addEventListener('touchmove',e=>{if(drag&&e.touches.length===1){const dx=e.touches[0].clientX-lx,dy=e.touches[0].clientY-ly;lx=e.touches[0].clientX;ly=e.touches[0].clientY;target.t-=dx*0.006;target.p=Math.max(0.12,Math.min(Math.PI-0.12,target.p-dy*0.006))}},{passive:true});
+  canvas.addEventListener('touchend',()=>drag=false);
+  window.addEventListener('keydown',e=>{
+    if(e.code==='Space'){e.preventDefault();spinning=!spinning;$('#btn-spin').classList.toggle('on',spinning)}
+    if(e.key==='r'||e.key==='R')reset();
+    if(e.key==='h'||e.key==='H'){$('#left').classList.toggle('hidden');$('#right').classList.toggle('hidden');$('.title').classList.toggle('hidden');$('.foot').classList.toggle('hidden')}
+  });
+  function resize(){const w=app.clientWidth,h=app.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+  window.addEventListener('resize',resize);resize();
+  const v3=new THREE.Vector3();
+  function frame(){
+    if(spinning&&!drag)target.t+=0.0022;
+    cur.t+=(target.t-cur.t)*0.09;cur.p+=(target.p-cur.p)*0.09;cur.r+=(target.r-cur.r)*0.09;
+    camera.position.set(cur.r*Math.sin(cur.p)*Math.cos(cur.t),cur.r*Math.cos(cur.p),cur.r*Math.sin(cur.p)*Math.sin(cur.t));
+    camera.lookAt(0,-0.1,0);
+    model.traverse(o=>{if(o.isMesh){o.material.transparent=true;o.material.opacity=(selected&&groups[selected]&&!isChildOf(o,groups[selected]))?0.22:(o.material.userData.baseOpacity||1)}});
+    PARTS.forEach(p=>{
+      const el=labelEls[p.id];
+      if(!labelsOn){el.classList.add('hide');return}
+      v3.set(...p.anchor);v3.applyMatrix4(groups[p.id].matrixWorld).project(camera);
+      if(v3.z>1){el.classList.add('hide');return}
+      el.classList.remove('hide');el.style.left=((v3.x*0.5+0.5)*app.clientWidth)+'px';el.style.top=((-v3.y*0.5+0.5)*app.clientHeight)+'px';
+    });
+    renderer.render(scene,camera);requestAnimationFrame(frame);
+  }
+  function isChildOf(o,g){let n=o;while(n){if(n===g)return true;n=n.parent}return false}
+  Object.values(MAT).forEach(m=>{if(m.opacity!==undefined)m.userData.baseOpacity=m.opacity});
+  window.SIM={render:function(){return true},ready:true};
+  frame();
+})();
+</script>
+</body>
+</html>

@@ -62,8 +62,8 @@
     <div class="row"><span>视角</span><b id="r-view">等轴</b></div>
     <div class="row"><span>选中</span><b id="r-part">整机</b></div>
     <div class="row"><span>拆解</span><b id="r-exp">0%</b></div>
-    <div class="row"><span>机长</span><b>≈21.2 m</b></div>
-    <div class="row"><span>翼展</span><b>14.7 m</b></div>
+    <div class="row"><span>机长</span><b>22.28 m</b></div>
+    <div class="row"><span>翼展</span><b>15 m</b></div>
     <div class="row"><span>布局</span><b>三翼面</b></div>
     <div class="row"><span>发动机</span><b>双发</b></div>
     <div class="row"><span>舰载</span><b>滑跃/弹射</b></div>
@@ -109,7 +109,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     body:new THREE.MeshStandardMaterial({color:0x8c99a6,metalness:.42,roughness:.58}),
     body2:new THREE.MeshStandardMaterial({color:0x798798,metalness:.42,roughness:.6}),
     nose:new THREE.MeshStandardMaterial({color:0x6f7d8c,metalness:.45,roughness:.55}),
-    canopy:new THREE.MeshStandardMaterial({color:0x1d2c3a,metalness:.75,roughness:.18,transparent:true,opacity:.9}),
+    canopy:new THREE.MeshStandardMaterial({color:0x35566f,metalness:.88,roughness:.12,transparent:true,opacity:.72,emissive:0x0a1620,emissiveIntensity:.3}),
     wing:new THREE.MeshStandardMaterial({color:0x8996a4,metalness:.4,roughness:.6}),
     dark:new THREE.MeshStandardMaterial({color:0x394653,metalness:.6,roughness:.5}),
     metal:new THREE.MeshStandardMaterial({color:0x6a7480,metalness:.85,roughness:.35}),
@@ -139,8 +139,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   // nose cone (radome)
   const rad=new THREE.Mesh(new THREE.ConeGeometry(0.34,1.3,32),MAT.nose);rad.rotation.x=-Math.PI/2;rad.position.z=-4.75;rad.scale.y=0.85;put('nose',rad);
   // canopy
-  const can=new THREE.Mesh(new THREE.SphereGeometry(0.44,28,18),MAT.canopy);can.scale.set(0.86,0.62,2.5);can.position.set(0,0.5,-2.1);put('canopy',can);
-  const canopyFrame=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.5,2.4),MAT.dark);canopyFrame.position.set(0,0.78,-2.1);put('canopy',canopyFrame);
+  // 气泡式座舱盖：拉长的扁球体，前低后高，避免方块感
+  const canopyGeo=new THREE.SphereGeometry(0.42,30,20,0,Math.PI*2,0,Math.PI*0.62);
+  const can=new THREE.Mesh(canopyGeo,MAT.canopy);can.scale.set(0.92,0.62,2.9);can.rotation.x=-0.06;can.position.set(0,0.5,-2.15);put('canopy',can);
+  // 风挡与后框：细边框，深灰而非纯黑
+  const canopyFrame=new THREE.Mesh(new THREE.BoxGeometry(0.04,0.06,2.9),MAT.body2);canopyFrame.position.set(0,0.74,-2.15);canopyFrame.rotation.x=-0.06;put('canopy',canopyFrame);
+  const windshield=new THREE.Mesh(new THREE.BoxGeometry(0.7,0.04,0.05),MAT.body2);windshield.position.set(0,0.68,-3.55);put('canopy',windshield);
   // wing builder: pts [x,z]
   function wing(pts,thick,mat,id,tilt){
     const s=new THREE.Shape();s.moveTo(pts[0][0],pts[0][1]);pts.slice(1).forEach(p=>s.lineTo(p[0],p[1]));s.closePath();

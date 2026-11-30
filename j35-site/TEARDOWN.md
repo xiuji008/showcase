@@ -72,7 +72,17 @@ msedge.exe --headless=new --no-sandbox --use-angle=swiftshader \
 
 ## 8. 资料口径
 
-只按公开外形与通用机构制作：DSI 进气道、翼身融合、双后掠外倾垂尾、全动平尾、舰载折叠翼与拦阻钩等公开可见特征。未公开的内部结构、精确尺寸、性能数据不绘制、不标注。官方资料核对日期 2026-11-21，来源为航空工业官网、新华社、央视新闻 / 央视网。
+只按公开外形与通用机构制作：DSI 进气道、翼身融合、双后掠外倾垂尾、全动平尾、舰载折叠翼与拦阻钩等公开可见特征。未公开的内部结构、精确尺寸、性能数据不绘制、不标注。官方资料核对日期 2026-11-30，来源为航空工业官网、新华社、央视新闻 / 央视网。
+
+## 9. 本机重建说明（无 sim 源码时）
+
+sim 源码在原制作环境（第 1 节路径，本机不存在）。由于 `fuse.py` 写独立入口时保存的是**未适配的原始 dist**（适配只发生在注入 `index.html` 的 template 上），本机可直接把 `teardown.html` 当模型输入重跑融合，无需逆向还原：
+
+```bash
+python scripts/fuse.py --site <站点目录> --model <站点目录>/teardown.html --force
+```
+
+实测 6 项适配（app 查询 1、head/body appendChild 1+1、innerWidth/innerHeight 2+2、resize+ResizeObserver 1、keydown 守卫 1）全部非零。改主站内容则改 `equipment.json` 后先跑 `scaffold.py --force`（配置需复制到临时路径，避免与输出 equipment.json 同名），再跑融合。
 
 ## 9. 许可与免责
 

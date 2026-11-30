@@ -4,17 +4,17 @@
   "title": "歼-15 飞鲨 · 展示台",
   "navMark": "歼15",
   "navLabel": "飞鲨展示台",
-  "heroImage": "formation.svg",
+  "heroImage": "formation.png",
   "hero": {
     "tag": "SHENYANG J-15 · FLYING SHARK",
     "name": "歼-15",
     "en": "飞 鲨 · 中 国 首 款 固 定 翼 舰 载 战 斗 机",
     "sub": "由沈阳飞机工业集团研制的双发重型舰载战斗机，采用常规气动布局并针对舰上起降强化，可滑跃起飞、拦阻着舰，承担舰队防空、对海打击与伙伴加油等任务。2009 年首飞，2012 年在辽宁舰完成首次着舰。",
     "stats": [
-      {"v": "≈21.2m", "k": "机长"},
-      {"v": "14.7m", "k": "翼展"},
-      {"v": "Ma 2.17", "k": "最大速度"},
-      {"v": "≈33t", "k": "最大起飞重量"},
+      {"v": "22.28m", "k": "机长"},
+      {"v": "15m", "k": "翼展"},
+      {"v": "Ma 2.4", "k": "最大速度"},
+      {"v": "32.5t", "k": "最大起飞重量"},
       {"v": "2009", "k": "首飞年份"}
     ]
   },
@@ -22,59 +22,59 @@
     "title": "歼-15 结构透视展示台",
     "desc": "内嵌结构透视展示：整体构型、机翼折叠、武器挂载、动力与尾喷、座舱航电、着舰装置等关键点可按视角切换查看，配有中文标注。本区为 AI 生成结构示意的交互展示，非工程图纸。",
     "cuts": [
-      {"file": "teardown-preview.svg", "cap": "整机示意", "desc": "歼-15 飞鲨 · 结构透视总览"},
-      {"file": "struct-closed.svg", "cap": "闭合构型", "desc": "常规气动布局 · 飞行状态"},
-      {"file": "struct-bay.svg", "cap": "武器挂载", "desc": "多外挂点 · 对海对空武器"},
-      {"file": "struct-section.svg", "cap": "动力透视", "desc": "双发与大推力尾喷示意"},
-      {"file": "struct-orbit.svg", "cap": "环绕检视", "desc": "舰载构型 · 全机环绕"}
+      {"file": "teardown-preview.png", "cap": "整机示意", "desc": "歼-15 飞鲨 · 结构透视总览"},
+      {"file": "struct-closed.png", "cap": "闭合构型", "desc": "常规气动布局 · 飞行状态"},
+      {"file": "struct-bay.png", "cap": "武器挂载", "desc": "多外挂点 · 对海对空武器"},
+      {"file": "struct-section.png", "cap": "动力透视", "desc": "双发与大推力尾喷示意"},
+      {"file": "struct-orbit.png", "cap": "环绕检视", "desc": "舰载构型 · 全机环绕"}
     ]
   },
   "gallery": {
     "desc": "覆盖滑跃起飞、拦阻着舰、机翼折叠、武器挂载、伙伴加油、双机编队、航展通场与夜航等关键观察位。图片为 AI 生成示意图，点击可查看大图。",
     "items": [
-      {"file": "side.svg", "cap": "侧面轮廓", "sub": "SIDE PROFILE · 停机坪", "alt": "歼-15 侧面轮廓", "size": "wide"},
-      {"file": "front.svg", "cap": "正面视角", "sub": "FRONT VIEW · 双发进气道", "alt": "歼-15 正面", "size": "wide"},
-      {"file": "top.svg", "cap": "顶部俯视", "sub": "TOP VIEW · 翼面布局", "alt": "歼-15 顶部俯视", "size": "tall"},
-      {"file": "flight.svg", "cap": "高空巡航", "sub": "IN FLIGHT · 金色时刻", "alt": "歼-15 高空飞行", "size": "tall"},
-      {"file": "ski-jump.svg", "cap": "滑跃起飞", "sub": "SKI-JUMP · 辽宁舰甲板", "alt": "歼-15 滑跃起飞", "size": "wide"},
-      {"file": "arrest.svg", "cap": "拦阻着舰", "sub": "ARRESTED LANDING · 尾钩", "alt": "歼-15 拦阻着舰", "size": "wide"},
-      {"file": "fold-wing.svg", "cap": "机翼折叠", "sub": "FOLDED WING · 舰上停放", "alt": "歼-15 折叠机翼", "size": "tall"},
-      {"file": "cockpit.svg", "cap": "座舱细节", "sub": "COCKPIT · 航电座舱", "alt": "歼-15 座舱", "size": "tall"},
-      {"file": "weapons.svg", "cap": "武器挂载", "sub": "STORE POINTS · 12 个外挂点", "alt": "歼-15 武器挂载", "size": "wide"},
-      {"file": "buddy-refuel.svg", "cap": "伙伴加油", "sub": "BUDDY REFUELING · 加油吊舱", "alt": "歼-15 伙伴加油", "size": "wide"},
-      {"file": "deck.svg", "cap": "甲板调度", "sub": "FLIGHT DECK · 甲板作业", "alt": "歼-15 航母甲板", "size": "tall"},
-      {"file": "tailhook.svg", "cap": "着舰装置", "sub": "TAILHOOK · 尾钩特写", "alt": "歼-15 尾钩", "size": "tall"},
-      {"file": "formation.svg", "cap": "双机编队", "sub": "FORMATION · 飞鲨编队", "alt": "歼-15 编队飞行", "size": "wide"},
-      {"file": "airshow.svg", "cap": "航展通场", "sub": "AIRSHOW · 珠海航展", "alt": "歼-15 航展飞行", "size": "wide"},
-      {"file": "j15t.svg", "cap": "歼-15T", "sub": "CATAPULT VARIANT · 弹射型", "alt": "歼-15T 弹射型", "size": "tall"},
-      {"file": "j15d.svg", "cap": "歼-15D", "sub": "ELECTRONIC WARFARE · 电子战型", "alt": "歼-15D 电子战型", "size": "tall"},
-      {"file": "night.svg", "cap": "夜航作业", "sub": "NIGHT OPS · 远海训练", "alt": "歼-15 夜间起降", "size": "wide"},
-      {"file": "engine.svg", "cap": "动力尾喷", "sub": "ENGINE · 大推力尾喷", "alt": "歼-15 发动机尾喷", "size": "wide"}
+      {"file": "side.png", "cap": "侧面轮廓", "sub": "SIDE PROFILE · 停机坪", "alt": "歼-15 侧面轮廓", "size": "wide"},
+      {"file": "front.png", "cap": "正面视角", "sub": "FRONT VIEW · 双发进气道", "alt": "歼-15 正面", "size": "wide"},
+      {"file": "top.png", "cap": "顶部俯视", "sub": "TOP VIEW · 翼面布局", "alt": "歼-15 顶部俯视", "size": "tall"},
+      {"file": "flight.png", "cap": "高空巡航", "sub": "IN FLIGHT · 金色时刻", "alt": "歼-15 高空飞行", "size": "tall"},
+      {"file": "ski-jump.png", "cap": "滑跃起飞", "sub": "SKI-JUMP · 辽宁舰甲板", "alt": "歼-15 滑跃起飞", "size": "wide"},
+      {"file": "arrest.png", "cap": "拦阻着舰", "sub": "ARRESTED LANDING · 尾钩", "alt": "歼-15 拦阻着舰", "size": "wide"},
+      {"file": "fold-wing.png", "cap": "机翼折叠", "sub": "FOLDED WING · 舰上停放", "alt": "歼-15 折叠机翼", "size": "tall"},
+      {"file": "cockpit.png", "cap": "座舱细节", "sub": "COCKPIT · 航电座舱", "alt": "歼-15 座舱", "size": "tall"},
+      {"file": "weapons.png", "cap": "武器挂载", "sub": "STORE POINTS · 12 个外挂点", "alt": "歼-15 武器挂载", "size": "wide"},
+      {"file": "buddy-refuel.png", "cap": "伙伴加油", "sub": "BUDDY REFUELING · 加油吊舱", "alt": "歼-15 伙伴加油", "size": "wide"},
+      {"file": "deck.png", "cap": "甲板调度", "sub": "FLIGHT DECK · 甲板作业", "alt": "歼-15 航母甲板", "size": "tall"},
+      {"file": "tailhook.png", "cap": "着舰装置", "sub": "TAILHOOK · 尾钩特写", "alt": "歼-15 尾钩", "size": "tall"},
+      {"file": "formation.png", "cap": "双机编队", "sub": "FORMATION · 飞鲨编队", "alt": "歼-15 编队飞行", "size": "wide"},
+      {"file": "airshow.png", "cap": "航展通场", "sub": "AIRSHOW · 珠海航展", "alt": "歼-15 航展飞行", "size": "wide"},
+      {"file": "j15t.png", "cap": "歼-15T", "sub": "CATAPULT VARIANT · 弹射型", "alt": "歼-15T 弹射型", "size": "tall"},
+      {"file": "j15d.png", "cap": "歼-15D", "sub": "ELECTRONIC WARFARE · 电子战型", "alt": "歼-15D 电子战型", "size": "tall"},
+      {"file": "night.png", "cap": "夜航作业", "sub": "NIGHT OPS · 远海训练", "alt": "歼-15 夜间起降", "size": "wide"},
+      {"file": "engine.png", "cap": "动力尾喷", "sub": "ENGINE · 大推力尾喷", "alt": "歼-15 发动机尾喷", "size": "wide"}
     ]
   },
   "specs": {
     "desc": "以下数据综合公开资料整理，部分口径各来源略有差异，仅供参考展示。",
     "cards": [
       {"title": "基本尺寸", "rows": [
-        {"k": "机长", "v": "≈21.2 m<em>另有 22.28 m 口径</em>"},
-        {"k": "翼展", "v": "14.7 m<em>折叠后约 7.4 m</em>"},
+        {"k": "机长", "v": "22.28 m<em>官方公开口径</em>"},
+        {"k": "翼展", "v": "15 m<em>折叠后约 7.4 m</em>"},
         {"k": "机高", "v": "5.92 m"},
-        {"k": "翼面积", "v": "≈67.8 m²"}
+        {"k": "翼面积", "v": "≈67.8 m²<em>公开资料估算</em>"}
       ]},
       {"title": "重量", "rows": [
-        {"k": "空重", "v": "≈18.4 t"},
-        {"k": "正常起飞重量", "v": "≈25 t"},
-        {"k": "最大起飞重量", "v": "≈33 t<em>滑跃受舰位影响</em>"}
+        {"k": "空重", "v": "≈18.4 t<em>公开资料估算</em>"},
+        {"k": "正常起飞重量", "v": "≈25 t<em>公开资料估算</em>"},
+        {"k": "最大起飞重量", "v": "32.5 t<em>另有近 33 t 口径</em>"}
       ]},
       {"title": "飞行性能", "rows": [
-        {"k": "最大速度", "v": "≈Ma 2.17<em>约 2300 km/h</em>"},
+        {"k": "最大速度", "v": "Ma 2.4<em>约 2500 km/h</em>"},
         {"k": "实用升限", "v": "20,000 m"},
-        {"k": "作战半径", "v": "≈1250 km"},
-        {"k": "最大航程", "v": "≈3000 km"}
+        {"k": "作战半径", "v": "≈1250 km<em>公开资料估算</em>"},
+        {"k": "最大航程", "v": "3500 km<em>官方公开口径</em>"}
       ]},
       {"title": "动力系统", "rows": [
-        {"k": "发动机", "v": "2 × AL-31F3<em>后期换装涡扇-10</em>"},
-        {"k": "单台后燃推力", "v": "≈125 kN"},
+        {"k": "发动机", "v": "2 × AL-31F3<em>后期批次换装涡扇-10</em>"},
+        {"k": "单台后燃推力", "v": "≈125 kN<em>公开资料估算</em>"},
         {"k": "空中加油", "v": "伙伴加油吊舱"}
       ]},
       {"title": "航电与武器", "rows": [

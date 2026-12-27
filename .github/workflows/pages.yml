@@ -1,0 +1,60 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Assemble site
+        run: |
+          set -euo pipefail
+          mkdir -p _site
+          cp index.html .nojekyll _site/
+          cp -r assets _site/
+          for dir in *-site; do
+            [ -f "$dir/index.html" ] || continue
+            mkdir -p "_site/$dir"
+            cp "$dir/index.html" "_site/$dir/"
+            if [ -f "$dir/teardown.html" ]; then
+              cp "$dir/teardown.html" "_site/$dir/"
+            fi
+            cp -r "$dir/images" "_site/$dir/"
+            # 独立版 3D 控制台引用的本地 three.js（如有）
+            if [ -f "$dir/three.min.js" ]; then
+              cp "$dir/three.min.js" "_site/$dir/"
+            fi
+          done
+          echo "--- 发布目录大小"
+          du -sh _site
+          ls _site
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4

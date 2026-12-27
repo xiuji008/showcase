@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>装备展示台 · 聚合页</title>
+<meta name="description" content="军事爱好者系列装备展示台聚合页：战斗机、轰炸机与运输机、航空母舰、驱逐舰，17 个纯静态展示台与 3D 结构透视台入口。">
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --bg2: #eaeef3;
+    --panel: #ffffff;
+    --line: #d5dde6;
+    --text: #1b2531;
+    --muted: #5f7186;
+    --red: #c8102e;
+    --gold: #9a7722;
+    --hud: #0b7d68;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    overflow-x: hidden;
+  }
+  a { color: inherit; }
+
+  /* ============ 导航 ============ */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 13px 5vw;
+    background: rgba(255,255,255,.88); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .logo { display: flex; align-items: center; gap: 12px; font-weight: 700; letter-spacing: 2px; font-size: 15px; }
+  .logo .mark {
+    width: 34px; height: 34px; border: 2px solid var(--red);
+    display: grid; place-items: center; color: var(--red);
+    font-size: 12px; font-weight: 800; transform: skewX(-8deg);
+    font-family: Consolas, monospace;
+  }
+  .nav-links { display: flex; gap: 26px; font-size: 14px; }
+  .nav-links a { color: var(--muted); text-decoration: none; transition: color .2s; letter-spacing: 1px; }
+  .nav-links a:hover { color: var(--red); }
+  @media (max-width: 760px) { .nav-links { display: none; } }
+
+  /* ============ HERO ============ */
+  .hero {
+    position: relative; min-height: 46vh;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 120px 5vw 6vh;
+    background:
+      linear-gradient(180deg, rgba(244,246,249,0) 60%, var(--bg) 100%),
+      radial-gradient(ellipse at 70% 20%, #cfd9e4 0%, #f4f6f9 60%);
+  }
+  .hero .grid-lines {
+    position: absolute; inset: 0; pointer-events: none; opacity: .5;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: linear-gradient(180deg, rgba(0,0,0,.9), transparent 75%);
+    -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,.9), transparent 75%);
+  }
+  .hero > * { position: relative; }
+  .hero .tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    color: var(--muted); font-size: 13px; letter-spacing: 4px; margin-bottom: 18px;
+  }
+  .hero .tag::before { content: ""; width: 26px; height: 1px; background: var(--red); }
+  .hero h1 {
+    font-size: clamp(40px, 6vw, 78px); line-height: 1.05;
+    font-weight: 800; letter-spacing: 6px;
+  }
+  .hero h1 .en {
+    display: block; font-size: clamp(13px, 1.6vw, 18px); font-weight: 400;
+    color: var(--muted); letter-spacing: 6px; margin-top: 14px; font-family: Consolas, monospace;
+  }
+  .hero .sub { max-width: 640px; margin-top: 22px; line-height: 1.9; font-size: 15px; color: #33404f; }
+  .hero-stats { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+  .chip {
+    border: 1px solid var(--line); background: rgba(255,255,255,.92);
+    padding: 10px 18px; font-size: 13px; color: var(--muted);
+    box-shadow: 0 2px 10px rgba(27,37,49,.06);
+  }
+  .chip b { color: var(--red); font-size: 16px; margin-right: 6px; font-family: Consolas, monospace; }
+
+  /* ============ 通用区块 ============ */
+  section { padding: 60px 5vw 90px; }
+  .sec-head { display: flex; align-items: baseline; gap: 18px; margin-bottom: 14px; }
+  .sec-head .no { font-family: Consolas, monospace; color: var(--red); font-size: 14px; letter-spacing: 2px; }
+  .sec-head h2 { font-size: clamp(26px, 3.6vw, 40px); letter-spacing: 4px; font-weight: 700; }
+  .sec-desc { color: var(--muted); max-width: 660px; line-height: 1.9; font-size: 14.5px; margin-bottom: 30px; }
+
+  /* ============ 筛选栏 ============ */
+  .filters {
+    position: sticky; top: 59px; z-index: 50;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    padding: 12px 0; margin-bottom: 26px;
+    background: rgba(244,246,249,.92); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tab {
+    border: 1px solid var(--line); background: var(--panel); color: var(--muted);
+    padding: 8px 14px; font-size: 13px; cursor: pointer; letter-spacing: 1px;
+    font-family: inherit; transition: all .2s;
+  }
+  .tab:hover { border-color: var(--hud); color: var(--hud); }
+  .tab.on { background: var(--text); border-color: var(--text); color: #fff; }
+  .tab i { font-style: normal; font-family: Consolas, monospace; margin-left: 6px; opacity: .6; }
+  .search {
+    margin-left: auto; display: flex; align-items: center; gap: 8px;
+    border: 1px solid var(--line); background: var(--panel); padding: 0 12px;
+  }
+  .search input {
+    border: 0; outline: 0; background: transparent; padding: 9px 0; width: 170px;
+    font-size: 13px; color: var(--text); font-family: inherit; letter-spacing: 1px;
+  }
+  .search input::placeholder { color: #9aa8b8; }
+  .search svg { width: 14px; height: 14px; stroke: #9aa8b8; fill: none; stroke-width: 2; }
+  @media (max-width: 760px) { .search { margin-left: 0; width: 100%; } .search input { width: 100%; } }
+
+  /* ============ 卡片 ============ */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 22px; }
+  .card {
+    display: flex; flex-direction: column;
+    background: var(--panel); border: 1px solid var(--line);
+    box-shadow: 0 2px 12px rgba(27,37,49,.06);
+    transition: transform .25s, box-shadow .25s, border-color .25s;
+    text-decoration: none;
+  }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 14px 34px rgba(27,37,49,.14); border-color: #b9c5d2; }
+  .card .pic { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: var(--bg2); }
+  .card .pic img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s; }
+  .card:hover .pic img { transform: scale(1.05); }
+  .card .pic::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, transparent 55%, rgba(16,24,34,.78));
+  }
+  .card .badges { position: absolute; left: 12px; top: 12px; display: flex; gap: 6px; z-index: 1; }
+  .badge {
+    font-size: 11px; letter-spacing: 1px; padding: 4px 8px;
+    background: rgba(255,255,255,.92); color: var(--text); border: 1px solid rgba(255,255,255,.6);
+  }
+  .badge.hud { background: var(--hud); color: #fff; border-color: var(--hud); }
+  .card .name { position: absolute; left: 16px; right: 16px; bottom: 12px; z-index: 1; color: #fff; }
+  .card .name h3 { font-size: 22px; letter-spacing: 2px; font-weight: 700; text-shadow: 0 1px 8px rgba(0,0,0,.5); }
+  .card .name span { display: block; font-size: 11px; letter-spacing: 3px; color: #dfe7ef; margin-top: 4px; font-family: Consolas, monospace; }
+  .card .body { display: flex; flex-direction: column; flex: 1; padding: 16px 16px 18px; }
+  .card .stats { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .card .stats span {
+    font-size: 12px; color: var(--muted); border: 1px solid var(--line); padding: 4px 8px;
+    background: var(--bg);
+  }
+  .card .stats span b { color: var(--red); font-family: Consolas, monospace; font-weight: 600; margin-right: 4px; }
+  .card p {
+    color: var(--muted); font-size: 13.5px; line-height: 1.8; flex: 1;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .card .go {
+    margin-top: 14px; display: flex; align-items: center; justify-content: space-between;
+    font-size: 13px; letter-spacing: 2px; color: var(--hud);
+  }
+  .card .go::after { content: "→"; font-family: Consolas, monospace; transition: transform .2s; }
+  .card:hover .go::after { transform: translateX(4px); }
+  .empty { display: none; padding: 60px 0; text-align: center; color: var(--muted); letter-spacing: 2px; }
+  .empty.show { display: block; }
+
+  /* ============ 项目介绍 ============ */
+  .intro { display: grid; grid-template-columns: 1.4fr 1fr; gap: 28px; align-items: start; margin-bottom: 40px; }
+  @media (max-width: 900px) { .intro { grid-template-columns: 1fr; } }
+  .intro .lead p { font-size: 15px; line-height: 2; color: #2a3746; margin-bottom: 14px; }
+  .intro .lead p:first-child { font-size: 17px; color: var(--text); font-weight: 600; }
+  .intro .lead b { color: var(--red); font-weight: 600; }
+  .facts { background: var(--panel); border: 1px solid var(--line); padding: 22px 20px; }
+  .facts .k { font-family: Consolas, monospace; color: var(--red); font-size: 12px; letter-spacing: 2px; margin-bottom: 14px; }
+  .facts dl { display: grid; grid-template-columns: auto 1fr; gap: 10px 18px; font-size: 13.5px; }
+  .facts dt { color: var(--muted); letter-spacing: 1px; white-space: nowrap; }
+  .facts dd { color: var(--text); line-height: 1.7; }
+  .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 40px; }
+  .feature { background: var(--panel); border: 1px solid var(--line); padding: 22px 20px; border-top: 3px solid var(--red); }
+  .feature .k { font-family: Consolas, monospace; color: var(--muted); font-size: 12px; letter-spacing: 2px; margin-bottom: 10px; }
+  .feature h4 { font-size: 17px; letter-spacing: 1px; margin-bottom: 8px; }
+  .feature p { color: var(--muted); font-size: 13.5px; line-height: 1.8; }
+  .feature ul { margin: 10px 0 0 16px; color: var(--muted); font-size: 13px; line-height: 1.9; }
+  .sub-title { display: flex; align-items: center; gap: 12px; font-size: 18px; letter-spacing: 2px; font-weight: 700; margin-bottom: 16px; }
+  .sub-title::before { content: ""; width: 4px; height: 18px; background: var(--red); }
+  table.tbl { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--line); font-size: 13.5px; margin-bottom: 40px; }
+  .tbl th, .tbl td { padding: 12px 14px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; line-height: 1.7; }
+  .tbl th { background: var(--bg2); font-size: 12.5px; letter-spacing: 2px; color: var(--muted); font-weight: 600; white-space: nowrap; }
+  .tbl tr:last-child td { border-bottom: 0; }
+  .tbl td:first-child { font-family: Consolas, monospace; color: var(--red); white-space: nowrap; }
+  .tbl td:nth-child(2) { font-weight: 600; white-space: nowrap; }
+  .tbl td:nth-child(3) { color: var(--muted); }
+  .tbl a { color: var(--hud); text-decoration: none; letter-spacing: 1px; white-space: nowrap; }
+  .tbl a:hover { text-decoration: underline; }
+  .tbl .cat-row td { background: var(--bg); color: var(--text); font-weight: 700; letter-spacing: 2px; font-size: 13px; }
+  .tbl .cat-row td:first-child { color: var(--red); font-family: inherit; }
+  @media (max-width: 760px) {
+    .tbl th:nth-child(3), .tbl td:nth-child(3) { display: none; }
+    .tbl th, .tbl td { padding: 10px 10px; }
+  }
+  .pill { display: inline-block; font-size: 11px; padding: 1px 6px; border: 1px solid var(--hud); color: var(--hud); margin-left: 6px; vertical-align: 1px; letter-spacing: 1px; }
+  .pill.no { border-color: var(--line); color: #9aa8b8; }
+
+  /* ============ 说明 ============ */
+  .notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .note { background: var(--panel); border: 1px solid var(--line); padding: 22px 20px; }
+  .note .k { font-family: Consolas, monospace; color: var(--red); font-size: 12px; letter-spacing: 2px; margin-bottom: 10px; }
+  .note h4 { font-size: 16px; letter-spacing: 1px; margin-bottom: 8px; }
+  .note p { color: var(--muted); font-size: 13.5px; line-height: 1.8; }
+  .note a { color: var(--hud); text-decoration: none; }
+
+  footer {
+    padding: 36px 5vw 48px; border-top: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px;
+    color: var(--muted); font-size: 12.5px; line-height: 1.9;
+  }
+  footer .fl { font-weight: 700; color: var(--text); letter-spacing: 1px; }
+  footer .fn { max-width: 760px; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="logo" href="#" style="text-decoration:none"><span class="mark">SC</span>装备展示台 · SHOWCASE</a>
+  <div class="nav-links">
+    <a href="#about">项目介绍</a>
+    <a href="#all">展示台</a>
+    <a href="#quick">链接一览</a>
+    <a href="#notes">数据来源</a>
+    <a href="README.md">README</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="grid-lines"></div>
+  <div class="tag">MILITARY EQUIPMENT SHOWCASE · AGGREGATOR</div>
+  <h1>装备展示台<span class="en">17 STATIONS · 3D CUTAWAY · REAL PHOTOS · PUBLIC DATA</span></h1>
+  <p class="sub">一个面向军事爱好者的公开资料整理项目：为 17 个经典装备各建一个独立展示台，用可拆解的 3D 结构透视台、真实实拍图集和经过核对的参数时间线，把一件装备的外形、结构、性能与来历讲清楚。这里是全部展示台的统一入口。</p>
+  <div class="hero-stats" id="heroStats"></div>
+</header>
+
+<section id="about">
+  <div class="sec-head"><span class="no">01</span><h2>项目介绍</h2></div>
+  <p class="sec-desc">每个装备一个独立站点，统一规格、统一视觉，全部资源本地存放。</p>
+
+  <div class="intro">
+    <div class="lead">
+      <p>本项目把公开资料中散落的装备信息整理成一组可交互的展示台，覆盖中国、美国、俄罗斯的战斗机、轰炸机与运输机、航空母舰和驱逐舰。</p>
+      <p>每个展示台都是一座「单装备展馆」：先用 <b>3D 结构透视台</b> 把装备拆成十余个子系统，逐个查看它们在机体里的位置与关系；再用 <b>多角度实拍图集</b> 对照真实照片；最后用 <b>性能参数、型号谱系、任务记录与发展历程</b> 四个板块，把数字、型号和事件按时间线串起来。</p>
+      <p>所有展示台采用同一套页面结构与设计语言，但内容各自独立编写、分别核对。项目从歼-20 展示台起步，逐步扩展到今天的 17 个展示台，后续仍可按同一规格继续增加新装备。</p>
+    </div>
+    <div class="facts">
+      <div class="k">PROJECT FACTS</div>
+      <dl>
+        <dt>展示台数量</dt><dd>17 个，分属 4 个装备类别</dd>
+        <dt>覆盖国家</dt><dd>中国 9 · 美国 4 · 俄罗斯 4</dd>
+        <dt>3D 结构透视台</dt><dd>16 个展示台内嵌，每个按 10–11 个子系统拆解</dd>
+        <dt>实拍图集</dt><dd>合计 330 余张，逐张标注来源</dd>
+        <dt>技术形态</dt><dd>纯静态单页，无后端、无外部依赖</dd>
+        <dt>部署方式</dt><dd>GitHub Pages 自动发布，也可离线浏览</dd>
+      </dl>
+    </div>
+  </div>
+
+  <div class="sub-title">每个展示台包含什么</div>
+  <div class="features">
+    <div class="feature"><div class="k">SECTION 01</div><h4>3D 结构透视台</h4><p>基于 three.js 的程序化模型，用约 10 个子系统还原装备的公开外形与通用机构。可拆解、剖切、切换视角，并有自动导览逐段讲解。</p><ul><li>拆解程度、舵面 / 弹舱等可动部位滑块</li><li>实体 / 透视 / 剖面三种显示模式</li><li>全屏控制台，或新窗口独立打开</li></ul></div>
+    <div class="feature"><div class="k">SECTION 02</div><h4>多角度实拍图集</h4><p>来自 Wikimedia Commons 等渠道的公开实拍照片，涵盖飞行、航展、地面与特殊视角。点击可查看大图，灯箱中标注原始文件名与拍摄背景。</p><ul><li>无 AI 生成图、无 3D 渲染冒充实拍</li><li>逐张登记来源与版权归属</li></ul></div>
+    <div class="feature"><div class="k">SECTION 03 – 04</div><h4>性能参数与型号谱系</h4><p>尺寸、重量、动力、飞行性能、航电武器等分组卡片，以及从原型机到改进型的发展脉络。口径不一或未公开的项目明确标注，不作推测。</p><ul><li>参数注明来源机构与单位</li><li>型号谱系标注年代与产量</li></ul></div>
+    <div class="feature"><div class="k">SECTION 05 – 06</div><h4>任务记录与发展历程</h4><p>整理官方公开发布与权威媒体报道的任务节点，并按时间线梳理从立项、首飞、服役到后续升级的关键事件。</p><ul><li>只收录有公开来源的节点</li><li>时间线与任务记录相互对应</li></ul></div>
+  </div>
+
+  <div class="sub-title">项目如何组织</div>
+  <table class="tbl">
+    <tr><th>层级</th><th>内容</th><th>说明</th></tr>
+    <tr><td>聚合页</td><td>仓库根目录 index.html</td><td>即本页，提供项目介绍和全部展示台的链接入口</td></tr>
+    <tr><td>展示台</td><td>&lt;型号&gt;-site/index.html</td><td>每个装备一个目录，单文件站点，3D 控制台已内嵌，双击即可离线打开</td></tr>
+    <tr><td>独立 3D 台</td><td>&lt;型号&gt;-site/teardown.html</td><td>3D 结构透视台的独立入口，可单独打开或分享</td></tr>
+    <tr><td>图片与清单</td><td>&lt;型号&gt;-site/images/</td><td>页面引用的全部实拍图，附逐张来源清单</td></tr>
+    <tr><td>文档</td><td>README.md · TEARDOWN.md</td><td>每个展示台的板块说明、图片来源，以及 3D 控制台的来源与复现方法</td></tr>
+  </table>
+</section>
+
+<section id="all">
+  <div class="sec-head"><span class="no">02</span><h2>展示台</h2></div>
+  <p class="sec-desc">按类别或国家筛选，或直接搜索型号。点击卡片即可进入对应展示台查看详情；标注「3D 结构透视台」的站点内嵌可拆解的 3D 控制台。</p>
+
+  <div class="filters">
+    <div class="tabs" id="tabs"></div>
+    <label class="search">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input id="q" type="search" placeholder="搜索型号 / 代号 / 简介" autocomplete="off">
+    </label>
+  </div>
+
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty">没有匹配的装备</div>
+</section>
+
+<section id="quick" style="padding-top:0">
+  <div class="sec-head"><span class="no">03</span><h2>链接一览</h2></div>
+  <p class="sec-desc">全部 17 个展示台的直达链接。每一行对应仓库中的一个独立目录。</p>
+  <table class="tbl">
+    <tr><th>型号</th><th>装备</th><th>看点</th><th>链接</th></tr>
+    <tr class="cat-row"><td colspan="4">战斗机 · 9 个展示台</td></tr>
+    <tr><td>J-10</td><td>歼-10 猛龙<span class="pill no">中国</span></td><td>中国首款自主研制的第三代战斗机，鸭翼 + 三角翼布局</td><td><a href="j10-site/index.html">进入展示台</a></td></tr>
+    <tr><td>J-15</td><td>歼-15 飞鲨<span class="pill no">中国</span></td><td>中国首款固定翼舰载战斗机，滑跃起飞 / 拦阻着舰</td><td><a href="j15-site/index.html">进入展示台</a></td></tr>
+    <tr><td>J-20</td><td>歼-20 威龙<span class="pill no">中国</span></td><td>系列第一站，歼-20A 与双座型歼-20S，含珠海航展实拍</td><td><a href="j20-site/index.html">进入展示台</a></td></tr>
+    <tr><td>J-35</td><td>歼-35 云龙<span class="pill no">中国</span></td><td>新一代中型隐身战斗机，「一机多型、空海孪生」</td><td><a href="j35-site/index.html">进入展示台</a></td></tr>
+    <tr><td>F-22</td><td>F-22 猛禽<span class="pill no">美国</span></td><td>世界首款量产隐身制空战斗机，二元矢量喷口</td><td><a href="f22-site/index.html">进入展示台</a></td></tr>
+    <tr><td>F-35</td><td>F-35 闪电 II<span class="pill no">美国</span></td><td>联合攻击战斗机计划，A / B / C 三型对比</td><td><a href="f35-site/index.html">进入展示台</a></td></tr>
+    <tr><td>Su-30</td><td>苏-30 侧卫<span class="pill no">俄罗斯</span></td><td>双座双发重型多用途战斗机，两条产线与出口型号</td><td><a href="su30-site/index.html">进入展示台</a></td></tr>
+    <tr><td>Su-35</td><td>苏-35 侧卫-E<span class="pill no">俄罗斯</span></td><td>苏-27 家族的深度改进型，推力矢量超机动</td><td><a href="su35-site/index.html">进入展示台</a></td></tr>
+    <tr><td>Su-57</td><td>苏-57<span class="pill no">俄罗斯</span></td><td>俄罗斯第五代战斗机，从 T-50 原型机到量产交付</td><td><a href="su57-site/index.html">进入展示台</a></td></tr>
+    <tr class="cat-row"><td colspan="4">轰炸机 · 运输机 · 2 个展示台</td></tr>
+    <tr><td>Tu-160</td><td>图-160 白天鹅<span class="pill no">俄罗斯</span></td><td>可变后掠翼超音速战略轰炸机，四发 NK-32</td><td><a href="tu160-site/index.html">进入展示台</a></td></tr>
+    <tr><td>Y-20</td><td>运-20 鲲鹏<span class="pill no">中国</span></td><td>中国首款国产大型运输机，上单翼 + T 形尾翼</td><td><a href="y20-site/index.html">进入展示台</a></td></tr>
+    <tr class="cat-row"><td colspan="4">航空母舰 · 5 个展示台</td></tr>
+    <tr><td>CV-16</td><td>辽宁舰<span class="pill no">中国</span></td><td>中国第一艘航空母舰，由「瓦良格」号续建改造</td><td><a href="liaoning-site/index.html">进入展示台</a></td></tr>
+    <tr><td>CV-17</td><td>山东舰<span class="pill no">中国</span></td><td>首艘国产航空母舰，14° 滑跃甲板</td><td><a href="shandong-site/index.html">进入展示台</a></td></tr>
+    <tr><td>CV-18</td><td>福建舰<span class="pill no">中国</span></td><td>平直甲板 + 电磁弹射，三航母时代的起点</td><td><a href="fujian-site/index.html">进入展示台</a></td></tr>
+    <tr><td>CVN-68</td><td>尼米兹级<span class="pill no">美国</span></td><td>十艘核动力超级航母，蒸汽弹射 CATOBAR 布局</td><td><a href="nimitz-site/index.html">进入展示台</a></td></tr>
+    <tr><td>CVN-78</td><td>福特级<span class="pill no">美国</span></td><td>EMALS 电磁弹射、双波段雷达与先进武器升降机</td><td><a href="ford-site/index.html">进入展示台</a></td></tr>
+    <tr class="cat-row"><td colspan="4">水面舰艇 · 1 个展示台</td></tr>
+    <tr><td>Type 055</td><td>055 型驱逐舰<span class="pill no">中国</span></td><td>万吨级驱逐舰，112 单元通用垂发与双波段雷达</td><td><a href="type055-site/index.html">进入展示台</a></td></tr>
+  </table>
+</section>
+
+<section id="notes" style="padding-top:0">
+  <div class="sec-head"><span class="no">04</span><h2>数据来源与说明</h2></div>
+  <p class="sec-desc">聚合页与各展示台均为纯静态单页，无后端、无外部依赖。</p>
+  <div class="notes">
+    <div class="note"><div class="k">A / 3D 结构透视台</div><h4>可拆解的科普示意</h4><p>基于 three.js 的程序化模型，按子系统单独检视、拆解与剖切。仅示意公开外形与通用机构，不是工程图纸。</p></div>
+    <div class="note"><div class="k">B / 实拍图集</div><h4>真实照片</h4><p>图库均为 Wikimedia Commons 等渠道收录的公开实拍照片，版权归原摄影者与原发布机构所有，逐张来源见各站点 <a href="f22-site/images/README.md">images/README.md</a>。</p></div>
+    <div class="note"><div class="k">C / 数据口径</div><h4>只整理公开资料</h4><p>参数与节点整理自公开资料，口径不一或未披露的项目明确标注、不作推测。仅供爱好者交流参考，与任何官方机构无关。</p></div>
+    <div class="note"><div class="k">D / 部署</div><h4>GitHub Pages</h4><p>通过 GitHub Actions 自动发布：<code>*-site/</code> 下的 <code>index.html</code>、<code>teardown.html</code> 与 <code>images/</code> 原样上传，相对路径引用，本地双击亦可打开。详见 <a href="README.md">README</a>。</p></div>
+  </div>
+</section>
+
+<footer>
+  <div class="fl">装备展示台 · 军事爱好者系列</div>
+  <div class="fn">图集为公开实拍照片，版权归原摄影者与原发布机构所有；3D 控制台为科普示意（非工程图纸）；参数与文字整理自公开资料，仅供爱好者交流参考，与任何官方机构无关。</div>
+</footer>
+
+<script>
+const CATS = { fighter: "战斗机", bomber: "轰炸机 · 运输机", carrier: "航空母舰", ship: "水面舰艇" };
+const SITES = [
+  { id: "j10", cat: "fighter", origin: "中国", name: "歼-10", en: "CHENGDU J-10 · VIGOROUS DRAGON", nickname: "猛龙", td: true, shots: 6,
+    stats: [["16.9m","机长"],["Ma 2.0","最大速度"],["1998","首飞"]],
+    desc: "由成都飞机工业集团研制的单发、全天候、多用途战斗机，采用近距耦合鸭翼 + 三角翼 + 单垂尾气动布局与四余度数字电传飞控。1998 年首飞，2006 年成建制装备。" },
+  { id: "j15", cat: "fighter", origin: "中国", name: "歼-15", en: "SHENYANG J-15 · FLYING SHARK", nickname: "飞鲨", td: true, shots: 18,
+    stats: [["22.28m","机长"],["Ma 2.4","最大速度"],["2009","首飞"]],
+    desc: "由沈阳飞机工业集团研制的双发重型舰载战斗机，可滑跃起飞、拦阻着舰，承担舰队防空、对海打击与伙伴加油等任务。2009 年首飞，2012 年在辽宁舰完成首次着舰。" },
+  { id: "j20", cat: "fighter", origin: "中国", name: "歼-20", en: "CHENGDU J-20 · MIGHTY DRAGON", nickname: "威龙", td: true, shots: 16,
+    stats: [["20.3m","机长"],["Ma 2.0","最大速度"],["2017","服役"]],
+    desc: "由成都飞机工业集团研制的双发重型隐身战斗机，鸭翼 + 三角翼 + 外倾双垂尾的气动构型，兼顾隐身性能与超音速机动能力。2017 年正式服役，是空军夺取制空权的骨干装备。" },
+  { id: "j35", cat: "fighter", origin: "中国", name: "歼-35", en: "SHENYANG J-35 / J-35A · CLOUD DRAGON", nickname: "云龙", td: true, shots: 10,
+    stats: [["中型","机体级别"],["单座双发","基本布局"],["2024","公开亮相"]],
+    desc: "中国航空工业集团自主研制的新一代中型隐身多用途战斗机。「一机多型、空海孪生」：空军型歼-35A 官方代号「云龙」，舰载型已完成福建舰电磁弹射起飞与阻拦着舰训练。" },
+  { id: "f22", cat: "fighter", origin: "美国", name: "F-22", en: "LOCKHEED MARTIN F-22A · RAPTOR", nickname: "猛禽", td: true, shots: 25,
+    stats: [["18.92m","机长"],["Ma 2.25","最大速度"],["1997","首飞"]],
+    desc: "由洛克希德·马丁与波音联合研制的双发重型隐身战斗机，以低可探测性、超音速巡航、超机动与传感器融合构成「4S」能力。1997 年首飞，2005 年形成初始作战能力。" },
+  { id: "f35", cat: "fighter", origin: "美国", name: "F-35", en: "LOCKHEED MARTIN F-35 · LIGHTNING II", nickname: "闪电 II", td: true, shots: 20,
+    stats: [["15.7m","机长（A 型）"],["Ma 1.6","最大速度"],["2006","首飞"]],
+    desc: "由洛克希德·马丁主研制的第五代隐身多用途战斗机，源自「联合攻击战斗机（JSF）」计划，衍生 F-35A 常规起降型、F-35B 短距起飞/垂直降落型与 F-35C 舰载型。2006 年首飞。" },
+  { id: "su30", cat: "fighter", origin: "俄罗斯", name: "苏-30", en: "SUKHOI Su-30 · FLANKER-C", nickname: "侧卫", td: true, shots: 20,
+    stats: [["21.9m","机长"],["Ma 2.0","最大速度"],["1989","首飞"]],
+    desc: "由苏霍伊设计局在苏-27UB 基础上发展的双座双发重型多用途战斗机，分为共青城厂的 Su-30MKK / MK2 与伊尔库茨克厂的 Su-30MKI 系列。1989 年首飞，累计产量 630 架以上。" },
+  { id: "su35", cat: "fighter", origin: "俄罗斯", name: "苏-35", en: "SUKHOI Su-35S · FLANKER-E", nickname: "侧卫-E", td: true, shots: 30,
+    stats: [["21.9m","机长"],["Ma 2.25","最大速度（高空）"],["2008","首飞"]],
+    desc: "由苏霍伊设计局在苏-27 家族基础上深度改进的单座双发超机动多用途战斗机，被定位为采用部分第五代技术的「4++ 代」机型。2008 年首飞，2014 年起交付俄空军。" },
+  { id: "su57", cat: "fighter", origin: "俄罗斯", name: "苏-57", en: "SUKHOI Su-57 · FELON / PAK FA", nickname: "重罪犯", td: true, shots: 34,
+    stats: [["Ma 2.0","最大速度级"],["2010","首飞"],["2020","量产交付"]],
+    desc: "由苏霍伊设计局研制的双发重型第五代多用途战斗机，工厂代号 T-50。以升力体布局、全动翼面与三维推力矢量追求过失速机动，配合内置弹舱与多波段相控阵。2010 年首飞。" },
+  { id: "tu160", cat: "bomber", origin: "俄罗斯", name: "图-160", en: "TUPOLEV Tu-160 · BLACKJACK", nickname: "白天鹅", td: true, shots: 20,
+    stats: [["54.1m","机长"],["Ma 2.05","最大速度"],["1981","首飞"]],
+    desc: "由图波列夫设计局研制的远程战略轰炸机，采用翼身融合与可变后掠翼布局，四台 NK-32 加力涡扇发动机成对吊挂于翼下。因白色哑光涂装被称作「白天鹅」，1987 年服役。" },
+  { id: "y20", cat: "bomber", origin: "中国", name: "运-20", en: "XIAN Y-20 · KUNPENG", nickname: "鲲鹏", td: true, shots: 9,
+    stats: [["47m","机长"],[">66t","最大载重"],["2013","首飞"]],
+    desc: "由中国航空工业集团研制、西安飞机工业集团主制造的四发大型多用途运输机，采用悬臂式上单翼与 T 形尾翼，可执行长距离航空运输与空降空投任务。2013 年首飞，2016 年正式列装。" },
+  { id: "liaoning", cat: "carrier", origin: "中国", name: "辽宁舰", en: "PLA NAVY TYPE 001 · CV-16 LIAONING", nickname: "航母 · 舷号 16", td: true, shots: 20,
+    stats: [["306.4m","舰长"],["60,900t","满载排水量"],["2012","入列"]],
+    desc: "由「瓦良格」号舰体续建、改造而成的 001 型航空母舰，采用舰艏滑跃起飞 / 阻拦着舰方式，以歼-15 舰载战斗机为核心。2012 年 9 月 25 日正式交付海军。" },
+  { id: "shandong", cat: "carrier", origin: "中国", name: "山东舰", en: "PLAN SHANDONG · TYPE 002 · CV-17", nickname: "首艘国产航母 · 舷号 17", td: true, shots: 19,
+    stats: [["300 余米","舰长"],["6 万余吨","正常排水量"],["2019","入列"]],
+    desc: "中国第一艘完全自主设计、自主建造、自主配套的常规动力航空母舰，采用 14° 滑跃起飞甲板。2019 年 12 月 17 日在海南三亚入列，人民海军自此进入「双航母时代」。" },
+  { id: "fujian", cat: "carrier", origin: "中国", name: "福建舰", en: "PLA NAVY TYPE 003 · CV-18 FUJIAN", nickname: "电磁弹射型航母 · 舷号 18", td: true, shots: 11,
+    stats: [["8万余吨","满载排水量"],["3 条","电磁弹射器"],["2025","入列"]],
+    desc: "中国完全自主设计建造的第三艘航空母舰，采用平直通长飞行甲板，搭载电磁弹射与阻拦装置，是全球首艘采用常规动力加电磁弹射技术的航母。2025 年 11 月正式入列。" },
+  { id: "nimitz", cat: "carrier", origin: "美国", name: "尼米兹级", en: "US NAVY · NIMITZ CLASS · CVN-68 — CVN-77", nickname: "十艘超级航母", td: false, shots: 30,
+    stats: [["332.8m","全长"],["100,000t+","满载排水量"],["10","同级舰"]],
+    desc: "美国海军第二代核动力航空母舰，共 10 艘。采用斜角甲板 CATOBAR 布局，配 4 部蒸汽弹射器与 4 部舷侧升降机；2 座 A4W 压水堆驱动 4 轴。首舰 1975 年服役，在福特级入列前长期是世界上最大的军舰。" },
+  { id: "ford", cat: "carrier", origin: "美国", name: "福特级", en: "GERALD R. FORD CLASS · CVN-78", nickname: "新一代核动力航母", td: true, shots: 38,
+    stats: [["约 10 万吨","满载排水量"],["75+ 架","舰载机"],["2017","首舰服役"]],
+    desc: "美国海军 40 多年来首个全新设计的核动力航空母舰级别，集成 EMALS 电磁弹射、AAG 先进阻拦装置、双波段雷达与先进武器升降机等新系统，以更少舰员实现更高的航空出动率。" },
+  { id: "type055", cat: "ship", origin: "中国", name: "055 型驱逐舰", en: "TYPE 055 RENHAI-CLASS · 万吨大驱", nickname: "万吨大驱", td: true, shots: 6,
+    stats: [["超 1.2 万吨","满载排水量"],["112 单元","通用垂发"],["2020","首舰入列"]],
+    desc: "我国自主研制的新型万吨级驱逐舰，采用隐身舰体、一体化集成桅杆与双波段有源相控阵雷达，装备 112 单元通用垂直发射系统。首舰南昌舰 2020 年入列。" },
+];
+
+const ORIGINS = ["中国", "美国", "俄罗斯"];
+let cat = "all", origin = "", q = "";
+const $ = (s) => document.querySelector(s);
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function renderTabs() {
+  const count = (c, o = "") => SITES.filter((s) => (c === "all" || s.cat === c) && (!o || s.origin === o)).length;
+  const tabs = [["all", "全部"], ...Object.entries(CATS)].map(([k, label]) =>
+    `<button class="tab ${k === cat ? "on" : ""}" data-cat="${k}">${label}<i>${count(k, origin)}</i></button>`).join("");
+  const origins = ORIGINS.map((o) =>
+    `<button class="tab ${o === origin ? "on" : ""}" data-origin="${o}" data-cat="${cat}">${o}<i>${count(cat, o)}</i></button>`).join("");
+  $("#tabs").innerHTML = tabs + `<span style="width:1px;height:22px;background:var(--line);margin:0 4px"></span>` + origins;
+}
+
+function render() {
+  const list = SITES.filter((s) =>
+    (cat === "all" || s.cat === cat) && (!origin || s.origin === origin) &&
+    (!q || [s.name, s.en, s.nickname, s.desc, CATS[s.cat], s.origin].join(" ").toLowerCase().includes(q)));
+  $("#grid").innerHTML = list.map((s) => `
+    <a class="card" href="${s.id}-site/index.html">
+      <div class="pic">
+        <img src="assets/thumbs/${s.id}.webp" alt="${esc(s.name)} ${esc(s.nickname)}" width="720" height="450">
+        <div class="badges">
+          <span class="badge">${CATS[s.cat]}</span>
+          ${s.td ? '<span class="badge hud">3D 结构透视台</span>' : ""}
+        </div>
+        <div class="name"><h3>${s.name} <small style="font-size:13px;font-weight:400;letter-spacing:1px;opacity:.9">${s.nickname}</small></h3><span>${s.en}</span></div>
+      </div>
+      <div class="body">
+        <div class="stats">${s.stats.map(([v, k]) => `<span><b>${v}</b>${k}</span>`).join("")}</div>
+        <p>${esc(s.desc)}</p>
+        <div class="go">查看详情 · 进入展示台</div>
+      </div>
+    </a>`).join("");
+  $("#empty").classList.toggle("show", list.length === 0);
+  renderTabs();
+}
+
+$("#tabs").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.origin) origin = origin === b.dataset.origin ? "" : b.dataset.origin;
+  else { cat = b.dataset.cat; origin = ""; }
+  render();
+});
+$("#q").addEventListener("input", (e) => { q = e.target.value.trim().toLowerCase(); render(); });
+$("#heroStats").innerHTML = [
+  ["17", "展示台"], [Object.keys(CATS).length, "装备类别"], [SITES.filter((s) => s.td).length, "3D 结构透视台"], [ORIGINS.length, "国家"],
+].map(([v, k]) => `<span class="chip"><b>${v}</b>${k}</span>`).join("");
+render();
+</script>
+</body>
+</html>

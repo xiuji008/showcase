@@ -1,0 +1,24 @@
+# ---- 操作系统 / 编辑器 ----
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+
+# ---- 临时文件 ----
+_tmp/
+*.tmp
+*.bak
+
+# ---- Python ----
+__pycache__/
+*.pyc
+
+# ---- Node（3D 控制台本地依赖）----
+node_modules/
+
+# ---- 站点验收产物：浏览器配置与缓存（截图 _verify/*.png 保留）----
+*/_verify/_profile/
+
+# ---- 实拍图采集日志（脚本与 photos.json 保留）----
+*/_work/*.log

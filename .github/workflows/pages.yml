@@ -22,13 +22,14 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Assemble site
         run: |
           set -euo pipefail
           mkdir -p _site
-          cp index.html .nojekyll _site/
+          touch _site/.nojekyll
+          cp index.html _site/
           cp -r assets _site/
           for dir in *-site; do
             [ -f "$dir/index.html" ] || continue

@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>苏-35 侧卫-E · 展示台</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --bg2: #eaeef3;
+    --panel: #ffffff;
+    --line: #d5dde6;
+    --text: #1b2531;
+    --muted: #5f7186;
+    --red: #c8102e;
+    --gold: #9a7722;
+    --hud: #0b7d68;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    overflow-x: hidden;
+  }
+  /* ============ 导航 ============ */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 13px 5vw;
+    background: rgba(255,255,255,.88);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .logo { display: flex; align-items: center; gap: 12px; font-weight: 700; letter-spacing: 2px; }
+  .logo .mark {
+    width: 34px; height: 34px; border: 2px solid var(--red);
+    display: grid; place-items: center; color: var(--red);
+    font-size: 12px; font-weight: 800; transform: skewX(-8deg);
+  }
+  .nav-links { display: flex; gap: 26px; font-size: 14px; }
+  .nav-links a { color: var(--muted); text-decoration: none; transition: color .2s; letter-spacing: 1px; }
+  .nav-links a:hover { color: var(--red); }
+  @media (max-width: 760px) { .nav-links { display: none; } }
+
+  /* ============ HERO ============ */
+  .hero {
+    position: relative; min-height: 90vh;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 0 5vw 9vh;
+    background: url("images/feature.jpg") center 40% / cover no-repeat;
+  }
+  .hero::before {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(20,28,38,.30) 0%, rgba(20,28,38,.10) 42%, rgba(244,246,249,1) 100%);
+  }
+  .hero > * { position: relative; }
+  .hero .tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    color: #eaf4f1; font-size: 13px; letter-spacing: 4px; margin-bottom: 18px;
+    text-shadow: 0 1px 6px rgba(10,20,30,.6);
+  }
+  .hero .tag::before { content: ""; width: 26px; height: 1px; background: #eaf4f1; }
+  .hero h1 {
+    font-size: clamp(56px, 10vw, 130px); line-height: 1;
+    font-weight: 800; letter-spacing: 6px;
+    color: #ffffff; text-shadow: 0 2px 18px rgba(10,20,30,.55);
+  }
+  .hero h1 .en {
+    display: block; font-size: clamp(15px, 2vw, 22px); font-weight: 400;
+    color: #e3ebf3; letter-spacing: 8px; margin-top: 14px;
+  }
+  .hero .sub { max-width: 600px; margin-top: 22px; line-height: 1.9; font-size: 15px; color: #33404f; }
+  .hero-stats { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+  .chip {
+    border: 1px solid var(--line); background: rgba(255,255,255,.92);
+    padding: 10px 18px; font-size: 13px; color: var(--muted);
+    box-shadow: 0 2px 10px rgba(27,37,49,.06);
+  }
+  .chip b { color: var(--red); font-size: 16px; margin-right: 6px; font-family: Consolas, monospace; }
+
+  /* ============ 通用区块 ============ */
+  section { padding: 90px 5vw; }
+  .sec-head { display: flex; align-items: baseline; gap: 18px; margin-bottom: 14px; }
+  .sec-head .no { font-family: Consolas, monospace; color: var(--red); font-size: 14px; letter-spacing: 2px; }
+  .sec-head h2 { font-size: clamp(26px, 3.6vw, 40px); letter-spacing: 4px; font-weight: 700; }
+  .sec-desc { color: var(--muted); max-width: 660px; line-height: 1.9; font-size: 14.5px; margin-bottom: 40px; }
+
+  /* ============ 3D 结构透视台 ============ */
+  .stage-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .stage-bar button, .stage-bar a {
+    background: var(--panel); color: var(--text); border: 1px solid var(--line);
+    padding: 9px 16px; font-size: 13px; cursor: pointer; letter-spacing: 1px;
+    text-decoration: none; font-family: inherit; transition: all .2s;
+    box-shadow: 0 2px 8px rgba(27,37,49,.06);
+  }
+  .stage-bar button:hover, .stage-bar a:hover { border-color: var(--hud); color: var(--hud); }
+  .stage-bar .hint { margin-left: auto; color: var(--muted); font-size: 12px; letter-spacing: .5px; }
+  #stage-frame {
+    position: relative; width: 100%; aspect-ratio: 16 / 9;
+    border: 1px solid var(--line); background: #f3f2ee; overflow: hidden;
+    box-shadow: 0 4px 24px rgba(27,37,49,.08);
+  }
+  #stage-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+  #stage-frame.full {
+    position: fixed; inset: 0; z-index: 300;
+    width: 100vw; height: 100vh; aspect-ratio: auto; border: 0;
+  }
+  .btn-close {
+    position: fixed; top: 16px; right: 18px; z-index: 310; display: none;
+    background: rgba(255,255,255,.95); color: var(--text); border: 1px solid var(--line);
+    padding: 9px 16px; font-size: 13px; cursor: pointer; font-family: inherit;
+    box-shadow: 0 3px 14px rgba(27,37,49,.18);
+  }
+  .cut-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 22px; }
+  .cut-item {
+    position: relative; overflow: hidden; cursor: pointer; aspect-ratio: 16 / 9;
+    border: 1px solid var(--line); background: #fff; box-shadow: 0 2px 12px rgba(27,37,49,.07);
+  }
+  .cut-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s; }
+  .cut-item:hover img { transform: scale(1.06); }
+  .cut-cap {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 10px 9px;
+    background: linear-gradient(transparent, rgba(16,24,34,.88));
+    font-size: 12px; letter-spacing: .5px; color: #f0f4f8; text-align: center;
+  }
+  .cut-note { margin-top: 14px; color: var(--muted); font-size: 13px; line-height: 1.9; }
+  @media (max-width: 900px) { .cut-strip { grid-template-columns: repeat(2, 1fr); } .stage-bar .hint { margin-left: 0; } }
+
+  /* ============ 图库 ============ */
+  .gallery { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
+  .g-item {
+    position: relative; overflow: hidden; cursor: pointer;
+    border: 1px solid var(--line); background: var(--panel);
+    box-shadow: 0 2px 12px rgba(27,37,49,.07);
+  }
+  .g-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s; }
+  .g-item:hover img { transform: scale(1.06); }
+  .g-cap {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 14px 12px;
+    background: linear-gradient(transparent, rgba(16,24,34,.85));
+    font-size: 13px; letter-spacing: 1px; color: #f0f4f8;
+  }
+  .g-cap small { display: block; color: #b9c6d4; font-size: 11px; margin-top: 3px; letter-spacing: 2px; }
+  .g-item.wide { grid-column: span 3; aspect-ratio: 16/9; }
+  .g-item.tall { grid-column: span 2; aspect-ratio: 4/3; }
+  @media (max-width: 860px) {
+    .gallery { grid-template-columns: repeat(2, 1fr); }
+    .g-item.wide, .g-item.tall { grid-column: span 2; }
+  }
+  /* 灯箱 */
+  #lightbox {
+    position: fixed; inset: 0; z-index: 200; background: rgba(240,244,248,.94);
+    display: none; place-items: center; cursor: zoom-out;
+  }
+  #lightbox.show { display: grid; }
+  #lightbox img { max-width: 92vw; max-height: 86vh; border: 1px solid var(--line); box-shadow: 0 10px 50px rgba(27,37,49,.3); }
+  #lightbox p { position: absolute; bottom: 26px; color: var(--muted); font-size: 13px; letter-spacing: 2px; }
+
+  /* ============ 参数 ============ */
+  .spec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .spec-card { border: 1px solid var(--line); background: var(--panel); padding: 26px 24px; box-shadow: 0 2px 12px rgba(27,37,49,.06); }
+  .spec-card h3 {
+    font-size: 15px; letter-spacing: 3px; color: var(--gold);
+    padding-bottom: 14px; margin-bottom: 6px; border-bottom: 1px dashed var(--line);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .spec-card h3::before { content: "◆"; font-size: 10px; color: var(--red); }
+  .spec-row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 11px 0; border-bottom: 1px solid rgba(213,221,230,.6); font-size: 14px;
+  }
+  .spec-row:last-child { border-bottom: none; }
+  .spec-row .k { color: var(--muted); }
+  .spec-row .v { font-family: Consolas, monospace; color: var(--text); font-size: 14.5px; text-align: right; }
+  .spec-row .v em { color: var(--hud); font-style: normal; font-size: 11px; margin-left: 4px; }
+
+  /* ============ 型号谱系 ============ */
+  .variant-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .v-card {
+    border: 1px solid var(--line); background: var(--panel);
+    padding: 24px; box-shadow: 0 2px 12px rgba(27,37,49,.06);
+    position: relative; overflow: hidden;
+  }
+  .v-card::before { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 3px; background: var(--red); }
+  .v-card .v-tag {
+    display: inline-block; font-family: Consolas, monospace; font-size: 12px;
+    color: #fff; background: var(--red); padding: 3px 10px; letter-spacing: 2px; margin-bottom: 12px;
+  }
+  .v-card .v-tag.alt { background: var(--hud); }
+  .v-card h4 { font-size: 17px; letter-spacing: 2px; margin-bottom: 10px; }
+  .v-card p { color: var(--muted); font-size: 13.5px; line-height: 1.85; }
+  .v-card .v-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .v-card .v-meta span {
+    font-size: 12px; color: var(--muted); border: 1px solid var(--line);
+    padding: 4px 10px; background: var(--bg);
+  }
+
+  /* ============ 实战表现 ============ */
+  .combat-wrap { display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; }
+  @media (max-width: 900px) { .combat-wrap { grid-template-columns: 1fr; } }
+  .combat-main {
+    border: 1px solid var(--line); background: var(--panel); padding: 28px;
+    box-shadow: 0 2px 12px rgba(27,37,49,.06);
+  }
+  .combat-main h3 { font-size: 17px; letter-spacing: 2px; margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
+  .combat-main h3::before { content: "◆"; font-size: 10px; color: var(--red); }
+  .combat-main p { color: #3d4d60; font-size: 14px; line-height: 2; margin-bottom: 12px; }
+  .combat-main .alert {
+    margin-top: 16px; border-left: 3px solid var(--gold);
+    background: #fbf6e9; padding: 14px 16px; font-size: 13px; color: #6d5c25; line-height: 1.9;
+  }
+  .combat-list { display: flex; flex-direction: column; gap: 12px; }
+  .c-item {
+    border: 1px solid var(--line); background: var(--panel); padding: 18px 20px;
+    box-shadow: 0 2px 10px rgba(27,37,49,.05);
+    display: flex; gap: 14px; align-items: flex-start;
+  }
+  .c-item .year {
+    font-family: Consolas, monospace; color: var(--red); font-size: 13px;
+    white-space: nowrap; padding-top: 2px; min-width: 74px;
+  }
+  .c-item h4 { font-size: 14.5px; letter-spacing: 1px; margin-bottom: 5px; }
+  .c-item p { color: var(--muted); font-size: 13px; line-height: 1.8; }
+
+  /* ============ 时间线 ============ */
+  .timeline { position: relative; max-width: 760px; margin-left: 12px; }
+  .timeline::before { content: ""; position: absolute; left: 0; top: 6px; bottom: 6px; width: 1px; background: #c3cfdb; }
+  .t-item { position: relative; padding: 0 0 38px 34px; }
+  .t-item:last-child { padding-bottom: 0; }
+  .t-item::before {
+    content: ""; position: absolute; left: -5px; top: 5px;
+    width: 9px; height: 9px; background: var(--red); transform: rotate(45deg);
+  }
+  .t-item .year { font-family: Consolas, monospace; color: var(--red); font-size: 15px; letter-spacing: 2px; margin-bottom: 6px; }
+  .t-item h4 { font-size: 16px; letter-spacing: 1px; margin-bottom: 6px; }
+  .t-item p { color: var(--muted); font-size: 13.5px; line-height: 1.8; }
+
+  /* ============ 底部 ============ */
+  footer { border-top: 1px solid var(--line); padding: 34px 5vw; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; color: var(--muted); font-size: 12.5px; letter-spacing: 1px; background: var(--bg2); }
+
+  ::-webkit-scrollbar { width: 10px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: #c3cfdb; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo"><div class="mark">SU35</div><span>侧卫-E 展示台</span></div>
+  <div class="nav-links">
+    <a href="#stage-sec">3D 结构透视</a>
+    <a href="#gallery-sec">多角度图集</a>
+    <a href="#spec-sec">性能参数</a>
+    <a href="#variant-sec">型号谱系</a>
+    <a href="#combat-sec">实战表现</a>
+    <a href="#timeline-sec">发展历程</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="tag">SUKHOI Su-35S · FLANKER-E</div>
+  <h1>苏-35<span class="en">侧 卫 - E · 超 机 动 多 用 途 战 斗 机</span></h1>
+  <p class="sub">由苏霍伊设计局在苏-27 家族基础上深度改进的单座双发超机动多用途战斗机，UAC 将其定位为采用部分第五代技术的「4++ 代」机型。俄军量产型号为 Su-35S，出口构型称 Su-35E / Su-35SK。2008 年 2 月首飞，2014 年 2 月起交付俄空军并持续量产至今。</p>
+  <div class="hero-stats">
+    <div class="chip"><b>21.9m</b>机长</div>
+    <div class="chip"><b>14.7m</b>翼展</div>
+    <div class="chip"><b>Ma 2.25</b>最大速度（高空）</div>
+    <div class="chip"><b>34.5t</b>最大起飞重量</div>
+    <div class="chip"><b>2008</b>首飞年份</div>
+  </div>
+
+</header>
+
+<!-- 3D 展示 -->
+<section id="stage-sec">
+  <div class="sec-head"><span class="no">01 / INTERACTIVE</span><h2>3D 结构透视台</h2></div>
+  内嵌离线 3D 结构透视控制台：按公开外形整理 11 个可查看子系统，支持「拆解程度」与「三维矢量喷口」双滑块、6 视角、实体 / 透视 / 剖面三种显示模式与 45 秒自动导览。取消机背减速板的升力体机身、差动平尾、双 AL-41F1S 与可差动偏转的三维矢量喷口、雪豹-E / OLS-35 光电与电子对抗装置均可单独聚焦。模型为代码几何的科普示意，不代表工程图纸，不含未公开内部构造；30 张真实实拍照片见下方「多角度图集」。
+  <div class="stage-bar">
+    <button id="btn-full">⛶ 全屏控制台</button>
+    <a href="teardown.html" target="_blank" rel="noopener">↗ 新窗口打开</a>
+    <span class="hint">拖拽旋转 · 滚轮缩放 · 点击左侧子系统 · 空格暂停 · H 隐藏界面 · R 重置</span>
+  </div>
+  <div id="stage-frame">
+    <iframe src="teardown.html" title="苏-35 侧卫-E 3D 结构透视台" loading="lazy" allowfullscreen></iframe>
+  </div>
+  <button id="btn-close" class="btn-close">✕ 退出全屏（ESC）</button>
+
+  <div class="cut-strip">
+    <div class="cut-item" data-cap="结构透视台 · 整体界面 · 中文 HUD 与全机示意"><img src="images/teardown-preview.png" alt="整体界面"><div class="cut-cap">整体界面</div></div>
+    <div class="cut-item" data-cap="前侧视角 · 双垂尾、翼下进气道与单座座舱盖"><img src="images/struct-closed.png" alt="正面构型"><div class="cut-cap">正面构型</div></div>
+    <div class="cut-item" data-cap="挂载视角 · 12 个外挂点与武器通用示意"><img src="images/struct-bay.png" alt="外挂构型"><div class="cut-cap">外挂构型</div></div>
+    <div class="cut-item" data-cap="剖面模式 · 机身通用机构布置示意"><img src="images/struct-section.png" alt="剖切检视"><div class="cut-cap">剖切检视</div></div>
+    <div class="cut-item" data-cap="俯视环绕 · 梯形主翼、翼根边条与矢量喷口布局"><img src="images/struct-orbit.png" alt="俯视检视"><div class="cut-cap">俯视检视</div></div>
+
+  </div>
+  <p class="cut-note">↑ 结构透视台五种状态预览，点击可放大。控制台为完全自包含的 3D 页面，无需联网即可运行。</p>
+</section>
+
+<!-- 图库 -->
+<section id="gallery-sec" style="background: var(--bg2);">
+  <div class="sec-head"><span class="no">02 / GALLERY</span><h2>多角度图集</h2></div>
+  共 30 个观察位，全部为真实实拍照片：来源为 Wikimedia Commons 收录的俄罗斯国防部 / 苏霍伊 / UAC 官方影像及各国航展摄影师公开发布作品（多为 CC 授权或公有领域），涵盖 Su-35S 量产型、Su-35BM / 901 号原型、早期 Su-27M 验证机与空中飞行、机动、加力、编队、干扰弹、航展静展、地勤与座舱细节等场景。版权归原作者与原发布机构所有，仅供爱好者交流参考；点击图片可查看大图。
+  <div class="gallery">
+    <div class="g-item wide" data-cap="52 号 Su-35S 空中飞行 · IN FLIGHT · 俄空天军"><img src="images/su35s-flight.jpg" alt="俄军 52 号 Su-35S 战斗机蓝天飞行实拍照片"><div class="g-cap">52 号 Su-35S 空中飞行<small>IN FLIGHT · 俄空天军</small></div></div>
+    <div class="g-item wide" data-cap="29 号侧面轮廓 · SIDE PROFILE · 翼下挂载"><img src="images/su35s-side.jpg" alt="俄军 29 号 Su-35S 侧面轮廓与导弹挂载实拍照片"><div class="g-cap">29 号侧面轮廓<small>SIDE PROFILE · 翼下挂载</small></div></div>
+    <div class="g-item tall" data-cap="垂直爬升拉烟 · MAKS-2009 · VERTICAL CLIMB"><img src="images/vertical-climb.jpg" alt="苏-35 在 MAKS-2009 航展垂直爬升拉烟实拍照片"><div class="g-cap">垂直爬升拉烟<small>MAKS-2009 · VERTICAL CLIMB</small></div></div>
+    <div class="g-item tall" data-cap="红外干扰弹轨迹 · FLARES · MAKS 飞行展示"><img src="images/flares.jpg" alt="苏-35 释放红外干扰弹的实拍照片"><div class="g-cap">红外干扰弹轨迹<small>FLARES · MAKS 飞行展示</small></div></div>
+    <div class="g-item tall" data-cap="901 号原型机动 · T-10BM · PROTOTYPE 901"><img src="images/prototype-901-climb.jpg" alt="901 号 Su-35BM 原型机机动飞行实拍照片"><div class="g-cap">901 号原型机动<small>T-10BM · PROTOTYPE 901</small></div></div>
+    <div class="g-item wide" data-cap="夜月前飞行 · BLUE SKY · MOON"><img src="images/moon-flight.jpg" alt="苏-35S 在月亮背景前飞行实拍照片"><div class="g-cap">夜月前飞行<small>BLUE SKY · MOON</small></div></div>
+    <div class="g-item wide" data-cap="901 号原型蓝天机动 · PROTOTYPE 901 · AEROBATICS"><img src="images/prototype-901-aerobatics.jpg" alt="901 号 Su-35BM 原型机蓝天机动实拍照片"><div class="g-cap">901 号原型蓝天机动<small>PROTOTYPE 901 · AEROBATICS</small></div></div>
+    <div class="g-item tall" data-cap="蓝天垂直拉烟 · VERTICAL · SMOKE TRAIL"><img src="images/sky-smoke-climb.jpg" alt="苏-35 垂直爬升拉烟实拍照片"><div class="g-cap">蓝天垂直拉烟<small>VERTICAL · SMOKE TRAIL</small></div></div>
+    <div class="g-item tall" data-cap="机鼻与座舱正面 · NOSE &amp; CANOPY · FRONT VIEW"><img src="images/nose-front.jpg" alt="苏-35 机鼻与座舱正面实拍照片"><div class="g-cap">机鼻与座舱正面<small>NOSE & CANOPY · FRONT VIEW</small></div></div>
+    <div class="g-item tall" data-cap="机鼻细节 · NOSE DETAIL · 地面展示"><img src="images/nose-detail.jpg" alt="苏-35 机鼻与座舱细节实拍照片"><div class="g-cap">机鼻细节<small>NOSE DETAIL · 地面展示</small></div></div>
+    <div class="g-item wide" data-cap="MAKS-2011 飞行展示 · MAKS-2011 · 902 号机"><img src="images/maks2011.jpg" alt="苏-35 在 MAKS-2011 航展飞行展示实拍照片"><div class="g-cap">MAKS-2011 飞行展示<small>MAKS-2011 · 902 号机</small></div></div>
+    <div class="g-item wide" data-cap="四机编队 · FORMATION · 协同飞行"><img src="images/formation.jpg" alt="苏-35 四机编队飞行实拍照片"><div class="g-cap">四机编队<small>FORMATION · 协同飞行</small></div></div>
+    <div class="g-item tall" data-cap="901 号原型俯视机动 · PROTOTYPE 901 · TOP VIEW"><img src="images/prototype-901-topview.jpg" alt="901 号原型机俯视机动实拍照片"><div class="g-cap">901 号原型俯视机动<small>PROTOTYPE 901 · TOP VIEW</small></div></div>
+    <div class="g-item tall" data-cap="701 号早期验证机 · Su-27M · 中央空军博物馆"><img src="images/museum-701.jpg" alt="早期苏-35 / Su-27M 701 号验证机博物馆实拍照片"><div class="g-cap">701 号早期验证机<small>Su-27M · 中央空军博物馆</small></div></div>
+    <div class="g-item tall" data-cap="早期蓝色 701 号机 · T-10M · 早期同名阶段"><img src="images/early-701-blue.jpg" alt="早期苏-35 蓝色 701 号验证机实拍照片"><div class="g-cap">早期蓝色 701 号机<small>T-10M · 早期同名阶段</small></div></div>
+    <div class="g-item wide" data-cap="蓝天爬升拉烟 · CLIMB · SMOKE TRAIL"><img src="images/blue-climb.jpg" alt="苏-35 蓝天爬升拉烟实拍照片"><div class="g-cap">蓝天爬升拉烟<small>CLIMB · SMOKE TRAIL</small></div></div>
+    <div class="g-item wide" data-cap="加力起飞 · AFTERBURNER · MAKS-2013"><img src="images/afterburner.jpg" alt="苏-35 加力起飞实拍照片"><div class="g-cap">加力起飞<small>AFTERBURNER · MAKS-2013</small></div></div>
+    <div class="g-item tall" data-cap="表演涂装与减速伞 · DISPLAY LIVERY · BRAKE CHUTE"><img src="images/knights-livery.jpg" alt="苏-35 红蓝表演涂装与减速伞实拍照片"><div class="g-cap">表演涂装与减速伞<small>DISPLAY LIVERY · BRAKE CHUTE</small></div></div>
+    <div class="g-item tall" data-cap="01 号黑色涂装原型 · 01 BLACK · PROTOTYPE"><img src="images/black-01.jpg" alt="01 号黑色涂装苏-35 原型机地面实拍照片"><div class="g-cap">01 号黑色涂装原型<small>01 BLACK · PROTOTYPE</small></div></div>
+    <div class="g-item tall" data-cap="01 号机背视角 · 01 BLACK · REAR VIEW"><img src="images/black-01-rear.jpg" alt="01 号黑色涂装苏-35 原型机机背视角实拍照片"><div class="g-cap">01 号机背视角<small>01 BLACK · REAR VIEW</small></div></div>
+    <div class="g-item wide" data-cap="雪地起飞 · WINTER OPS · TAKEOFF"><img src="images/snow-takeoff.jpg" alt="俄空军 Su-35S 雪地机场起飞实拍照片"><div class="g-cap">雪地起飞<small>WINTER OPS · TAKEOFF</small></div></div>
+    <div class="g-item wide" data-cap="MAKS-2009 静态展示 · MAKS-2009 · STATIC"><img src="images/maks2009-static.jpg" alt="苏-35 在 MAKS-2009 航展静态展示实拍照片"><div class="g-cap">MAKS-2009 静态展示<small>MAKS-2009 · STATIC</small></div></div>
+    <div class="g-item tall" data-cap="地勤与发动机启动 · GROUND CREW · ENGINE START"><img src="images/engine-start.jpg" alt="苏-35 地勤与发动机启动作业实拍照片"><div class="g-cap">地勤与发动机启动<small>GROUND CREW · ENGINE START</small></div></div>
+    <div class="g-item tall" data-cap="地面静态展示 · STATIC DISPLAY · 观展人群"><img src="images/static-display.jpg" alt="苏-35 地面静态展示实拍照片"><div class="g-cap">地面静态展示<small>STATIC DISPLAY · 观展人群</small></div></div>
+    <div class="g-item tall" data-cap="Su-35BM 着陆 · LANDING · PROTOTYPE"><img src="images/su35bm-landing.jpg" alt="Su-35BM 原型机着陆实拍照片"><div class="g-cap">Su-35BM 着陆<small>LANDING · PROTOTYPE</small></div></div>
+    <div class="g-item wide" data-cap="红白表演涂装 · DISPLAY LIVERY · GROUND"><img src="images/display-livery.jpg" alt="苏-35 红白表演涂装地面实拍照片"><div class="g-cap">红白表演涂装<small>DISPLAY LIVERY · GROUND</small></div></div>
+    <div class="g-item wide" data-cap="双机对头机动 · PAIR AEROBATICS · 百年庆典"><img src="images/pair-aerobatics.jpg" alt="苏-35 双机对头机动实拍照片"><div class="g-cap">双机对头机动<small>PAIR AEROBATICS · 百年庆典</small></div></div>
+    <div class="g-item tall" data-cap="尾喷与垂尾特写 · TAIL &amp; NOZZLE · DETAIL"><img src="images/tail-detail.jpg" alt="苏-35 尾喷与垂尾细节实拍照片"><div class="g-cap">尾喷与垂尾特写<small>TAIL & NOZZLE · DETAIL</small></div></div>
+    <div class="g-item tall" data-cap="蓝天垂直机动 · AEROBATICS · VERTICAL"><img src="images/sky-aerobatics.jpg" alt="苏-35 蓝天垂直机动实拍照片"><div class="g-cap">蓝天垂直机动<small>AEROBATICS · VERTICAL</small></div></div>
+    <div class="g-item tall" data-cap="01 号原型空中飞行 · 01 BLACK · IN FLIGHT"><img src="images/black-01-flight.jpg" alt="01 号黑色涂装苏-35 原型机空中飞行实拍照片"><div class="g-cap">01 号原型空中飞行<small>01 BLACK · IN FLIGHT</small></div></div>
+
+  </div>
+</section>
+
+<!-- 参数 -->
+<section id="spec-sec">
+  <div class="sec-head"><span class="no">03 / SPECIFICATIONS</span><h2>性能参数</h2></div>
+  以下数值以 UAC / 苏霍伊公开产品口径为主，不同来源在翼展、机高、最大速度（马赫数与公里/时）上存在口径差异，已按官方口径照录；未公布的精确数值不做推测。
+  <div class="spec-grid">
+    <div class="spec-card">
+      <h3>基本尺寸</h3>
+      <div class="spec-row"><span class="k">机长</span><span class="v">21.9 m<em>部分一手资料 21.95 m</em></span></div>
+      <div class="spec-row"><span class="k">翼展</span><span class="v">14.7 m<em>含翼尖挂架常引 15.3 m</em></span></div>
+      <div class="spec-row"><span class="k">机高</span><span class="v">5.9 m</span></div>
+      <div class="spec-row"><span class="k">翼面积</span><span class="v">62.2 m²</span></div>
+    </div>
+    <div class="spec-card">
+      <h3>飞行性能</h3>
+      <div class="spec-row"><span class="k">最大速度</span><span class="v">Ma 2.25<em>高空 · 低空 1,400 km/h</em></span></div>
+      <div class="spec-row"><span class="k">航程</span><span class="v">3,600 km<em>高空无副油箱 / 带副油箱 4,500 km</em></span></div>
+      <div class="spec-row"><span class="k">实用升限</span><span class="v">18,000 m</span></div>
+      <div class="spec-row"><span class="k">最大过载</span><span class="v">+9 G</span></div>
+      <div class="spec-row"><span class="k">爬升率</span><span class="v">16,800 m/min<em>约 280 m/s</em></span></div>
+    </div>
+    <div class="spec-card">
+      <h3>动力与重量</h3>
+      <div class="spec-row"><span class="k">发动机</span><span class="v">2 × 117S (AL-41F1S)<em>三维推力矢量涡扇</em></span></div>
+      <div class="spec-row"><span class="k">单台推力</span><span class="v">14,500 kgf 加力<em>军推 8,800 kgf</em></span></div>
+      <div class="spec-row"><span class="k">最大起飞重量</span><span class="v">34,500 kg</span></div>
+      <div class="spec-row"><span class="k">正常起飞重量</span><span class="v">25,300 kg</span></div>
+      <div class="spec-row"><span class="k">内部载油</span><span class="v">11,500 kg</span></div>
+    </div>
+    <div class="spec-card">
+      <h3>武器与挂载</h3>
+      <div class="spec-row"><span class="k">最大载弹量</span><span class="v">8,000 kg</span></div>
+      <div class="spec-row"><span class="k">外挂点</span><span class="v">12 个<em>多用挂架可增至 14 个</em></span></div>
+      <div class="spec-row"><span class="k">内置机炮</span><span class="v">GSh-30-1 30mm<em>备弹 150 发</em></span></div>
+      <div class="spec-row"><span class="k">典型空空导弹</span><span class="v">R-73E / RVV-AE / R-27 系列</span></div>
+      <div class="spec-row"><span class="k">典型对面武器</span><span class="v">Kh-31P/A · Kh-29 · Kh-59MK</span></div>
+    </div>
+    <div class="spec-card">
+      <h3>身份档案</h3>
+      <div class="spec-row"><span class="k">正式名称</span><span class="v">Su-35 / Su-35S<em>S 为俄军构型</em></span></div>
+      <div class="spec-row"><span class="k">北约代号</span><span class="v">Flanker-E<em>侧卫-E / 超侧卫</em></span></div>
+      <div class="spec-row"><span class="k">设计单位</span><span class="v">苏霍伊设计局</span></div>
+      <div class="spec-row"><span class="k">生产厂</span><span class="v">共青城加加林飞机制造厂</span></div>
+      <div class="spec-row"><span class="k">代际口径</span><span class="v">4++ 代<em>UAC 官方表述</em></span></div>
+      <div class="spec-row"><span class="k">乘员</span><span class="v">1 人</span></div>
+    </div>
+    <div class="spec-card">
+      <h3>航电与机动</h3>
+      <div class="spec-row"><span class="k">火控雷达</span><span class="v">N035 雪豹-E<em>无源相控阵</em></span></div>
+      <div class="spec-row"><span class="k">光电系统</span><span class="v">OLS-35 IRST</span></div>
+      <div class="spec-row"><span class="k">电子战</span><span class="v">希比内-M<em>自卫套件</em></span></div>
+      <div class="spec-row"><span class="k">超机动</span><span class="v">三维推力矢量</span></div>
+      <div class="spec-row"><span class="k">超音速巡航</span><span class="v">约 Ma 1.1—1.2<em>公开资料口径</em></span></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- 型号谱系 -->
+<section id="variant-sec" style="background: var(--bg2);">
+  <div class="sec-head"><span class="no">04 / VARIANTS</span><h2>公开型号谱系</h2></div>
+  「苏-35」一名曾用于两个不同阶段：1980 年代的 Su-27M（T-10M）验证机，以及 2008 年首飞的现行 Su-35S 系列；以下按公开资料区分量产、出口与验证阶段。
+  <div class="variant-grid">
+    <div class="v-card">
+      <span class="v-tag alt">4++ · 2008 首飞</span>
+      <h4>Su-35S 俄军量产型</h4>
+      <p>现行 Su-35 系列的俄空天军构型，源自 Su-35BM / T-10BM 原型。换装 117S 矢量推力发动机、雪豹-E 雷达与数字信息管理系统，取消早期 Su-27M 的鸭翼三翼面布局。2009 年 8 月俄国防部签订 48 架采购合同，2014 年 2 月起批量交付，至今仍由共青城厂持续生产。</p>
+      <div class="v-meta"><span>俄军构型</span><span>持续量产</span></div>
+    </div>
+    <div class="v-card">
+      <span class="v-tag">EXPORT · 2015 合同</span>
+      <h4>Su-35E / Su-35SK 出口型</h4>
+      <p>面向国外客户的出口构型，航电、通信、敌我识别与武器配置可按客户需求调整。2015 年 11 月与中国签订 24 架合同，2016 年交付首批 4 架、2017 与 2018 年各 10 架，2018 年 4 月中国国防部正式确认列装；2025 年起阿尔及利亚接收 Su-35SE。</p>
+      <div class="v-meta"><span>客户化配置</span><span>24 架对华交付</span></div>
+    </div>
+    <div class="v-card">
+      <span class="v-tag">PROTOTYPE · 验证阶段</span>
+      <h4>Su-35BM / 901 号原型机</h4>
+      <p>2008 年 2 月 19 日首飞的原型阶段代号（T-10BM），由试飞员谢尔盖·博格丹完成首飞，同年 10 月第二架原型加入试飞；901 号原型后存放于格罗莫夫试飞院。MAKS-2007 首次公开展示、MAKS-2009 / 2011 / 2013 多次进行飞行表演，是量产 Su-35S 的技术验证基础。</p>
+      <div class="v-meta"><span>T-10BM</span><span>901 号原型</span></div>
+    </div>
+    <div class="v-card">
+      <span class="v-tag">1988 · 早期同名阶段</span>
+      <h4>Su-27M (T-10M) 早期验证机</h4>
+      <p>1988 年 6 月首飞、1992 年范堡罗航展以「苏-35」名义对外展示的早期 Su-27 深度改进验证机，采用三翼面布局与尾锥雷达。与 2008 年首飞的现行 Su-35S 分属不同发展阶段，公开图片中常以 701 号等原型机出现，阅读资料时需注意区分。</p>
+      <div class="v-meta"><span>三翼面布局</span><span>与 Su-35S 不同阶段</span></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- 实战表现 -->
+<section id="combat-sec">
+  <div class="sec-head"><span class="no">05 / COMBAT RECORD</span><h2>实战与任务表现</h2></div>
+  本区只整理 UAC / 俄罗斯国防部 / 俄技集团 / 中国国防部等官方公开发布与权威媒体报道的服役、交付、部署与航展节点，不推测未公开的作战细节与效能。
+  <div class="combat-wrap">
+    <div class="combat-main">
+      <h3>官方公开的任务表现</h3>
+      <p><b>首批列装。</b>2014 年 2 月 12 日，俄空军在阿穆尔河畔共青城接收按 2009 年 8 月合同生产的首批 12 架 Su-35S，编入第 23 歼击航空兵团等部队；2014 年内又分三批交付，全年合计 24 架。</p>
+      <p><b>首次境外部署公开通报。</b>2016 年 2 月，俄罗斯国防部通报 4 架 Su-35S 部署至叙利亚赫梅米姆空军基地，为该型首次公开的境外部署节点；官方同期发布过相关影像资料。</p>
+      <p><b>对华交付与列装。</b>2015 年 11 月签订 24 架 Su-35 出口合同，2016 年底首批 4 架、2017 与 2018 年各 10 架交付完毕；2018 年 4 月 26 日中国国防部正式确认已列装中国军队，同年 2 月空军苏-35 赴南海参加联合战斗巡航（官方公开报道）。</p>
+      <p><b>航展与飞行表演。</b>2013 年 6 月巴黎航展完成国际首秀；UAC / 苏霍伊多次在 MAKS 航展进行 Su-35 飞行展示；2024 年 11 月俄罗斯「勇士」飞行表演队携 6 架 Su-35S 与 1 架 Su-30SM 亮相第十五届中国航展。</p>
+      <p><b>持续量产交付。</b>UAC 公布 2025 年 3 月 29 日至 12 月 25 日分 7 批向俄空天军交付 Su-35S，具体架数未公布（公开媒体按发布照片估算全年约 17—20 架，属媒体测算口径）。</p>
+      <p><b>其他公开用户。</b>2025 年起阿尔及利亚开始接收 Su-35SE；2026 年 10 月埃塞俄比亚宣布接收首批 12 架（Rosoboronexport 确认交付）。伊朗采购说法尚未获俄方正式证实，本页不作为已确认节点收录。</p>
+      <div class="alert">口径说明：以上仅为官方公开发布与权威媒体报道的公开节点；未公布的批次架数、未证实的采购传闻与作战细节不做推测；本页不代表任何官方立场。</div>
+
+    </div>
+    <div class="combat-list">
+      <div class="c-item"><span class="year">2013.06</span><div><h4>巴黎航展国际首秀</h4><p>Su-35 首次面向国际市场公开展示与飞行表演。</p></div></div>
+      <div class="c-item"><span class="year">2014.02</span><div><h4>首批 12 架交付俄空军</h4><p>2 月 12 日在共青城交付，年内累计 24 架。</p></div></div>
+      <div class="c-item"><span class="year">2015.11</span><div><h4>对华 24 架出口合同</h4><p>签订 Su-35 出口合同，2016—2018 年分批交付。</p></div></div>
+      <div class="c-item"><span class="year">2016.02</span><div><h4>首次境外部署通报</h4><p>俄国防部通报 Su-35S 部署至赫梅米姆基地。</p></div></div>
+      <div class="c-item"><span class="year">2018.04</span><div><h4>中国国防部确认列装</h4><p>4 月 26 日官方确认苏-35 已列装中国军队。</p></div></div>
+      <div class="c-item"><span class="year">2024.11</span><div><h4>勇士表演队亮相中国航展</h4><p>6 架 Su-35S 参加第十五届中国航展。</p></div></div>
+      <div class="c-item"><span class="year">2025.12</span><div><h4>年度第 7 批交付收官</h4><p>UAC 全年 7 批交付 Su-35S，架数未公布。</p></div></div>
+
+    </div>
+  </div>
+</section>
+
+<!-- 时间线 -->
+<section id="timeline-sec" style="background: var(--bg2);">
+  <div class="sec-head"><span class="no">06 / HISTORY</span><h2>发展历程</h2></div>
+  依 UAC 官方发展史、俄罗斯国防部与俄技集团公告、权威媒体公开节点整理；1988 年节点属早期同名验证机阶段，与现行 Su-35S 系列分开标注。
+  <div class="timeline">
+    <div class="t-item"><div class="year">1988.06</div><h4>早期同名阶段首飞</h4><p>Su-27M（T-10M）验证机首飞，1992 年范堡罗航展曾以「苏-35」名义对外展示。</p></div>
+    <div class="t-item"><div class="year">2007.08</div><h4>MAKS-2007 静态展示</h4><p>新苏-35 原型由 An-124 运抵茹科夫斯基试飞院，在航展亮相后完成首飞前地面测试。</p></div>
+    <div class="t-item"><div class="year">2008.02.19</div><h4>现行 Su-35 首飞</h4><p>T-10BM 原型由试飞员谢尔盖·博格丹完成首飞，UAC 官方确认该日期；同年 10 月第二架原型加入试飞。</p></div>
+    <div class="t-item"><div class="year">2009.08</div><h4>首个批量采购合同</h4><p>俄罗斯国防部签订 48 架 Su-35S 供应合同。</p></div>
+    <div class="t-item"><div class="year">2013.06</div><h4>巴黎航展国际首秀</h4><p>首次在国际航展公开飞行展示，面向出口市场。</p></div>
+    <div class="t-item"><div class="year">2014.02.12</div><h4>正式列装俄空军</h4><p>首批 12 架 Su-35S 交付，全年累计 24 架，进入批量服役阶段。</p></div>
+    <div class="t-item"><div class="year">2015.11</div><h4>签订首个出口合同</h4><p>与中国签订 24 架 Su-35 出口合同，2016—2018 年分批完成交付。</p></div>
+    <div class="t-item"><div class="year">2016.02</div><h4>首次境外部署公开通报</h4><p>俄国防部通报 4 架 Su-35S 部署至叙利亚赫梅米姆基地。</p></div>
+    <div class="t-item"><div class="year">2024.11</div><h4>勇士表演队换装亮相</h4><p>「勇士」飞行表演队携 6 架 Su-35S 参加第十五届中国航展。</p></div>
+    <div class="t-item"><div class="year">2025</div><h4>全年 7 批持续交付</h4><p>UAC 分 7 批交付 Su-35S；公开媒体估算机队规模约 155 架（非官方口径）。</p></div>
+
+  </div>
+</section>
+
+<footer>
+  <div>苏-35 侧卫-E 展示台 · 军事爱好者系列</div>
+  <div class="warn">* 图集与首图均为 Wikimedia Commons 收录的真实实拍照片（俄罗斯国防部 / 苏霍伊 / UAC 官方影像与各国航展摄影，多为 CC 授权或公有领域），版权归原作者与原发布机构所有，非 AI 生成；参数、型号与历程信息整理自 UAC / 苏霍伊、俄罗斯国防部、俄技集团与中国国防部等公开资料，官方未公布的数值已标注；仅供爱好者交流参考，不代表任何官方立场</div>
+</footer>
+
+<!-- 灯箱 -->
+<div id="lightbox"><img src="" alt=""><p></p></div>
+
+<script>
+/* ---------- 3D 控制台全屏切换 ---------- */
+const stageFrame = document.getElementById('stage-frame');
+const btnFull = document.getElementById('btn-full');
+const btnClose = document.getElementById('btn-close');
+function setFull(on) {
+  stageFrame.classList.toggle('full', on);
+  btnFull.textContent = on ? '退出全屏' : '⛶ 全屏控制台';
+  btnClose.style.display = on ? 'block' : 'none';
+  document.body.style.overflow = on ? 'hidden' : '';
+}
+btnFull.addEventListener('click', () => setFull(!stageFrame.classList.contains('full')));
+btnClose.addEventListener('click', () => setFull(false));
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && stageFrame.classList.contains('full')) setFull(false);
+});
+
+/* ---------- 图库 / 结构图集灯箱 ---------- */
+const lightbox = document.getElementById('lightbox');
+const lbImg = lightbox.querySelector('img');
+const lbCap = lightbox.querySelector('p');
+document.querySelectorAll('.g-item, .cut-item').forEach(item => {
+  item.addEventListener('click', () => {
+    lbImg.src = item.querySelector('img').src;
+    lbCap.textContent = item.dataset.cap;
+    lightbox.classList.add('show');
+  });
+});
+lightbox.addEventListener('click', () => lightbox.classList.remove('show'));
+</script>
+</body>
+</html>

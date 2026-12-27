@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>福特级 · 展示台</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --bg2: #eaeef3;
+    --panel: #ffffff;
+    --line: #d5dde6;
+    --text: #1b2531;
+    --muted: #5f7186;
+    --red: #c8102e;
+    --gold: #9a7722;
+    --hud: #0b7d68;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    overflow-x: hidden;
+  }
+  /* ============ 导航 ============ */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 13px 5vw;
+    background: rgba(255,255,255,.88);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .logo { display: flex; align-items: center; gap: 12px; font-weight: 700; letter-spacing: 2px; }
+  .logo .mark {
+    width: 34px; height: 34px; border: 2px solid var(--red);
+    display: grid; place-items: center; color: var(--red);
+    font-size: 12px; font-weight: 800; transform: skewX(-8deg);
+  }
+  .nav-links { display: flex; gap: 26px; font-size: 14px; }
+  .nav-links a { color: var(--muted); text-decoration: none; transition: color .2s; letter-spacing: 1px; }
+  .nav-links a:hover { color: var(--red); }
+  @media (max-width: 760px) { .nav-links { display: none; } }
+
+  /* ============ HERO ============ */
+  .hero {
+    position: relative; min-height: 90vh;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 0 5vw 9vh;
+    background: url("images/feature.jpg") center 40% / cover no-repeat;
+  }
+  .hero::before {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(20,28,38,.30) 0%, rgba(20,28,38,.10) 42%, rgba(244,246,249,1) 100%);
+  }
+  .hero > * { position: relative; }
+  .hero .tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    color: #eaf4f1; font-size: 13px; letter-spacing: 4px; margin-bottom: 18px;
+    text-shadow: 0 1px 6px rgba(10,20,30,.6);
+  }
+  .hero .tag::before { content: ""; width: 26px; height: 1px; background: #eaf4f1; }
+  .hero h1 {
+    font-size: clamp(56px, 10vw, 130px); line-height: 1;
+    font-weight: 800; letter-spacing: 6px;
+    color: #ffffff; text-shadow: 0 2px 18px rgba(10,20,30,.55);
+  }
+  .hero h1 .en {
+    display: block; font-size: clamp(15px, 2vw, 22px); font-weight: 400;
+    color: #e3ebf3; letter-spacing: 8px; margin-top: 14px;
+  }
+  .hero .sub { max-width: 600px; margin-top: 22px; line-height: 1.9; font-size: 15px; color: #33404f; }
+  .hero-stats { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+  .chip {
+    border: 1px solid var(--line); background: rgba(255,255,255,.92);
+    padding: 10px 18px; font-size: 13px; color: var(--muted);
+    box-shadow: 0 2px 10px rgba(27,37,49,.06);
+  }
+  .chip b { color: var(--red); font-size: 16px; margin-right: 6px; font-family: Consolas, monospace; }
+
+  /* ============ 通用区块 ============ */
+  section { padding: 90px 5vw; }
+  .sec-head { display: flex; align-items: baseline; gap: 18px; margin-bottom: 14px; }
+  .sec-head .no { font-family: Consolas, monospace; color: var(--red); font-size: 14px; letter-spacing: 2px; }
+  .sec-head h2 { font-size: clamp(26px, 3.6vw, 40px); letter-spacing: 4px; font-weight: 700; }
+  .sec-desc { color: var(--muted); max-width: 660px; line-height: 1.9; font-size: 14.5px; margin-bottom: 40px; }
+
+  /* ============ 3D 结构透视台 ============ */
+  .stage-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .stage-bar button, .stage-bar a {
+    background: var(--panel); color: var(--text); border: 1px solid var(--line);
+    padding: 9px 16px; font-size: 13px; cursor: pointer; letter-spacing: 1px;
+    text-decoration: none; font-family: inherit; transition: all .2s;
+    box-shadow: 0 2px 8px rgba(27,37,49,.06);
+  }
+  .stage-bar button:hover, .stage-bar a:hover { border-color: var(--hud); color: var(--hud); }
+  .stage-bar .hint { margin-left: auto; color: var(--muted); font-size: 12px; letter-spacing: .5px; }
+  #stage-frame {
+    position: relative; width: 100%; aspect-ratio: 16 / 9;
+    border: 1px solid var(--line); background: #f3f2ee; overflow: hidden;
+    box-shadow: 0 4px 24px rgba(27,37,49,.08);
+  }
+  #stage-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+  #stage-frame.full {
+    position: fixed; inset: 0; z-index: 300;
+    width: 100vw; height: 100vh; aspect-ratio: auto; border: 0;
+  }
+  .btn-close {
+    position: fixed; top: 16px; right: 18px; z-index: 310; display: none;
+    background: rgba(255,255,255,.95); color: var(--text); border: 1px solid var(--line);
+    padding: 9px 16px; font-size: 13px; cursor: pointer; font-family: inherit;
+    box-shadow: 0 3px 14px rgba(27,37,49,.18);
+  }
+  .cut-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 22px; }
+  .cut-item {
+    position: relative; overflow: hidden; cursor: pointer; aspect-ratio: 16 / 9;
+    border: 1px solid var(--line); background: #fff; box-shadow: 0 2px 12px rgba(27,37,49,.07);
+  }
+  .cut-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s; }
+  .cut-item:hover img { transform: scale(1.06); }
+  .cut-cap {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 10px 9px;
+    background: linear-gradient(transparent, rgba(16,24,34,.88));
+    font-size: 12px; letter-spacing: .5px; color: #f0f4f8; text-align: center;
+  }
+  .cut-note { margin-top: 14px; color: var(--muted); font-size: 13px; line-height: 1.9; }
+  @media (max-width: 900px) { .cut-strip { grid-template-columns: repeat(2, 1fr); } .stage-bar .hint { margin-left: 0; } }
+
+  /* ============ 图库 ============ */
+  .gallery { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
+  .g-item {
+    position: relative; overflow: hidden; cursor: pointer;
+    border: 1px solid var(--line); background: var(--panel);
+    box-shadow: 0 2px 12px rgba(27,37,49,.07);
+  }
+  .g-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s; }
+  .g-item:hover img { transform: scale(1.06); }
+  .g-cap {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 14px 12px;
+    background: linear-gradient(transparent, rgba(16,24,34,.85));
+    font-size: 13px; letter-spacing: 1px; color: #f0f4f8;
+  }
+  .g-cap small { display: block; color: #b9c6d4; font-size: 11px; margin-top: 3px; letter-spacing: 2px; }
+  .g-item.wide { grid-column: span 3; aspect-ratio: 16/9; }
+  .g-item.tall { grid-column: span 2; aspect-ratio: 4/3; }
+  @media (max-width: 860px) {
+    .gallery { grid-template-columns: repeat(2, 1fr); }
+    .g-item.wide, .g-item.tall { grid-column: span 2; }
+  }
+  /* 灯箱 */
+  #lightbox {
+    position: fixed; inset: 0; z-index: 200; background: rgba(240,244,248,.94);
+    display: none; place-items: center; cursor: zoom-out;
+  }
+  #lightbox.show { display: grid; }
+  #lightbox img { max-width: 92vw; max-height: 86vh; border: 1px solid var(--line); box-shadow: 0 10px 50px rgba(27,37,49,.3); }
+  #lightbox p { position: absolute; bottom: 26px; color: var(--muted); font-size: 13px; letter-spacing: 2px; }
+
+  /* ============ 参数 ============ */
+  .spec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .spec-card { border: 1px solid var(--line); background: var(--panel); padding: 26px 24px; box-shadow: 0 2px 12px rgba(27,37,49,.06); }
+  .spec-card h3 {
+    font-size: 15px; letter-spacing: 3px; color: var(--gold);
+    padding-bottom: 14px; margin-bottom: 6px; border-bottom: 1px dashed var(--line);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .spec-card h3::before { content: "◆"; font-size: 10px; color: var(--red); }
+  .spec-row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 11px 0; border-bottom: 1px solid rgba(213,221,230,.6); font-size: 14px;
+  }
+  .spec-row:last-child { border-bottom: none; }
+  .spec-row .k { color: var(--muted); }
+  .spec-row .v { font-family: Consolas, monospace; color: var(--text); font-size: 14.5px; text-align: right; }
+  .spec-row .v em { color: var(--hud); font-style: normal; font-size: 11px; margin-left: 4px; }
+
+  /* ============ 型号谱系 ============ */
+  .variant-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .v-card {
+    border: 1px solid var(--line); background: var(--panel);
+    padding: 24px; box-shadow: 0 2px 12px rgba(27,37,49,.06);
+    position: relative; overflow: hidden;
+  }
+  .v-card::before { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 3px; background: var(--red); }
+  .v-card .v-tag {
+    display: inline-block; font-family: Consolas, monospace; font-size: 12px;
+    color: #fff; background: var(--red); padding: 3px 10px; letter-spacing: 2px; margin-bottom: 12px;
+  }
+  .v-card .v-tag.alt { background: var(--hud); }
+  .v-card h4 { font-size: 17px; letter-spacing: 2px; margin-bottom: 10px; }
+  .v-card p { color: var(--muted); font-size: 13.5px; line-height: 1.85; }
+  .v-card .v-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .v-card .v-meta span {
+    font-size: 12px; color: var(--muted); border: 1px solid var(--line);
+    padding: 4px 10px; background: var(--bg);
+  }
+
+  /* ============ 实战表现 ============ */
+  .combat-wrap { display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; }
+  @media (max-width: 900px) { .combat-wrap { grid-template-columns: 1fr; } }
+  .combat-main {
+    border: 1px solid var(--line); background: var(--panel); padding: 28px;
+    box-shadow: 0 2px 12px rgba(27,37,49,.06);
+  }
+  .combat-main h3 { font-size: 17px; letter-spacing: 2px; margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
+  .combat-main h3::before { content: "◆"; font-size: 10px; color: var(--red); }
+  .combat-main p { color: #3d4d60; font-size: 14px; line-height: 2; margin-bottom: 12px; }
+  .combat-main .alert {
+    margin-top: 16px; border-left: 3px solid var(--gold);
+    background: #fbf6e9; padding: 14px 16px; font-size: 13px; color: #6d5c25; line-height: 1.9;
+  }
+  .combat-list { display: flex; flex-direction: column; gap: 12px; }
+  .c-item {
+    border: 1px solid var(--line); background: var(--panel); padding: 18px 20px;
+    box-shadow: 0 2px 10px rgba(27,37,49,.05);
+    display: flex; gap: 14px; align-items: flex-start;
+  }
+  .c-item .year {
+    font-family: Consolas, monospace; color: var(--red); font-size: 13px;
+    white-space: nowrap; padding-top: 2px; min-width: 74px;
+  }
+  .c-item h4 { font-size: 14.5px; letter-spacing: 1px; margin-bottom: 5px; }
+  .c-item p { color: var(--muted); font-size: 13px; line-height: 1.8; }
+
+  /* ============ 时间线 ============ */
+  .timeline { position: relative; max-width: 760px; margin-left: 12px; }
+  .timeline::before { content: ""; position: absolute; left: 0; top: 6px; bottom: 6px; width: 1px; background: #c3cfdb; }
+  .t-item { position: relative; padding: 0 0 38px 34px; }
+  .t-item:last-child { padding-bottom: 0; }
+  .t-item::before {
+    content: ""; position: absolute; left: -5px; top: 5px;
+    width: 9px; height: 9px; background: var(--red); transform: rotate(45deg);
+  }
+  .t-item .year { font-family: Consolas, monospace; color: var(--red); font-size: 15px; letter-spacing: 2px; margin-bottom: 6px; }
+  .t-item h4 { font-size: 16px; letter-spacing: 1px; margin-bottom: 6px; }
+  .t-item p { color: var(--muted); font-size: 13.5px; line-height: 1.8; }
+
+  /* ============ 底部 ============ */
+  footer { border-top: 1px solid var(--line); padding: 34px 5vw; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; color: var(--muted); font-size: 12.5px; letter-spacing: 1px; background: var(--bg2); }
+
+  ::-webkit-scrollbar { width: 10px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: #c3cfdb; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo"><div class="mark">CVN78</div><span>福特级 展示台</span></div>
+  <div class="nav-links">
+    <a href="#stage-sec">3D 结构透视</a>
+    <a href="#gallery-sec">多角度图集</a>
+    <a href="#spec-sec">性能参数</a>
+    <a href="#variant-sec">型号谱系</a>
+    <a href="#combat-sec">实战表现</a>
+    <a href="#timeline-sec">发展历程</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="tag">GERALD R. FORD CLASS · CVN-78 · USS GERALD R. FORD</div>
+  <h1>福特级<span class="en">杰 拉 尔 德 · R · 福 特 级 核 动 力 航 空 母 舰</span></h1>
+  <p class="sub">美国海军 40 多年来首个全新设计的核动力航空母舰级别，用于逐步替换尼米兹级。首舰「杰拉尔德·R·福特」号（CVN-78）由 HII 纽波特纽斯造船厂建造，2009 年铺设龙骨、2013 年下水、2017 年 7 月服役；采用两座 A1B 压水堆与全舰电气化，集成 EMALS 电磁弹射、AAG 先进阻拦装置、双波段雷达与先进武器升降机等 23 项以上新系统或重大改进，以更少舰员实现更高的航空出动率。2021 年 12 月形成初始作战能力，2022 年 10 月首次部署。</p>
+  <div class="hero-stats">
+    <div class="chip"><b>2017</b>首舰服役</div>
+    <div class="chip"><b>约 10 万吨</b>满载排水量</div>
+    <div class="chip"><b>30+ 节</b>航速</div>
+    <div class="chip"><b>75+ 架</b>舰载机</div>
+    <div class="chip"><b>4 部</b>EMALS 弹射器</div>
+  </div>
+
+</header>
+
+<!-- 3D 展示 -->
+<section id="stage-sec">
+  <div class="sec-head"><span class="no">01 / INTERACTIVE</span><h2>3D 结构透视台</h2></div>
+  内嵌离线 3D 结构透视控制台：按公开外形整理 11 个可查看子系统，支持「拆解程度」滑块、6 视角、实体 / 透视 / 剖面三种显示模式与 45 秒自动导览。舰体分段、直通飞行甲板、EMALS 弹射轨道、AAG 阻拦区、后移式舰岛、飞机升降机、机库与先进武器升降机、载机起降姿态均可单独聚焦。模型为代码几何的科普示意，不代表工程图纸，不含未公开内部构造；真实实拍照片见下方「多角度图集」。
+  <div class="stage-bar">
+    <button id="btn-full">⛶ 全屏控制台</button>
+    <a href="teardown.html" target="_blank" rel="noopener">↗ 新窗口打开</a>
+    <span class="hint">拖拽旋转 · 滚轮缩放 · 点击左侧子系统 · 空格暂停 · H 隐藏界面 · R 重置</span>
+  </div>
+  <div id="stage-frame">
+    <iframe src="teardown.html" title="福特级 3D 结构透视台" loading="lazy" allowfullscreen></iframe>
+  </div>
+  <button id="btn-close" class="btn-close">✕ 退出全屏（ESC）</button>
+
+  <div class="cut-strip">
+    <div class="cut-item" data-cap="结构透视台 · 整体界面 · 中文 HUD 与全舰示意"><img src="images/teardown-preview.png" alt="整体界面"><div class="cut-cap">整体界面</div></div>
+    <div class="cut-item" data-cap="前侧视角 · 直通甲板、舰岛与舷侧升降机"><img src="images/struct-closed.png" alt="整体构型"><div class="cut-cap">整体构型</div></div>
+    <div class="cut-item" data-cap="甲板视角 · 弹射轨道与阻拦区工作状态示意"><img src="images/struct-bay.png" alt="航空作业"><div class="cut-cap">航空作业</div></div>
+    <div class="cut-item" data-cap="剖面模式 · 机库与通用舱室布置示意"><img src="images/struct-section.png" alt="剖切检视"><div class="cut-cap">剖切检视</div></div>
+    <div class="cut-item" data-cap="俯视环绕 · 全甲板标线、舰岛与升降机布局"><img src="images/struct-orbit.png" alt="俯视检视"><div class="cut-cap">俯视检视</div></div>
+
+  </div>
+  <p class="cut-note">↑ 结构透视台五种状态预览，点击可放大。控制台为完全自包含的 3D 页面，无需联网即可运行。</p>
+</section>
+
+<!-- 图库 -->
+<section id="gallery-sec" style="background: var(--bg2);">
+  <div class="sec-head"><span class="no">02 / GALLERY</span><h2>多角度图集</h2></div>
+  共 38 个观察位，全部为真实实拍照片：来源为 Wikimedia Commons 收录的美国海军官方摄影师公开发布影像（DVIDS / Navy.mil，多为美国政府作品、公有领域），涵盖全舰航拍与舷侧、俯视全甲板、舰岛与舷号 78、EMALS 测试与弹射站位、舰载机起降与地勤、夜间甲板作业、直升机与 E-2D、海上补给与打击群编队、建造期移泊与海外靠泊等场景。版权归原作者与原发布机构所有，仅供爱好者交流参考；点击图片可查看大图。
+  <div class="gallery">
+    <div class="g-item wide" data-cap="正前方全甲板 · BOW ON · 甲板与舰员列队"><img src="images/overview-aerial.jpg" alt="福特号正前方全甲板实拍照片"><div class="g-cap">正前方全甲板<small>BOW ON · 甲板与舰员列队</small></div></div>
+    <div class="g-item tall" data-cap="双航母并排航拍 · DUAL CARRIER · 与 CVN-75 同框"><img src="images/top-deck.jpg" alt="福特号与哈里·S·杜鲁门号双航母并排航拍实拍照片"><div class="g-cap">双航母并排航拍<small>DUAL CARRIER · 与 CVN-75 同框</small></div></div>
+    <div class="g-item tall" data-cap="全甲板航拍 · OVERHEAD · 斜角甲板与舰岛"><img src="images/deck-overhead.jpg" alt="福特号全甲板航拍实拍照片"><div class="g-cap">全甲板航拍<small>OVERHEAD · 斜角甲板与舰岛</small></div></div>
+    <div class="g-item wide" data-cap="舷侧全舰 · SIDE PROFILE · 海上航行"><img src="images/side-profile.jpg" alt="福特号航母舷侧全舰实拍照片"><div class="g-cap">舷侧全舰<small>SIDE PROFILE · 海上航行</small></div></div>
+    <div class="g-item wide" data-cap="舰艏前侧 · BOW QUARTER · 外飘甲板"><img src="images/bow-quarter.jpg" alt="福特号舰艏前侧实拍照片"><div class="g-cap">舰艏前侧<small>BOW QUARTER · 外飘甲板</small></div></div>
+    <div class="g-item wide" data-cap="正面舰艏 · HEAD ON · 舰岛与甲板"><img src="images/front-view.jpg" alt="福特号正面舰艏实拍照片"><div class="g-cap">正面舰艏<small>HEAD ON · 舰岛与甲板</small></div></div>
+    <div class="g-item wide" data-cap="右舷全景 · STARBOARD · 甲板停放舰载机"><img src="images/starboard-view.jpg" alt="福特号右舷全景实拍照片"><div class="g-cap">右舷全景<small>STARBOARD · 甲板停放舰载机</small></div></div>
+    <div class="g-item tall" data-cap="舰艏甲板俯视 · BOW DECK · 弹射轨道区"><img src="images/bow-deck.jpg" alt="福特号舰艏飞行甲板俯视实拍照片"><div class="g-cap">舰艏甲板俯视<small>BOW DECK · 弹射轨道区</small></div></div>
+    <div class="g-item wide" data-cap="甲板日落 · SUNSET · 甲板中线剪影"><img src="images/deck-sunset.jpg" alt="福特号飞行甲板日落实拍照片"><div class="g-cap">甲板日落<small>SUNSET · 甲板中线剪影</small></div></div>
+    <div class="g-item tall" data-cap="舰岛近景 · ISLAND · 一体化上层建筑"><img src="images/island-close.jpg" alt="福特号舰岛近景实拍照片"><div class="g-cap">舰岛近景<small>ISLAND · 一体化上层建筑</small></div></div>
+    <div class="g-item wide" data-cap="舷号 78 与舰岛 · CVN-78 · 舰岛与载机"><img src="images/island-78.jpg" alt="福特号舷号 78 与舰岛实拍照片"><div class="g-cap">舷号 78 与舰岛<small>CVN-78 · 舰岛与载机</small></div></div>
+    <div class="g-item wide" data-cap="EMALS 建造期测试 · EMALS · 弹射系统陆上/舰上测试"><img src="images/emals-test.jpg" alt="福特号 EMALS 弹射系统测试实拍照片"><div class="g-cap">EMALS 建造期测试<small>EMALS · 弹射系统陆上/舰上测试</small></div></div>
+    <div class="g-item wide" data-cap="甲板航空作业 · FLIGHT OPS · E-2D 与地勤"><img src="images/flight-ops.jpg" alt="福特号甲板航空作业实拍照片"><div class="g-cap">甲板航空作业<small>FLIGHT OPS · E-2D 与地勤</small></div></div>
+    <div class="g-item tall" data-cap="弹射站位 · CATAPULT · 起飞助理与载机"><img src="images/catapult-crew.jpg" alt="福特号弹射站位地勤实拍照片"><div class="g-cap">弹射站位<small>CATAPULT · 起飞助理与载机</small></div></div>
+    <div class="g-item wide" data-cap="E-2D 预警机 · E-2D HAWKEYE · 甲板停放"><img src="images/e2d-deck.jpg" alt="福特号甲板 E-2D 预警机实拍照片"><div class="g-cap">E-2D 预警机<small>E-2D HAWKEYE · 甲板停放</small></div></div>
+    <div class="g-item wide" data-cap="超级大黄蜂进场 · F/A-18F · 俯视通场"><img src="images/hornet-approach.jpg" alt="F/A-18F 俯视进场实拍照片"><div class="g-cap">超级大黄蜂进场<small>F/A-18F · 俯视通场</small></div></div>
+    <div class="g-item tall" data-cap="着舰瞬间 · TRAP · 正面着舰"><img src="images/hornet-land.jpg" alt="F/A-18F 着舰瞬间实拍照片"><div class="g-cap">着舰瞬间<small>TRAP · 正面着舰</small></div></div>
+    <div class="g-item wide" data-cap="跨音速水汽锥 · VAPOR CONE · 低空掠过"><img src="images/hornet-vapor.jpg" alt="F/A-18F 低空水汽锥实拍照片"><div class="g-cap">跨音速水汽锥<small>VAPOR CONE · 低空掠过</small></div></div>
+    <div class="g-item tall" data-cap="掠过舰艏 · LOW PASS · 舰体与载机"><img src="images/hornet-ship.jpg" alt="F/A-18F 掠过福特号舰艏实拍照片"><div class="g-cap">掠过舰艏<small>LOW PASS · 舰体与载机</small></div></div>
+    <div class="g-item wide" data-cap="EA-18G 日落 · GROWLER · 逆光剪影"><img src="images/ea18g-sunset.jpg" alt="EA-18G 日落逆光实拍照片"><div class="g-cap">EA-18G 日落<small>GROWLER · 逆光剪影</small></div></div>
+    <div class="g-item wide" data-cap="夜间甲板作业 · NIGHT OPS · 灯光与调度"><img src="images/night-ops.jpg" alt="福特号夜间甲板作业实拍照片"><div class="g-cap">夜间甲板作业<small>NIGHT OPS · 灯光与调度</small></div></div>
+    <div class="g-item tall" data-cap="夜间甲板演练 · NIGHT DRILL · 载机维护"><img src="images/night-drill.jpg" alt="福特号夜间甲板演练实拍照片"><div class="g-cap">夜间甲板演练<small>NIGHT DRILL · 载机维护</small></div></div>
+    <div class="g-item wide" data-cap="直升机吊运 · MH-60S · 悬停吊挂"><img src="images/helo-ops.jpg" alt="MH-60S 直升机吊运实拍照片"><div class="g-cap">直升机吊运<small>MH-60S · 悬停吊挂</small></div></div>
+    <div class="g-item wide" data-cap="甲板与直升机 · FLIGHT DECK · 直升机与舰岛"><img src="images/deck-helo.jpg" alt="福特号甲板直升机与舰岛实拍照片"><div class="g-cap">甲板与直升机<small>FLIGHT DECK · 直升机与舰岛</small></div></div>
+    <div class="g-item wide" data-cap="海上补给航拍 · RAS · 与补给舰并排"><img src="images/replenishment.jpg" alt="福特号与补给舰并排航行实拍照片"><div class="g-cap">海上补给航拍<small>RAS · 与补给舰并排</small></div></div>
+    <div class="g-item wide" data-cap="打击群编队 · CSG · 编队航拍"><img src="images/strike-group.jpg" alt="福特号航母打击群编队实拍照片"><div class="g-cap">打击群编队<small>CSG · 编队航拍</small></div></div>
+    <div class="g-item wide" data-cap="建造期移泊 · NEWPORT NEWS · 出坞与移泊"><img src="images/launch-day.jpg" alt="福特号建造期移泊实拍照片"><div class="g-cap">建造期移泊<small>NEWPORT NEWS · 出坞与移泊</small></div></div>
+    <div class="g-item tall" data-cap="海外港口靠泊 · SPLIT · 港口靠泊"><img src="images/arrival-split.jpg" alt="福特号靠泊斯普利特实拍照片"><div class="g-cap">海外港口靠泊<small>SPLIT · 港口靠泊</small></div></div>
+    <div class="g-item wide" data-cap="夜间地勤 · NIGHT CREW · 甲板灯光"><img src="images/night-crew.jpg" alt="福特号夜间甲板地勤实拍照片"><div class="g-cap">夜间地勤<small>NIGHT CREW · 甲板灯光</small></div></div>
+    <div class="g-item wide" data-cap="甲板洗消演练 · WASH DOWN · 洗消作业"><img src="images/deck-washdown.jpg" alt="福特号甲板洗消演练实拍照片"><div class="g-cap">甲板洗消演练<small>WASH DOWN · 洗消作业</small></div></div>
+    <div class="g-item wide" data-cap="舰岛与低空掠过 · FLYBY · 舰岛 78 与载机"><img src="images/island-flyby.jpg" alt="舰岛与低空掠过舰载机实拍照片"><div class="g-cap">舰岛与低空掠过<small>FLYBY · 舰岛 78 与载机</small></div></div>
+    <div class="g-item wide" data-cap="甲板日落起飞助理 · SUNSET LAUNCH · 起飞助理剪影"><img src="images/deck-sunset-crew.jpg" alt="甲板日落起飞助理实拍照片"><div class="g-cap">甲板日落起飞助理<small>SUNSET LAUNCH · 起飞助理剪影</small></div></div>
+    <div class="g-item wide" data-cap="舰艏停放区俯视 · DECK FULL · 甲板载机停放"><img src="images/deck-packed.jpg" alt="舰艏甲板停满载机俯视实拍照片"><div class="g-cap">舰艏停放区俯视<small>DECK FULL · 甲板载机停放</small></div></div>
+    <div class="g-item wide" data-cap="超级大黄蜂掠海 · LOW PASS · 掠海飞行"><img src="images/hornet-lowpass.jpg" alt="F/A-18 掠海飞行实拍照片"><div class="g-cap">超级大黄蜂掠海<small>LOW PASS · 掠海飞行</small></div></div>
+    <div class="g-item wide" data-cap="甲板停放超级大黄蜂 · DECK PARK · 载机与地勤"><img src="images/hornet-deck.jpg" alt="甲板停放 F/A-18 与地勤实拍照片"><div class="g-cap">甲板停放超级大黄蜂<small>DECK PARK · 载机与地勤</small></div></div>
+    <div class="g-item wide" data-cap="折叠翼甲板 · FOLDED WINGS · 着舰后停放"><img src="images/hornet-folded.jpg" alt="F/A-18 折叠翼停放实拍照片"><div class="g-cap">折叠翼甲板<small>FOLDED WINGS · 着舰后停放</small></div></div>
+    <div class="g-item tall" data-cap="CMV-22B 倾转旋翼机 · CMV-22B · 甲板作业"><img src="images/cmv22b.jpg" alt="CMV-22B 倾转旋翼机甲板作业实拍照片"><div class="g-cap">CMV-22B 倾转旋翼机<small>CMV-22B · 甲板作业</small></div></div>
+    <div class="g-item wide" data-cap="机库内部 · HANGAR DECK · 机库维护"><img src="images/hangar-bay.jpg" alt="福特号机库甲板内部实拍照片"><div class="g-cap">机库内部<small>HANGAR DECK · 机库维护</small></div></div>
+
+  </div>
+</section>
+
+<!-- 参数 -->
+<section id="spec-sec">
+  <div class="sec-head"><span class="no">03 / SPECIFICATIONS</span><h2>性能参数</h2></div>
+  按美国海军海上系统司令部（NAVSEA）公开的 Ford Class Fact File、美国国防部服役新闻稿与国会研究处 CRS RS20643 口径整理：官方只给定性或「约 / 大于」表述的项目照录口径；反应堆功率、实测出动率等未公布数值一律标注「公开资料未披露」，不以二手汇编数值冒充官方数据。
+  <div class="spec-grid">
+    <div class="spec-card">
+      <h3>舰体尺度（NAVSEA 口径）</h3>
+      <div class="spec-row"><span class="k">舰长（全长）</span><span class="v">1,092 ft（约 333 m）<em>另有 1,106 ft / 337 m 汇编口径</em></span></div>
+      <div class="spec-row"><span class="k">水线宽</span><span class="v">134 ft（40.8 m）</span></div>
+      <div class="spec-row"><span class="k">飞行甲板宽</span><span class="v">256 ft（78 m）</span></div>
+      <div class="spec-row"><span class="k">吃水</span><span class="v">39 ft（约 12 m）<em>公开汇编口径</em></span></div>
+      <div class="spec-row"><span class="k">满载排水量</span><span class="v">约 100,000 长吨<em>官方「约」值，无精确吨位</em></span></div>
+    </div>
+    <div class="spec-card">
+      <h3>动力与航行</h3>
+      <div class="spec-row"><span class="k">反应堆</span><span class="v">2 × A1B 压水堆<em>发电量约为尼米兹级 3 倍</em></span></div>
+      <div class="spec-row"><span class="k">推进</span><span class="v">四轴推进</span></div>
+      <div class="spec-row"><span class="k">航速</span><span class="v">30+ 节<em>官方仅给「大于 30 节」</em></span></div>
+      <div class="spec-row"><span class="k">续航力 / 设计寿命</span><span class="v">核动力无限续航 · 50 年<em>换料周期约 20 年级</em></span></div>
+      <div class="spec-row"><span class="k">反应堆热功率 / 轴功率</span><span class="v">公开资料未披露</span></div>
+    </div>
+    <div class="spec-card">
+      <h3>航空作业系统</h3>
+      <div class="spec-row"><span class="k">EMALS 电磁弹射</span><span class="v">4 部<em>舰艏 2 + 斜角甲板 2</em></span></div>
+      <div class="spec-row"><span class="k">AAG 先进阻拦装置</span><span class="v">全电控阻拦系统<em>取代 Mk-7 液压拦阻</em></span></div>
+      <div class="spec-row"><span class="k">飞机升降机 / 武器升降机</span><span class="v">3 部 / 11 部<em>先进武器升降机 AWE</em></span></div>
+      <div class="spec-row"><span class="k">日出动架次</span><span class="v">设计目标约 160<em>峰值 270 属预期指标，非实测</em></span></div>
+      <div class="spec-row"><span class="k">实测出动率 / 可靠性</span><span class="v">公开资料未披露<em>DOT&E 年度报告指出仍是测试风险项</em></span></div>
+    </div>
+    <div class="spec-card">
+      <h3>舰载机与自卫武备</h3>
+      <div class="spec-row"><span class="k">舰载机</span><span class="v">75+ 架<em>NAVSEA Fact File 口径</em></span></div>
+      <div class="spec-row"><span class="k">舰载机联队</span><span class="v">第 8 舰载机联队 CVW-8<em>首次部署与 2025—2026 部署</em></span></div>
+      <div class="spec-row"><span class="k">典型机型</span><span class="v">F/A-18E/F · EA-18G · E-2D<em>CMV-22B · MH-60R/S</em></span></div>
+      <div class="spec-row"><span class="k">F-35C 上舰能力</span><span class="v">CVN-78 需回厂改装<em>2026-10 首次在 CVN-79 完成该级着舰</em></span></div>
+      <div class="spec-row"><span class="k">自卫武器</span><span class="v">ESSM · RAM · 密集阵 CIWS<em>Mk 38 25 mm 机炮</em></span></div>
+    </div>
+    <div class="spec-card">
+      <h3>雷达与舰电</h3>
+      <div class="spec-row"><span class="k">双波段雷达 DBR</span><span class="v">AN/SPY-3（X）+ AN/SPY-4（S）<em>仅 CVN-78 装完整版</em></span></div>
+      <div class="spec-row"><span class="k">后续舰雷达</span><span class="v">AN/SPY-6(V)3 EASR<em>企业空中监视雷达</em></span></div>
+      <div class="spec-row"><span class="k">电子战</span><span class="v">AN/SLQ-32(V)6<em>AN/SLQ-25C 拖曳诱饵</em></span></div>
+      <div class="spec-row"><span class="k">全舰电气化</span><span class="v">取消蒸汽辅助管路<em>23 项以上新系统或重大改进</em></span></div>
+      <div class="spec-row"><span class="k">DBR 换装 EASR 时间表与费用</span><span class="v">公开资料未披露</span></div>
+    </div>
+    <div class="spec-card">
+      <h3>身份档案</h3>
+      <div class="spec-row"><span class="k">级别 / 首舰</span><span class="v">Gerald R. Ford class / CVN-78</span></div>
+      <div class="spec-row"><span class="k">命名</span><span class="v">纪念第 38 任总统杰拉尔德·R·福特<em>2007-01 命名</em></span></div>
+      <div class="spec-row"><span class="k">建造厂</span><span class="v">HII 纽波特纽斯造船厂</span></div>
+      <div class="spec-row"><span class="k">母港</span><span class="v">弗吉尼亚州诺福克海军基地</span></div>
+      <div class="spec-row"><span class="k">最终采购成本</span><span class="v">133.165 亿美元<em>CRS 口径，当年美元</em></span></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- 型号谱系 -->
+<section id="variant-sec" style="background: var(--bg2);">
+  <div class="sec-head"><span class="no">04 / VARIANTS</span><h2>公开型号谱系</h2></div>
+  按美国海军官方与国会研究处 CRS RS20643（2025-12-04）公布的批次口径分档；后续舰的交付日期为预算/造船计划中的计划值，可能随造船进度调整，均按公开表述注明。
+  <div class="variant-grid">
+    <div class="v-card">
+      <span class="v-tag alt">首舰 · 2017 服役</span>
+      <h4>CVN-78 Gerald R. Ford</h4>
+      <p>级别首舰，2008-09 授合同、2009-11 铺龙骨、2013-11 下水并洗礼、2017-05-31 交付、2017-07-22 在诺福克服役。装备完整版 DBR 双波段雷达与首套 EMALS / AAG；因交付时不具 F-35C 上舰能力，官方计划后续回厂加装 F-35C 与 EASR 相关能力。2021-12 达到 IOC，2022-10 首次部署。</p>
+      <div class="v-meta"><span>DBR 完整版</span><span>F-35C 待改装</span></div>
+    </div>
+    <div class="v-card">
+      <span class="v-tag">二号舰 · 2027-03 计划交付</span>
+      <h4>CVN-79 John F. Kennedy</h4>
+      <p>2015 年铺龙骨、2019-10 下水、12 月命名洗礼；2026-02 完成首次建造商海试、8 月完成验收试验、9 月 29 日获初步接收并离厂。因国会要求交付时须具备 F-35C 与 EASR 能力而改为单阶段交付，2026-10-13 F-35C 首次在福特级航母上完成着舰与弹射。11 部 AWE 中已交付 7 部，正式交付定于 2027 年 3 月。</p>
+      <div class="v-meta"><span>EASR 雷达</span><span>F-35C 首次上舰</span></div>
+    </div>
+    <div class="v-card">
+      <span class="v-tag">三号舰 · 建造中</span>
+      <h4>CVN-80 Enterprise</h4>
+      <p>2012-12 命名，2019-01 与 CVN-81 以双舰批量采购合同授予，2022-08 铺设龙骨，建造中使用前一代「企业」号 CVN-65 的部分钢材。按 FY2026 预算计划 2030 年 7 月交付；2026 年造船计划文件进一步推至 2031 年 3 月。</p>
+      <div class="v-meta"><span>双舰批量采购</span><span>2030—2031 交付</span></div>
+    </div>
+    <div class="v-card">
+      <span class="v-tag">四号舰 · 2026-12 铺龙骨</span>
+      <h4>CVN-81 Doris Miller</h4>
+      <p>2020-01 命名，为美海军首艘以非裔美国人和士兵命名的航母；2021-08 首块钢板切割，2026-12-05 铺设龙骨，与 CVN-80 在同一船坞建造。FY2026 预算计划 2032 年 2 月交付，2026 年造船计划文件推至 2034 年 2 月。</p>
+      <div class="v-meta"><span>2026-12 龙骨</span><span>与 CVN-80 同坞</span></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- 实战表现 -->
+<section id="combat-sec">
+  <div class="sec-head"><span class="no">05 / COMBAT RECORD</span><h2>实战与任务表现</h2></div>
+  福特级首舰的公开演训、部署与测试评估节点，按美国海军官方新闻稿 / DVIDS、国防部、CRS 报告、DOT&E 年度报告与权威媒体整理；不采信未经官方确认的战果与行动细节。
+  <div class="combat-wrap">
+    <div class="combat-main">
+      <h3>官方公开的任务表现</h3>
+      <p><b>全舰冲击试验与初始作战能力。</b>2021 年 6 月 18 日美海军对 CVN-78 实施首次全舰冲击试验（FSST），在舰体附近引爆大装药以检验抗冲击性能，属该级新舰服役后的标志性测试。CRS 记载该舰于 2021 年 12 月达到初始作战能力（IOC），此前先进武器升降机的完工与技术问题曾长期推迟首次部署。</p>
+      <p><b>首次部署（2022 年 10—11 月）。</b>2022 年 10 月 4 日离港、11 月 26 日返回诺福克，为约两个月的大西洋「服役保留部署」，在第 2、6 舰队区域与北约盟国开展互操作性演训。美海军归港稿口径：4,600 余名舰员、航行 9,200 余海里、完成 1,250 余架次、投射 78.3 吨弹药、13 次海上补给、接待 400 余名来访者。此次部署距 2017 年服役已逾五年。</p>
+      <p><b>首次完整部署与东地中海任务（2023—2024）。</b>2023 年 5 月 2 日离港执行首次完整部署；2023 年 10 月哈马斯袭击以色列后，按国防部长奥斯汀命令于 10 月 10 日前后驶入东地中海，与美国在欧洲与中东的兵力调整相衔接，2024 年 1 月 17 日返回诺福克。</p>
+      <p><b>2025—2026 年连续部署与公开任务节点。</b>2025 年 6 月 24 日离港赴欧，2025 年 10—11 月调往加勒比海参加「南方之矛」行动；2026 年 1 月「绝对决心」行动期间，福特号航母打击群参与对委内瑞拉方向的行动，多家权威媒体将其称为该舰的首次实战（combat debut），但舰载机具体任务与战果统计未由官方公布。2026 年 3 月舰上主洗衣房发生非战斗火灾（数名舰员受伤、近 100 个铺位损毁），赴希腊、克罗地亚维修后返回任务海域。</p>
+      <p><b>326 天部署归港（2026-05-16）。</b>美海军 DVIDS 归港稿：连续部署 326 天，创越战后美航母最长部署纪录（超过「林肯」号 2020 年的 295 天），跨第 2、4、5、6 舰队；期间 23 次海上补给、航程 57,713 海里，CVW-8 飞行 5,760 小时、完成 12,200 架次起降。回国后转入维护期。</p>
+      <p><b>测试评估与改进口径。</b>美国国防部作战试验与鉴定局（DOT&E）2024 / 2025 年度报告指出，EMALS、AAG 与喷气导流板的可靠性仍影响出动架次与飞行作业效率，是初始作战测试与评估（IOT&E）的主要风险；CVN-78 的双波段雷达在 2023 年复合训练单元演习中可用性下降，美海军计划以 AN/SPY-6(V)3 EASR 加宙斯盾系统替换，替换时间表与费用未公布。CRS 与美海军公开比较口径：舰员比尼米兹级少约 600 人，全寿命周期运维预计节省约 40 亿美元。</p>
+      <div class="alert">口径说明：以上均为官方公开发布与权威媒体报道内容。福特号首次实战的战果统计、舰载机具体任务细节，以及 EMALS / AAG / DBR 的实测可靠性数值，官方均未公布；本页不给推测数字。日出动架次 160 / 峰值 270 属设计目标与预期指标，不是实测值；各舰交付日期为预算或造船计划中的计划值。</div>
+
+    </div>
+    <div class="combat-list">
+      <div class="c-item"><span class="year">2021.06</span><div><h4>全舰冲击试验</h4><p>美海军对 CVN-78 实施首次全舰冲击试验，检验新舰体抗冲击性能。</p></div></div>
+      <div class="c-item"><span class="year">2021.12</span><div><h4>形成初始作战能力</h4><p>CRS 记载 CVN-78 于 2021 年 12 月达到 IOC。</p></div></div>
+      <div class="c-item"><span class="year">2022.10</span><div><h4>首次部署</h4><p>两个月大西洋部署，1,250 余架次、78.3 吨弹药、9,200 余海里。</p></div></div>
+      <div class="c-item"><span class="year">2023.05</span><div><h4>首次完整部署</h4><p>5 月 2 日离港；10 月按国防部长命令驶入东地中海。</p></div></div>
+      <div class="c-item"><span class="year">2025.06</span><div><h4>第二次完整部署启程</h4><p>6 月 24 日离港赴欧，后转加勒比海「南方之矛」行动。</p></div></div>
+      <div class="c-item"><span class="year">2026.01</span><div><h4>首次实战公开节点</h4><p>「绝对决心」行动中航母打击群参与；官方未公布舰载机任务与战果。</p></div></div>
+      <div class="c-item"><span class="year">2026.05</span><div><h4>326 天部署归港</h4><p>越战后美航母最长部署；57,713 海里、12,200 架次起降。</p></div></div>
+
+    </div>
+  </div>
+</section>
+
+<!-- 时间线 -->
+<section id="timeline-sec" style="background: var(--bg2);">
+  <div class="sec-head"><span class="no">06 / HISTORY</span><h2>发展历程</h2></div>
+  从命名、授合同到首舰服役、形成战斗力与后续舰里程碑，依美国海军 / 国防部官方新闻稿、NAVSEA Fact File、CRS RS20643 与权威媒体公开节点整理；计划性节点已注明。
+  <div class="timeline">
+    <div class="t-item"><div class="year">2007.01</div><h4>首舰命名</h4><p>美海军宣布新级别首舰以第 38 任总统杰拉尔德·R·福特命名。</p></div>
+    <div class="t-item"><div class="year">2008.09.10</div><h4>建造合同授予</h4><p>CVN-78 在 FY2008 采购，合同授予纽波特纽斯造船厂。</p></div>
+    <div class="t-item"><div class="year">2009.11.14</div><h4>铺设龙骨</h4><p>福特家族成员与海军、船厂代表出席龙骨铺设仪式。</p></div>
+    <div class="t-item"><div class="year">2013.11</div><h4>下水与命名洗礼</h4><p>11 月 9 日由苏珊·福特·贝尔斯洗礼，11 月 17 日注水出坞移至舾装泊位。</p></div>
+    <div class="t-item"><div class="year">2017.05.31</div><h4>交付美海军</h4><p>完成建造商海试与验收试验后交付。</p></div>
+    <div class="t-item"><div class="year">2017.07.22</div><h4>首舰服役</h4><p>在诺福克海军站举行服役仪式；40 多年来首个全新航母级别入列。</p></div>
+    <div class="t-item"><div class="year">2021.06</div><h4>全舰冲击试验</h4><p>首次 FSST 实爆测试，验证新舰体与系统抗冲击能力。</p></div>
+    <div class="t-item"><div class="year">2021.12</div><h4>初始作战能力（IOC）</h4><p>CRS 口径的 IOC 节点，此前 AWE 完工曾长期推迟部署。</p></div>
+    <div class="t-item"><div class="year">2022.10</div><h4>首次部署</h4><p>10 月 4 日离港、11 月 26 日归港，1,250 余架次飞行作业。</p></div>
+    <div class="t-item"><div class="year">2023.05</div><h4>首次完整部署</h4><p>5 月 2 日离港，10 月转东地中海，2024 年 1 月返回。</p></div>
+    <div class="t-item"><div class="year">2026.05.16</div><h4>326 天部署归港</h4><p>连续部署创越战后纪录，回国后转入维护。</p></div>
+    <div class="t-item"><div class="year">2026.09—10</div><h4>二号舰新里程碑</h4><p>CVN-79 获初步接收；10 月 13 日 F-35C 首次在福特级航母着舰与弹射。</p></div>
+
+  </div>
+</section>
+
+<footer>
+  <div>福特级 展示台 · 军事爱好者系列</div>
+  <div class="warn">* 图集与首图均为 Wikimedia Commons 收录的美国海军官方摄影师公开发布的真实实拍照片（DVIDS / Navy.mil 影像，多为美国政府作品、公有领域），版权归原作者与原发布机构所有，非 AI 生成；01 区 3D 结构透视台与静帧为代码几何科普示意，不代表工程图纸；参数、批次与历程信息整理自美国海军 / NAVSEA Fact File、国防部新闻稿、CRS RS20643 与 DOT&E 年度报告等公开资料，官方未公布的数值已标注「公开资料未披露」或注明为设计/计划口径；仅供爱好者交流参考，不代表任何官方立场。资料核对日期：2026-12-27。</div>
+</footer>
+
+<!-- 灯箱 -->
+<div id="lightbox"><img src="" alt=""><p></p></div>
+
+<script>
+/* ---------- 3D 控制台全屏切换 ---------- */
+const stageFrame = document.getElementById('stage-frame');
+const btnFull = document.getElementById('btn-full');
+const btnClose = document.getElementById('btn-close');
+function setFull(on) {
+  stageFrame.classList.toggle('full', on);
+  btnFull.textContent = on ? '退出全屏' : '⛶ 全屏控制台';
+  btnClose.style.display = on ? 'block' : 'none';
+  document.body.style.overflow = on ? 'hidden' : '';
+}
+btnFull.addEventListener('click', () => setFull(!stageFrame.classList.contains('full')));
+btnClose.addEventListener('click', () => setFull(false));
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && stageFrame.classList.contains('full')) setFull(false);
+});
+
+/* ---------- 图库 / 结构图集灯箱 ---------- */
+const lightbox = document.getElementById('lightbox');
+const lbImg = lightbox.querySelector('img');
+const lbCap = lightbox.querySelector('p');
+document.querySelectorAll('.g-item, .cut-item').forEach(item => {
+  item.addEventListener('click', () => {
+    lbImg.src = item.querySelector('img').src;
+    lbCap.textContent = item.dataset.cap;
+    lightbox.classList.add('show');
+  });
+});
+lightbox.addEventListener('click', () => lightbox.classList.remove('show'));
+</script>
+</body>
+</html>

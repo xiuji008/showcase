@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>苏-57 · 展示台</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --bg2: #eaeef3;
+    --panel: #ffffff;
+    --line: #d5dde6;
+    --text: #1b2531;
+    --muted: #5f7186;
+    --red: #c8102e;
+    --gold: #9a7722;
+    --hud: #0b7d68;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    overflow-x: hidden;
+  }
+  /* ============ 导航 ============ */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 13px 5vw;
+    background: rgba(255,255,255,.88);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .logo { display: flex; align-items: center; gap: 12px; font-weight: 700; letter-spacing: 2px; }
+  .logo .mark {
+    width: 34px; height: 34px; border: 2px solid var(--red);
+    display: grid; place-items: center; color: var(--red);
+    font-size: 12px; font-weight: 800; transform: skewX(-8deg);
+  }
+  .nav-links { display: flex; gap: 26px; font-size: 14px; }
+  .nav-links a { color: var(--muted); text-decoration: none; transition: color .2s; letter-spacing: 1px; }
+  .nav-links a:hover { color: var(--red); }
+  @media (max-width: 760px) { .nav-links { display: none; } }
+
+  /* ============ HERO ============ */
+  .hero {
+    position: relative; min-height: 90vh;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 0 5vw 9vh;
+    background: url("images/feature.jpg") center 40% / cover no-repeat;
+  }
+  .hero::before {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(20,28,38,.30) 0%, rgba(20,28,38,.10) 42%, rgba(244,246,249,1) 100%);
+  }
+  .hero > * { position: relative; }
+  .hero .tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    color: #eaf4f1; font-size: 13px; letter-spacing: 4px; margin-bottom: 18px;
+    text-shadow: 0 1px 6px rgba(10,20,30,.6);
+  }
+  .hero .tag::before { content: ""; width: 26px; height: 1px; background: #eaf4f1; }
+  .hero h1 {
+    font-size: clamp(56px, 10vw, 130px); line-height: 1;
+    font-weight: 800; letter-spacing: 6px;
+    color: #ffffff; text-shadow: 0 2px 18px rgba(10,20,30,.55);
+  }
+  .hero h1 .en {
+    display: block; font-size: clamp(15px, 2vw, 22px); font-weight: 400;
+    color: #e3ebf3; letter-spacing: 8px; margin-top: 14px;
+  }
+  .hero .sub { max-width: 600px; margin-top: 22px; line-height: 1.9; font-size: 15px; color: #33404f; }
+  .hero-stats { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+  .chip {
+    border: 1px solid var(--line); background: rgba(255,255,255,.92);
+    padding: 10px 18px; font-size: 13px; color: var(--muted);
+    box-shadow: 0 2px 10px rgba(27,37,49,.06);
+  }
+  .chip b { color: var(--red); font-size: 16px; margin-right: 6px; font-family: Consolas, monospace; }
+
+  /* ============ 通用区块 ============ */
+  section { padding: 90px 5vw; }
+  .sec-head { display: flex; align-items: baseline; gap: 18px; margin-bottom: 14px; }
+  .sec-head .no { font-family: Consolas, monospace; color: var(--red); font-size: 14px; letter-spacing: 2px; }
+  .sec-head h2 { font-size: clamp(26px, 3.6vw, 40px); letter-spacing: 4px; font-weight: 700; }
+  .sec-desc { color: var(--muted); max-width: 660px; line-height: 1.9; font-size: 14.5px; margin-bottom: 40px; }
+
+  /* ============ 3D 结构透视台 ============ */
+  .stage-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .stage-bar button, .stage-bar a {
+    background: var(--panel); color: var(--text); border: 1px solid var(--line);
+    padding: 9px 16px; font-size: 13px; cursor: pointer; letter-spacing: 1px;
+    text-decoration: none; font-family: inherit; transition: all .2s;
+    box-shadow: 0 2px 8px rgba(27,37,49,.06);
+  }
+  .stage-bar button:hover, .stage-bar a:hover { border-color: var(--hud); color: var(--hud); }
+  .stage-bar .hint { margin-left: auto; color: var(--muted); font-size: 12px; letter-spacing: .5px; }
+  #stage-frame {
+    position: relative; width: 100%; aspect-ratio: 16 / 9;
+    border: 1px solid var(--line); background: #f3f2ee; overflow: hidden;
+    box-shadow: 0 4px 24px rgba(27,37,49,.08);
+  }
+  #stage-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+  #stage-frame.full {
+    position: fixed; inset: 0; z-index: 300;
+    width: 100vw; height: 100vh; aspect-ratio: auto; border: 0;
+  }
+  .btn-close {
+    position: fixed; top: 16px; right: 18px; z-index: 310; display: none;
+    background: rgba(255,255,255,.95); color: var(--text); border: 1px solid var(--line);
+    padding: 9px 16px; font-size: 13px; cursor: pointer; font-family: inherit;
+    box-shadow: 0 3px 14px rgba(27,37,49,.18);
+  }
+  .cut-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 22px; }
+  .cut-item {
+    position: relative; overflow: hidden; cursor: pointer; aspect-ratio: 16 / 9;
+    border: 1px solid var(--line); background: #fff; box-shadow: 0 2px 12px rgba(27,37,49,.07);
+  }
+  .cut-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s; }
+  .cut-item:hover img { transform: scale(1.06); }
+  .cut-cap {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 10px 9px;
+    background: linear-gradient(transparent, rgba(16,24,34,.88));
+    font-size: 12px; letter-spacing: .5px; color: #f0f4f8; text-align: center;
+  }
+  .cut-note { margin-top: 14px; color: var(--muted); font-size: 13px; line-height: 1.9; }
+  @media (max-width: 900px) { .cut-strip { grid-template-columns: repeat(2, 1fr); } .stage-bar .hint { margin-left: 0; } }
+
+  /* ============ 图库 ============ */
+  .gallery { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
+  .g-item {
+    position: relative; overflow: hidden; cursor: pointer;
+    border: 1px solid var(--line); background: var(--panel);
+    box-shadow: 0 2px 12px rgba(27,37,49,.07);
+  }
+  .g-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s; }
+  .g-item:hover img { transform: scale(1.06); }
+  .g-cap {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 14px 12px;
+    background: linear-gradient(transparent, rgba(16,24,34,.85));
+    font-size: 13px; letter-spacing: 1px; color: #f0f4f8;
+  }
+  .g-cap small { display: block; color: #b9c6d4; font-size: 11px; margin-top: 3px; letter-spacing: 2px; }
+  .g-item.wide { grid-column: span 3; aspect-ratio: 16/9; }
+  .g-item.tall { grid-column: span 2; aspect-ratio: 4/3; }
+  @media (max-width: 860px) {
+    .gallery { grid-template-columns: repeat(2, 1fr); }
+    .g-item.wide, .g-item.tall { grid-column: span 2; }
+  }
+  /* 灯箱 */
+  #lightbox {
+    position: fixed; inset: 0; z-index: 200; background: rgba(240,244,248,.94);
+    display: none; place-items: center; cursor: zoom-out;
+  }
+  #lightbox.show { display: grid; }
+  #lightbox img { max-width: 92vw; max-height: 86vh; border: 1px solid var(--line); box-shadow: 0 10px 50px rgba(27,37,49,.3); }
+  #lightbox p { position: absolute; bottom: 26px; color: var(--muted); font-size: 13px; letter-spacing: 2px; }
+
+  /* ============ 参数 ============ */
+  .spec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .spec-card { border: 1px solid var(--line); background: var(--panel); padding: 26px 24px; box-shadow: 0 2px 12px rgba(27,37,49,.06); }
+  .spec-card h3 {
+    font-size: 15px; letter-spacing: 3px; color: var(--gold);
+    padding-bottom: 14px; margin-bottom: 6px; border-bottom: 1px dashed var(--line);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .spec-card h3::before { content: "◆"; font-size: 10px; color: var(--red); }
+  .spec-row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 11px 0; border-bottom: 1px solid rgba(213,221,230,.6); font-size: 14px;
+  }
+  .spec-row:last-child { border-bottom: none; }
+  .spec-row .k { color: var(--muted); }
+  .spec-row .v { font-family: Consolas, monospace; color: var(--text); font-size: 14.5px; text-align: right; }
+  .spec-row .v em { color: var(--hud); font-style: normal; font-size: 11px; margin-left: 4px; }
+
+  /* ============ 型号谱系 ============ */
+  .variant-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .v-card {
+    border: 1px solid var(--line); background: var(--panel);
+    padding: 24px; box-shadow: 0 2px 12px rgba(27,37,49,.06);
+    position: relative; overflow: hidden;
+  }
+  .v-card::before { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 3px; background: var(--red); }
+  .v-card .v-tag {
+    display: inline-block; font-family: Consolas, monospace; font-size: 12px;
+    color: #fff; background: var(--red); padding: 3px 10px; letter-spacing: 2px; margin-bottom: 12px;
+  }
+  .v-card .v-tag.alt { background: var(--hud); }
+  .v-card h4 { font-size: 17px; letter-spacing: 2px; margin-bottom: 10px; }
+  .v-card p { color: var(--muted); font-size: 13.5px; line-height: 1.85; }
+  .v-card .v-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .v-card .v-meta span {
+    font-size: 12px; color: var(--muted); border: 1px solid var(--line);
+    padding: 4px 10px; background: var(--bg);
+  }
+
+  /* ============ 实战表现 ============ */
+  .combat-wrap { display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; }
+  @media (max-width: 900px) { .combat-wrap { grid-template-columns: 1fr; } }
+  .combat-main {
+    border: 1px solid var(--line); background: var(--panel); padding: 28px;
+    box-shadow: 0 2px 12px rgba(27,37,49,.06);
+  }
+  .combat-main h3 { font-size: 17px; letter-spacing: 2px; margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
+  .combat-main h3::before { content: "◆"; font-size: 10px; color: var(--red); }
+  .combat-main p { color: #3d4d60; font-size: 14px; line-height: 2; margin-bottom: 12px; }
+  .combat-main .alert {
+    margin-top: 16px; border-left: 3px solid var(--gold);
+    background: #fbf6e9; padding: 14px 16px; font-size: 13px; color: #6d5c25; line-height: 1.9;
+  }
+  .combat-list { display: flex; flex-direction: column; gap: 12px; }
+  .c-item {
+    border: 1px solid var(--line); background: var(--panel); padding: 18px 20px;
+    box-shadow: 0 2px 10px rgba(27,37,49,.05);
+    display: flex; gap: 14px; align-items: flex-start;
+  }
+  .c-item .year {
+    font-family: Consolas, monospace; color: var(--red); font-size: 13px;
+    white-space: nowrap; padding-top: 2px; min-width: 74px;
+  }
+  .c-item h4 { font-size: 14.5px; letter-spacing: 1px; margin-bottom: 5px; }
+  .c-item p { color: var(--muted); font-size: 13px; line-height: 1.8; }
+
+  /* ============ 时间线 ============ */
+  .timeline { position: relative; max-width: 760px; margin-left: 12px; }
+  .timeline::before { content: ""; position: absolute; left: 0; top: 6px; bottom: 6px; width: 1px; background: #c3cfdb; }
+  .t-item { position: relative; padding: 0 0 38px 34px; }
+  .t-item:last-child { padding-bottom: 0; }
+  .t-item::before {
+    content: ""; position: absolute; left: -5px; top: 5px;
+    width: 9px; height: 9px; background: var(--red); transform: rotate(45deg);
+  }
+  .t-item .year { font-family: Consolas, monospace; color: var(--red); font-size: 15px; letter-spacing: 2px; margin-bottom: 6px; }
+  .t-item h4 { font-size: 16px; letter-spacing: 1px; margin-bottom: 6px; }
+  .t-item p { color: var(--muted); font-size: 13.5px; line-height: 1.8; }
+
+  /* ============ 底部 ============ */
+  footer { border-top: 1px solid var(--line); padding: 34px 5vw; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; color: var(--muted); font-size: 12.5px; letter-spacing: 1px; background: var(--bg2); }
+
+  ::-webkit-scrollbar { width: 10px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: #c3cfdb; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo"><div class="mark">SU57</div><span>苏-57 展示台</span></div>
+  <div class="nav-links">
+    <a href="#stage-sec">3D 结构透视</a>
+    <a href="#gallery-sec">多角度图集</a>
+    <a href="#spec-sec">性能参数</a>
+    <a href="#variant-sec">型号谱系</a>
+    <a href="#combat-sec">实战表现</a>
+    <a href="#timeline-sec">发展历程</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="tag">SUKHOI SU-57 · FELON / PAK FA · T-50</div>
+  <h1>苏-57<span class="en">重 罪 犯 · 未 来 前 线 航 空 系 统</span></h1>
+  <p class="sub">由苏霍伊设计局（联合航空制造集团 UAC 旗下）研制的双发重型第五代多用途战斗机，源自「未来前线航空系统（PAK FA）」计划，工厂代号 T-50，北约代号 Felon。以升力体布局、全动翼面与三维推力矢量追求过失速机动，配合内置弹舱、多波段相控阵与光电系统。2010 年 1 月首飞，2017 年 8 月正式定名苏-57，2020 年 12 月起向俄空天军交付量产机。</p>
+  <div class="hero-stats">
+    <div class="chip"><b>2010</b>首飞年份</div>
+    <div class="chip"><b>2017</b>正式命名</div>
+    <div class="chip"><b>2020</b>量产交付</div>
+    <div class="chip"><b>76 架</b>2019 年合同量</div>
+    <div class="chip"><b>Ma 2.0</b>最大速度级</div>
+  </div>
+
+</header>
+
+<!-- 3D 展示 -->
+<section id="stage-sec">
+  <div class="sec-head"><span class="no">01 / INTERACTIVE</span><h2>3D 结构透视台</h2></div>
+  内嵌离线 3D 结构透视控制台：按公开外形整理 11 个可查看子系统，支持「拆解程度」与「LEVCON 边条」双滑块、6 视角、实体 / 透视 / 剖面三种显示模式与 45 秒自动导览。升力体翼身融合机身、可动前缘边条、外倾双垂尾、加莱特进气道、双内置主弹舱与侧弹舱、N036 有源相控阵均可单独聚焦。模型为代码几何的科普示意，不代表工程图纸，不含未公开内部构造；34 张真实实拍照片见下方「多角度图集」。
+  <div class="stage-bar">
+    <button id="btn-full">⛶ 全屏控制台</button>
+    <a href="teardown.html" target="_blank" rel="noopener">↗ 新窗口打开</a>
+    <span class="hint">拖拽旋转 · 滚轮缩放 · 点击左侧子系统 · 空格暂停 · H 隐藏界面 · R 重置</span>
+  </div>
+  <div id="stage-frame">
+    <iframe src="teardown.html" title="苏-57 3D 结构透视台" loading="lazy" allowfullscreen></iframe>
+  </div>
+  <button id="btn-close" class="btn-close">✕ 退出全屏（ESC）</button>
+
+  <div class="cut-strip">
+    <div class="cut-item" data-cap="结构透视台 · 整体界面 · 中文 HUD 与全机示意"><img src="images/teardown-preview.png" alt="整体界面"><div class="cut-cap">整体界面</div></div>
+    <div class="cut-item" data-cap="前侧视角 · 外倾双垂尾、加莱特进气道与座舱盖"><img src="images/struct-closed.png" alt="正面构型"><div class="cut-cap">正面构型</div></div>
+    <div class="cut-item" data-cap="弹舱视角 · 主弹舱舱门开启与内置武器示意"><img src="images/struct-bay.png" alt="弹舱开启"><div class="cut-cap">弹舱开启</div></div>
+    <div class="cut-item" data-cap="剖面模式 · 机身通用机构布置示意"><img src="images/struct-section.png" alt="剖切检视"><div class="cut-cap">剖切检视</div></div>
+    <div class="cut-item" data-cap="俯视环绕 · 全机翼面、LEVCON 边条与隐身外形"><img src="images/struct-orbit.png" alt="俯视检视"><div class="cut-cap">俯视检视</div></div>
+
+  </div>
+  <p class="cut-note">↑ 结构透视台五种状态预览，点击可放大。控制台为完全自包含的 3D 页面，无需联网即可运行。</p>
+</section>
+
+<!-- 图库 -->
+<section id="gallery-sec" style="background: var(--bg2);">
+  <div class="sec-head"><span class="no">02 / GALLERY</span><h2>多角度图集</h2></div>
+  共 34 个观察位，全部为真实实拍照片：来源为 Wikimedia Commons 收录的公开影像（俄国防部与 UAC 发布照片、莫斯科/迪拜/珠海等航展现场摄影、试飞场与基地公开拍摄，多为 CC BY-SA / CC BY 授权或公有领域），涵盖 T-50 各架原型机、量产 Su-57、Su-57E 出口型，以及飞行、编队、加力起飞、大角度盘旋、静态展示、涂装细节、座舱、尾喷与弹舱等场景。版权归原作者与原发布机构所有，仅供爱好者交流参考；点击图片可查看大图。
+  <div class="gallery">
+    <div class="g-item wide" data-cap="前侧全身 · FRONT QUARTER · 升力体布局"><img src="images/front-quarter.jpg" alt="苏-57 前侧全身实拍照片"><div class="g-cap">前侧全身<small>FRONT QUARTER · 升力体布局</small></div></div>
+    <div class="g-item wide" data-cap="侧面轮廓 · SIDE PROFILE · 翼身融合"><img src="images/side-profile.jpg" alt="苏-57 侧面轮廓实拍照片"><div class="g-cap">侧面轮廓<small>SIDE PROFILE · 翼身融合</small></div></div>
+    <div class="g-item tall" data-cap="T-50 原型机 · T-50 / PAK FA · 试飞阶段"><img src="images/t50-prototype.jpg" alt="T-50 原型机实拍照片"><div class="g-cap">T-50 原型机<small>T-50 / PAK FA · 试飞阶段</small></div></div>
+    <div class="g-item tall" data-cap="首飞与早期试飞 · 2010 · 首架 T-50 原型机"><img src="images/t50-first-flight.jpg" alt="T-50 首飞与早期试飞实拍照片"><div class="g-cap">首飞与早期试飞<small>2010 · 首架 T-50 原型机</small></div></div>
+    <div class="g-item tall" data-cap="莫斯科航展首秀 · MAKS 2011 · 首次公开展示"><img src="images/t50-maks2011.jpg" alt="T-50 在莫斯科航展公开展示实拍照片"><div class="g-cap">莫斯科航展首秀<small>MAKS 2011 · 首次公开展示</small></div></div>
+    <div class="g-item wide" data-cap="茹科夫斯基试飞场 · RAMENSKOYE · 格罗莫夫试飞院"><img src="images/t50-ramenskoye.jpg" alt="T-50 在茹科夫斯基试飞场实拍照片"><div class="g-cap">茹科夫斯基试飞场<small>RAMENSKOYE · 格罗莫夫试飞院</small></div></div>
+    <div class="g-item wide" data-cap="空中巡航 · IN FLIGHT · 巡航构型"><img src="images/flight-cruise.jpg" alt="苏-57 空中巡航实拍照片"><div class="g-cap">空中巡航<small>IN FLIGHT · 巡航构型</small></div></div>
+    <div class="g-item tall" data-cap="大角度盘旋 · HIGH BANK · 机动飞行"><img src="images/bank-turn.jpg" alt="苏-57 大角度盘旋实拍照片"><div class="g-cap">大角度盘旋<small>HIGH BANK · 机动飞行</small></div></div>
+    <div class="g-item tall" data-cap="俯视外形 · TOP VIEW · 全动翼面"><img src="images/top-view.jpg" alt="苏-57 俯视外形实拍照片"><div class="g-cap">俯视外形<small>TOP VIEW · 全动翼面</small></div></div>
+    <div class="g-item tall" data-cap="跃升爬升 · CLIMB · 起落架放下"><img src="images/climb.jpg" alt="苏-57 加力爬升实拍照片"><div class="g-cap">跃升爬升<small>CLIMB · 起落架放下</small></div></div>
+    <div class="g-item wide" data-cap="起落架放下通场 · TAKEOFF / LANDING · 跑道上空"><img src="images/takeoff.jpg" alt="苏-57 起飞瞬间实拍照片"><div class="g-cap">起落架放下通场<small>TAKEOFF / LANDING · 跑道上空</small></div></div>
+    <div class="g-item wide" data-cap="加力尾焰 · AFTERBURNER · 发动机"><img src="images/afterburner.jpg" alt="苏-57 加力起飞尾焰实拍照片"><div class="g-cap">加力尾焰<small>AFTERBURNER · 发动机</small></div></div>
+    <div class="g-item tall" data-cap="编队飞行 · FORMATION · 协同飞行"><img src="images/formation.jpg" alt="苏-57 编队飞行实拍照片"><div class="g-cap">编队飞行<small>FORMATION · 协同飞行</small></div></div>
+    <div class="g-item tall" data-cap="六机护航 · ESCORT · 公开报道画面"><img src="images/escort.jpg" alt="六架苏-57 护航编队实拍照片"><div class="g-cap">六机护航<small>ESCORT · 公开报道画面</small></div></div>
+    <div class="g-item tall" data-cap="跨音速凝结云 · AIRSHOW · 普朗特-格劳厄特凝结云"><img src="images/airshow-flight.jpg" alt="苏-57 航展飞行表演实拍照片"><div class="g-cap">跨音速凝结云<small>AIRSHOW · 普朗特-格劳厄特凝结云</small></div></div>
+    <div class="g-item wide" data-cap="航展地面展示 · AIRSHOW RAMP · 正面细节"><img src="images/airshow-static.jpg" alt="苏-57 航展静态展示实拍照片"><div class="g-cap">航展地面展示<small>AIRSHOW RAMP · 正面细节</small></div></div>
+    <div class="g-item wide" data-cap="MAKS 2017 · MOSCOW AIRSHOW · 2017"><img src="images/maks-2017.jpg" alt="MAKS 2017 航展苏-57 实拍照片"><div class="g-cap">MAKS 2017<small>MOSCOW AIRSHOW · 2017</small></div></div>
+    <div class="g-item tall" data-cap="MAKS 2019 · MOSCOW AIRSHOW · 2019"><img src="images/maks-2019.jpg" alt="MAKS 2019 航展苏-57 实拍照片"><div class="g-cap">MAKS 2019<small>MOSCOW AIRSHOW · 2019</small></div></div>
+    <div class="g-item tall" data-cap="MAKS 2021 · MOSCOW AIRSHOW · 2021"><img src="images/maks-2021.jpg" alt="MAKS 2021 航展苏-57 实拍照片"><div class="g-cap">MAKS 2021<small>MOSCOW AIRSHOW · 2021</small></div></div>
+    <div class="g-item tall" data-cap="迪拜航展 Su-57E · DUBAI 2025 · 出口型"><img src="images/dubai-2025.jpg" alt="迪拜航展苏-57E 出口型实拍照片"><div class="g-cap">迪拜航展 Su-57E<small>DUBAI 2025 · 出口型</small></div></div>
+    <div class="g-item wide" data-cap="出口型机鼻 · Su-57E · NOSE SECTION"><img src="images/su57e-nose.jpg" alt="苏-57E 出口型机鼻细节实拍照片"><div class="g-cap">出口型机鼻<small>Su-57E · NOSE SECTION</small></div></div>
+    <div class="g-item wide" data-cap="出口型尾段 · Su-57E · TAIL SECTION"><img src="images/su57e-tail.jpg" alt="苏-57E 出口型尾段实拍照片"><div class="g-cap">出口型尾段<small>Su-57E · TAIL SECTION</small></div></div>
+    <div class="g-item tall" data-cap="三维矢量尾喷 · 3D TVC NOZZLES · AL-41F1"><img src="images/vector-nozzle.jpg" alt="苏-57 三维推力矢量喷口特写实拍照片"><div class="g-cap">三维矢量尾喷<small>3D TVC NOZZLES · AL-41F1</small></div></div>
+    <div class="g-item tall" data-cap="弹舱与挂架 · WEAPON BAYS · 内置挂载"><img src="images/weapon-bay.jpg" alt="苏-57 弹舱与挂架实拍照片"><div class="g-cap">弹舱与挂架<small>WEAPON BAYS · 内置挂载</small></div></div>
+    <div class="g-item tall" data-cap="座舱与座舱盖 · COCKPIT · 玻璃座舱盖"><img src="images/cockpit.jpg" alt="苏-57 座舱实拍照片"><div class="g-cap">座舱与座舱盖<small>COCKPIT · 玻璃座舱盖</small></div></div>
+    <div class="g-item wide" data-cap="库宾卡基地 · KUBINKA · 部队涂装"><img src="images/kubinka.jpg" alt="苏-57 在库宾卡基地实拍照片"><div class="g-cap">库宾卡基地<small>KUBINKA · 部队涂装</small></div></div>
+    <div class="g-item wide" data-cap="珠海航展 054 号机 · AIRSHOW CHINA 2024 · 首次来华"><img src="images/zhuhai-2024.jpg" alt="珠海航展苏-57 054 号原型机实拍照片"><div class="g-cap">珠海航展 054 号机<small>AIRSHOW CHINA 2024 · 首次来华</small></div></div>
+    <div class="g-item tall" data-cap="数字像素迷彩 · PIXEL CAMO · 低可探测涂装"><img src="images/pixel-camo.jpg" alt="苏-57 数字像素迷彩涂装实拍照片"><div class="g-cap">数字像素迷彩<small>PIXEL CAMO · 低可探测涂装</small></div></div>
+    <div class="g-item tall" data-cap="机翼与前缘边条 · LEVCON · 可动边条"><img src="images/wing-detail.jpg" alt="苏-57 机翼与可动前缘边条实拍照片"><div class="g-cap">机翼与前缘边条<small>LEVCON · 可动边条</small></div></div>
+    <div class="g-item tall" data-cap="地面与地勤 · GROUND / RAMP · AERO INDIA 2025"><img src="images/ground-crew.jpg" alt="苏-57 地面停放与地勤作业实拍照片"><div class="g-cap">地面与地勤<small>GROUND / RAMP · AERO INDIA 2025</small></div></div>
+    <div class="g-item tall" data-cap="珠海航展加力滑行 · AIRSHOW CHINA 2024 · 尾喷特写"><img src="images/zhuhai-afterburner.jpg" alt="珠海航展苏-57 加力滑行与尾喷实拍照片"><div class="g-cap">珠海航展加力滑行<small>AIRSHOW CHINA 2024 · 尾喷特写</small></div></div>
+    <div class="g-item wide" data-cap="原型机三机编队 · T-50 · 试飞阶段涂装"><img src="images/prototype-formation.jpg" alt="T-50 原型机三机编队实拍照片"><div class="g-cap">原型机三机编队<small>T-50 · 试飞阶段涂装</small></div></div>
+    <div class="g-item wide" data-cap="量产型双机滑行 · MAKS 2019 · 051 / 052"><img src="images/su57-pair.jpg" alt="两架苏-57 原型机在 MAKS 2019 滑行实拍照片"><div class="g-cap">量产型双机滑行<small>MAKS 2019 · 051 / 052</small></div></div>
+    <div class="g-item tall" data-cap="与苏-35S / 苏-34 混编 · THREE-TYPE FORMATION · 试飞阶段"><img src="images/mixed-formation.jpg" alt="T-50 与苏-35S、苏-34 混编飞行实拍照片"><div class="g-cap">与苏-35S / 苏-34 混编<small>THREE-TYPE FORMATION · 试飞阶段</small></div></div>
+
+  </div>
+</section>
+
+<!-- 参数 -->
+<section id="spec-sec">
+  <div class="sec-head"><span class="no">03 / SPECIFICATIONS</span><h2>性能参数</h2></div>
+  俄方官方从未发布完整、经核定的苏-57 参数表：官方稿件反复使用「约 2,600 km/h、亚音速实用航程 5,500 km、最大战斗载荷 10 t」等概括性表述；机长、翼展、机高与升限等几何/性能数值来自公开汇编，口径不一处已注明，未公布的精确数值不做推测。
+  <div class="spec-grid">
+    <div class="spec-card">
+      <h3>基本尺寸（公开汇编口径）</h3>
+      <div class="spec-row"><span class="k">机长</span><span class="v">20.1 m<em>另有 19.8 m 汇编口径</em></span></div>
+      <div class="spec-row"><span class="k">翼展</span><span class="v">14.1 m<em>另有 13.95 m 汇编口径</em></span></div>
+      <div class="spec-row"><span class="k">机高</span><span class="v">4.74 m</span></div>
+      <div class="spec-row"><span class="k">翼面积</span><span class="v">78.8 m²</span></div>
+      <div class="spec-row"><span class="k">最大起飞重量</span><span class="v">35,000 kg<em>公开汇编 · 非官方表</em></span></div>
+    </div>
+    <div class="spec-card">
+      <h3>飞行性能</h3>
+      <div class="spec-row"><span class="k">最大速度</span><span class="v">约 2,600 km/h<em>俄方官方表述 · Ma 2.0 级</em></span></div>
+      <div class="spec-row"><span class="k">亚音速实用航程</span><span class="v">5,500 km<em>俄方官方表述</em></span></div>
+      <div class="spec-row"><span class="k">实用升限</span><span class="v">20,000 m<em>公开汇编口径</em></span></div>
+      <div class="spec-row"><span class="k">超音速巡航</span><span class="v">官方仅定性表述<em>无量化指标</em></span></div>
+      <div class="spec-row"><span class="k">最大过载 / RCS</span><span class="v">公开资料未披露</span></div>
+    </div>
+    <div class="spec-card">
+      <h3>动力装置</h3>
+      <div class="spec-row"><span class="k">现役发动机</span><span class="v">2 × AL-41F1（产品117）</span></div>
+      <div class="spec-row"><span class="k">推力矢量</span><span class="v">三维轴对称偏转喷口</span></div>
+      <div class="spec-row"><span class="k">加力推力</span><span class="v">约 14.5 tf<em>外部汇编 · 非官方表</em></span></div>
+      <div class="spec-row"><span class="k">第二阶段发动机</span><span class="v">产品177（原称产品30）<em>2025-12 首飞</em></span></div>
+      <div class="spec-row"><span class="k">内置机炮</span><span class="v">GSh-30-1 30mm</span></div>
+    </div>
+    <div class="spec-card">
+      <h3>武器与挂载</h3>
+      <div class="spec-row"><span class="k">最大战斗载荷</span><span class="v">10 t<em>塔斯社 / UAC 官方口径</em></span></div>
+      <div class="spec-row"><span class="k">挂点</span><span class="v">6 内置 + 6 外挂<em>出口型产品手册</em></span></div>
+      <div class="spec-row"><span class="k">标准内挂空战</span><span class="v">4 × R-77M + 2 × R-74M2</span></div>
+      <div class="spec-row"><span class="k">可内置巡航导弹</span><span class="v">Kh-69<em>射程约 400 km</em></span></div>
+      <div class="spec-row"><span class="k">R-37M 远程弹</span><span class="v">仅外挂<em>最多 4 枚</em></span></div>
+    </div>
+    <div class="spec-card">
+      <h3>身份档案</h3>
+      <div class="spec-row"><span class="k">正式名称</span><span class="v">Сухой Су-57 / Su-57</span></div>
+      <div class="spec-row"><span class="k">北约代号</span><span class="v">Felon（重罪犯）</span></div>
+      <div class="spec-row"><span class="k">计划 / 工厂代号</span><span class="v">PAK FA · T-50</span></div>
+      <div class="spec-row"><span class="k">研制单位</span><span class="v">苏霍伊设计局（UAC）</span></div>
+      <div class="spec-row"><span class="k">总装厂</span><span class="v">共青城加加林飞机制造厂</span></div>
+    </div>
+    <div class="spec-card">
+      <h3>隐身与航电</h3>
+      <div class="spec-row"><span class="k">主雷达</span><span class="v">N036「松鼠」AESA<em>X + L 波段</em></span></div>
+      <div class="spec-row"><span class="k">电子战</span><span class="v">L402「喜马拉雅」</span></div>
+      <div class="spec-row"><span class="k">光电系统</span><span class="v">101KS「环礁」</span></div>
+      <div class="spec-row"><span class="k">隐身措施</span><span class="v">复合材料 / 吸波涂层 / 数字迷彩<em>官方定性表述</em></span></div>
+      <div class="spec-row"><span class="k">RCS / 雷达探测距离</span><span class="v">公开资料未披露</span></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- 型号谱系 -->
+<section id="variant-sec" style="background: var(--bg2);">
+  <div class="sec-head"><span class="no">04 / VARIANTS</span><h2>公开型号谱系</h2></div>
+  按 UAC / 俄国防部公开命名与权威媒体通用称谓分档；俄官方对部分改进型尚未正式启用型号名，已逐项标明。
+  <div class="variant-grid">
+    <div class="v-card">
+      <span class="v-tag alt">量产标准型 · 2020 起交付</span>
+      <h4>Su-57 单座量产型</h4>
+      <p>俄空天军自用的双发重型第五代多用途战斗机，单座、内置弹舱、AL-41F1 三维矢量发动机。2019 年 6 月签署 76 架长期合同（计划 2028 年前交付、装备 3 个航空团），首架量产机 2020 年 12 月交付南部军区；2022 年后各批次交付数量官方不再公布。</p>
+      <div class="v-meta"><span>单座双发</span><span>76 架合同</span></div>
+    </div>
+    <div class="v-card">
+      <span class="v-tag">出口型 · 2025 首批交付</span>
+      <h4>Su-57E 出口型</h4>
+      <p>字母 E 为出口型标识，2019 年莫斯科航展首次地面展示，2024 年 11 月珠海航展完成海外首秀并签订首批出口合同。UAC 于 2025 年 11 月迪拜航展宣布已向外国客户交付首批 2 架；采用 AL-41F1S 发动机，通信/导航可按客户定制，公开产品手册给出 12 个挂点与 Kh-69 内置挂载能力。</p>
+      <div class="v-meta"><span>AL-41F1S</span><span>12 挂点</span></div>
+    </div>
+    <div class="v-card">
+      <span class="v-tag">改进批次 · 官方未正式命名</span>
+      <h4>「新技术构型」/ 外界称 Su-57M</h4>
+      <p>2022 年 10 月 21 日改进型原型机在格罗莫夫飞行研究院首飞；2026 年 2 月、9 月、11 月 UAC 三次宣布交付「新技朮构型」批次，官方表述为更新机载系统、扩展武器种类、依据特别军事行动经验持续改进。外界常用 Su-57M / M1 等称谓，俄官方未正式启用；已交付批次仍主要使用 AL-41F1。</p>
+      <div class="v-meta"><span>更新航电</span><span>扩展武器</span></div>
+    </div>
+    <div class="v-card">
+      <span class="v-tag">双座型 · 2026-05-19 首飞</span>
+      <h4>Su-57D 双座型</h4>
+      <p>由编号 055 的 T-50-5 原型机改装，采用串列阶梯式双座舱，2026 年 5 月 19 日在茹科夫斯基首飞（试飞员博格丹）。俄第一副总理曼图罗夫称其兼具战斗教练机与空中指挥管控平台功能，可组织有人—无人协同编组；UAC 称首批量产型已列入国防部订单。</p>
+      <div class="v-meta"><span>阶梯双座舱</span><span>有人—无人协同</span></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- 实战表现 -->
+<section id="combat-sec">
+  <div class="sec-head"><span class="no">05 / COMBAT RECORD</span><h2>实战与任务表现</h2></div>
+  只列俄方官方公开发布与权威媒体报道的节点；网络流传的战果数字与具体空战击落记录无官方确认，不予采信，也不推测未公开的行动细节。
+  <div class="combat-wrap">
+    <div class="combat-main">
+      <h3>官方公开的任务表现</h3>
+      <p><b>叙利亚实战环境测试（2018 年 2—3 月）。</b>新华社 2018-02-26 引俄《红星报》：2 架苏-57 在苏-25、苏-35S 与 A-50U 伴随下飞抵赫梅米姆基地，随后增至 4 架；俄国防部称用于「接近实战环境」检验电子侦察与机载系统，未计划用于实战打击。绍伊古 3 月 1 日证实两架苏-57 在叙执行含战斗测试在内的项目、停留仅 2 天。同年 5 月俄国防部首次公开苏-57 打开弹舱发射 Kh-59MK2 巡航导弹的视频；11 月塔斯社引俄国防部称机队在叙完成 10 余次飞行。</p>
+      <p><b>特别军事行动中的使用（2022 年起）。</b>塔斯社 2022 年 5 月引国防工业消息人士称苏-57 已参加在乌特别军事行动；参考消息 6 月 13 日摘编俄《观点报》：4 架联网苏-57 共享雷达与目标信息、在乌防空主动拦截区外发射导弹摧毁防空系统。俄防长绍伊古 2022 年 8 月公开表示「我们使用过、正在使用苏-57，它表现出色」。</p>
+      <p><b>官方公开的效能表述。</b>2022 年 10 月苏罗维金称苏-57 每次出动同时解决打击空中与地面目标的多重任务；塔斯社 2023 年 8 月引军工消息人士称苏-57 击中 120 公里外目标（参考消息 9 月 1 日转载）；2024 年 11 月绍伊古在珠海航展称苏-57「在特别军事行动区表现出色」。以上均为发布方公开表述，无逐项战果清单。</p>
+      <p><b>防区外精确打击平台。</b>俄媒报道 2024 年 12 月 31 日苏-57 向基辅附近瓦西里科夫机场发射数枚 Kh-69（参考消息 2025-01-03）；新华社 2026-02-27 摘编俄《消息报》：苏-57 从特别军事行动第一年起参与作战，新批次可携适用于内置弹舱、射程约 400 km 的 Kh-69 与射程 120 km 的制导航空炸弹。</p>
+      <p><b>航展与外贸公开节点。</b>2024 年 11 月第十五届中国航展，苏-57 首次来华，与歼-20、歼-35A 同场；解放军报报道其展示加力起飞、连续横滚、「落叶飘」等动作，054 号原型机由试飞员博格丹驾驶。2025 年 11 月迪拜航展 UAC 宣布向外国客户交付首批 2 架 Su-57E，并首次公开展示开启弹舱的挂载状态。</p>
+      <p><b>持续升级口径。</b>俄技集团 2026 年 2 月、9 月、11 月三次宣布交付「新技术构型」苏-57，称装备更新机载系统与武器、可携含隐身巡航导弹在内的先进武器；2025 年 12 月 22 日换装「产品177」发动机的试验机完成首飞。各批次架数与具体武器构成均未公布。</p>
+      <div class="alert">口径说明：以上为官方公开发布与权威媒体报道内容；「217 公里外击落苏-27」等说法源自二手外媒，俄国防部未确认，本页不采信。乌方与第三方机构关于发射阵位、打击次数的监测报告未经俄方确认，亦不作为结论。俄方从未公布累计交付架数，外部估算区间差异极大，故本页不给总数。</div>
+
+    </div>
+    <div class="combat-list">
+      <div class="c-item"><span class="year">2018.02</span><div><h4>叙利亚实战环境测试</h4><p>4 架苏-57 部署赫梅米姆基地，检验机载系统与武器，官方称停留 2 天、未用于实战打击。</p></div></div>
+      <div class="c-item"><span class="year">2018.05</span><div><h4>首次公开弹舱发射视频</h4><p>俄国防部公开苏-57 打开内置弹舱发射 Kh-59MK2 巡航导弹的画面。</p></div></div>
+      <div class="c-item"><span class="year">2022.05</span><div><h4>参加特别军事行动</h4><p>塔斯社引消息人士称苏-57 投入使用；次月有 4 机联网共享信息的公开报道。</p></div></div>
+      <div class="c-item"><span class="year">2022.08</span><div><h4>俄防长公开评价</h4><p>绍伊古表示苏-57 已用于行动且「表现出色」。</p></div></div>
+      <div class="c-item"><span class="year">2023.08</span><div><h4>击中 120 公里外目标</h4><p>塔斯社引军工消息人士的公开表述，无进一步战果细节。</p></div></div>
+      <div class="c-item"><span class="year">2024.11</span><div><h4>珠海航展首次来华</h4><p>054 号原型机进行飞行表演，与歼-20、歼-35A 同场亮相。</p></div></div>
+      <div class="c-item"><span class="year">2026.02</span><div><h4>「新技术构型」批次交付</h4><p>UAC 称装备更新机载系统与武器，依据实战经验持续改进；架数未公布。</p></div></div>
+
+    </div>
+  </div>
+</section>
+
+<!-- 时间线 -->
+<section id="timeline-sec" style="background: var(--bg2);">
+  <div class="sec-head"><span class="no">06 / HISTORY</span><h2>发展历程</h2></div>
+  从 PAK FA 立项到双座型首飞，依俄技集团/UAC、俄国防部与塔斯社公开通报及新华社、中国军网、参考消息等权威媒体节点整理。
+  <div class="timeline">
+    <div class="t-item"><div class="year">2001</div><h4>PAK FA 计划立项</h4><p>俄启动「未来前线航空系统」计划，苏霍伊方案胜出，工厂代号 T-50。</p></div>
+    <div class="t-item"><div class="year">2010.01.29</div><h4>T-50 首飞</h4><p>首架 T-50 原型机在共青城完成首飞，此后共 10 余架原型机投入试飞。</p></div>
+    <div class="t-item"><div class="year">2011</div><h4>莫斯科航展首次公开展示</h4><p>T-50 在 MAKS 2011 首次对公众展示与飞行表演。</p></div>
+    <div class="t-item"><div class="year">2017.08.11</div><h4>正式命名苏-57</h4><p>俄空天军总司令邦达列夫宣布 T-50 正式定名苏-57（新华社 2017-08-14 报道）。</p></div>
+    <div class="t-item"><div class="year">2019.06.27</div><h4>签署 76 架合同</h4><p>「军队-2019」论坛签订量产长期合同，计划 2028 年前交付、装备 3 个航空团。</p></div>
+    <div class="t-item"><div class="year">2019.12.24</div><h4>首架量产机坠毁</h4><p>共青城工厂试飞中因控制系统故障坠毁，飞行员弹射生还（塔斯社 / UAC 公告）。</p></div>
+    <div class="t-item"><div class="year">2020.12</div><h4>首架量产机交付</h4><p>12 月 25 日交付南部军区航空团（塔斯社）；2021-01-29 俄国防部正式接收编号「01」的首架量产机（新华社）。</p></div>
+    <div class="t-item"><div class="year">2022.10.21</div><h4>改进型首飞</h4><p>「新技术构型」改进型在格罗莫夫飞行研究院首飞 56 分钟，官方称未来可装第二阶段发动机。</p></div>
+    <div class="t-item"><div class="year">2024.11</div><h4>珠海航展 / Su-57E 海外首秀</h4><p>苏-57 首次来华参展，同期签署首批出口合同；2025-11 迪拜航展宣布交付首批 2 架 Su-57E。</p></div>
+    <div class="t-item"><div class="year">2025.12.22</div><h4>「产品177」发动机首飞</h4><p>换装第二阶段发动机的试验机完成首飞（Rostec 称加力推力 16,000 kgf），量产型仍主要装 AL-41F1。</p></div>
+    <div class="t-item"><div class="year">2026.05.19</div><h4>Su-57D 双座型首飞</h4><p>由 055 号原型机改装的阶梯双座型在茹科夫斯基首飞，定位战斗教练与有人—无人协同指挥平台。</p></div>
+
+  </div>
+</section>
+
+<footer>
+  <div>苏-57 展示台 · 军事爱好者系列</div>
+  <div class="warn">* 图集与首图均为 Wikimedia Commons 收录的公开真实实拍照片（俄国防部 / UAC 发布影像、航展与试飞场公开摄影，多为 CC BY-SA / CC BY 授权或公有领域），版权归原作者与原发布机构所有，非 AI 生成；参数、型号与历程信息整理自俄技集团 / UAC、俄国防部、塔斯社公开通报与新华社、中国军网、参考消息等权威媒体，俄方未公布的数值已标注「公开资料未披露」或注明为公开汇编口径；仅供爱好者交流参考，不代表任何官方立场</div>
+</footer>
+
+<!-- 灯箱 -->
+<div id="lightbox"><img src="" alt=""><p></p></div>
+
+<script>
+/* ---------- 3D 控制台全屏切换 ---------- */
+const stageFrame = document.getElementById('stage-frame');
+const btnFull = document.getElementById('btn-full');
+const btnClose = document.getElementById('btn-close');
+function setFull(on) {
+  stageFrame.classList.toggle('full', on);
+  btnFull.textContent = on ? '退出全屏' : '⛶ 全屏控制台';
+  btnClose.style.display = on ? 'block' : 'none';
+  document.body.style.overflow = on ? 'hidden' : '';
+}
+btnFull.addEventListener('click', () => setFull(!stageFrame.classList.contains('full')));
+btnClose.addEventListener('click', () => setFull(false));
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && stageFrame.classList.contains('full')) setFull(false);
+});
+
+/* ---------- 图库 / 结构图集灯箱 ---------- */
+const lightbox = document.getElementById('lightbox');
+const lbImg = lightbox.querySelector('img');
+const lbCap = lightbox.querySelector('p');
+document.querySelectorAll('.g-item, .cut-item').forEach(item => {
+  item.addEventListener('click', () => {
+    lbImg.src = item.querySelector('img').src;
+    lbCap.textContent = item.dataset.cap;
+    lightbox.classList.add('show');
+  });
+});
+lightbox.addEventListener('click', () => lightbox.classList.remove('show'));
+</script>
+</body>
+</html>

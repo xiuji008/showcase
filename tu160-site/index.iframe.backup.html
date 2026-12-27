@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>图-160 白天鹅 · 展示台</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --bg2: #eaeef3;
+    --panel: #ffffff;
+    --line: #d5dde6;
+    --text: #1b2531;
+    --muted: #5f7186;
+    --red: #c8102e;
+    --gold: #9a7722;
+    --hud: #0b7d68;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    overflow-x: hidden;
+  }
+  /* ============ 导航 ============ */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 13px 5vw;
+    background: rgba(255,255,255,.88);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .logo { display: flex; align-items: center; gap: 12px; font-weight: 700; letter-spacing: 2px; }
+  .logo .mark {
+    width: 34px; height: 34px; border: 2px solid var(--red);
+    display: grid; place-items: center; color: var(--red);
+    font-size: 12px; font-weight: 800; transform: skewX(-8deg);
+  }
+  .nav-links { display: flex; gap: 26px; font-size: 14px; }
+  .nav-links a { color: var(--muted); text-decoration: none; transition: color .2s; letter-spacing: 1px; }
+  .nav-links a:hover { color: var(--red); }
+  @media (max-width: 760px) { .nav-links { display: none; } }
+
+  /* ============ HERO ============ */
+  .hero {
+    position: relative; min-height: 90vh;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 0 5vw 9vh;
+    background: url("images/hero.jpg") center 40% / cover no-repeat;
+  }
+  .hero::before {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(20,28,38,.30) 0%, rgba(20,28,38,.10) 42%, rgba(244,246,249,1) 100%);
+  }
+  .hero > * { position: relative; }
+  .hero .tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    color: #eaf4f1; font-size: 13px; letter-spacing: 4px; margin-bottom: 18px;
+    text-shadow: 0 1px 6px rgba(10,20,30,.6);
+  }
+  .hero .tag::before { content: ""; width: 26px; height: 1px; background: #eaf4f1; }
+  .hero h1 {
+    font-size: clamp(56px, 10vw, 130px); line-height: 1;
+    font-weight: 800; letter-spacing: 6px;
+    color: #ffffff; text-shadow: 0 2px 18px rgba(10,20,30,.55);
+  }
+  .hero h1 .en {
+    display: block; font-size: clamp(15px, 2vw, 22px); font-weight: 400;
+    color: #e3ebf3; letter-spacing: 8px; margin-top: 14px;
+  }
+  .hero .sub { max-width: 600px; margin-top: 22px; line-height: 1.9; font-size: 15px; color: #33404f; }
+  .hero-stats { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+  .chip {
+    border: 1px solid var(--line); background: rgba(255,255,255,.92);
+    padding: 10px 18px; font-size: 13px; color: var(--muted);
+    box-shadow: 0 2px 10px rgba(27,37,49,.06);
+  }
+  .chip b { color: var(--red); font-size: 16px; margin-right: 6px; font-family: Consolas, monospace; }
+
+  /* ============ 通用区块 ============ */
+  section { padding: 90px 5vw; }
+  .sec-head { display: flex; align-items: baseline; gap: 18px; margin-bottom: 14px; }
+  .sec-head .no { font-family: Consolas, monospace; color: var(--red); font-size: 14px; letter-spacing: 2px; }
+  .sec-head h2 { font-size: clamp(26px, 3.6vw, 40px); letter-spacing: 4px; font-weight: 700; }
+  .sec-desc { color: var(--muted); max-width: 660px; line-height: 1.9; font-size: 14.5px; margin-bottom: 40px; }
+
+  /* ============ 3D 结构透视台 ============ */
+  .stage-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .stage-bar button, .stage-bar a {
+    background: var(--panel); color: var(--text); border: 1px solid var(--line);
+    padding: 9px 16px; font-size: 13px; cursor: pointer; letter-spacing: 1px;
+    text-decoration: none; font-family: inherit; transition: all .2s;
+    box-shadow: 0 2px 8px rgba(27,37,49,.06);
+  }
+  .stage-bar button:hover, .stage-bar a:hover { border-color: var(--hud); color: var(--hud); }
+  .stage-bar .hint { margin-left: auto; color: var(--muted); font-size: 12px; letter-spacing: .5px; }
+  #stage-frame {
+    position: relative; width: 100%; aspect-ratio: 16 / 9;
+    border: 1px solid var(--line); background: #f3f2ee; overflow: hidden;
+    box-shadow: 0 4px 24px rgba(27,37,49,.08);
+  }
+  #stage-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+  #stage-frame.full {
+    position: fixed; inset: 0; z-index: 300;
+    width: 100vw; height: 100vh; aspect-ratio: auto; border: 0;
+  }
+  .btn-close {
+    position: fixed; top: 16px; right: 18px; z-index: 310; display: none;
+    background: rgba(255,255,255,.95); color: var(--text); border: 1px solid var(--line);
+    padding: 9px 16px; font-size: 13px; cursor: pointer; font-family: inherit;
+    box-shadow: 0 3px 14px rgba(27,37,49,.18);
+  }
+  .cut-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 22px; }
+  .cut-item {
+    position: relative; overflow: hidden; cursor: pointer; aspect-ratio: 16 / 9;
+    border: 1px solid var(--line); background: #fff; box-shadow: 0 2px 12px rgba(27,37,49,.07);
+  }
+  .cut-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s; }
+  .cut-item:hover img { transform: scale(1.06); }
+  .cut-cap {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 10px 9px;
+    background: linear-gradient(transparent, rgba(16,24,34,.88));
+    font-size: 12px; letter-spacing: .5px; color: #f0f4f8; text-align: center;
+  }
+  .cut-note { margin-top: 14px; color: var(--muted); font-size: 13px; line-height: 1.9; }
+  @media (max-width: 900px) { .cut-strip { grid-template-columns: repeat(2, 1fr); } .stage-bar .hint { margin-left: 0; } }
+
+  /* ============ 图库 ============ */
+  .gallery { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
+  .g-item {
+    position: relative; overflow: hidden; cursor: pointer;
+    border: 1px solid var(--line); background: var(--panel);
+    box-shadow: 0 2px 12px rgba(27,37,49,.07);
+  }
+  .g-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s; }
+  .g-item:hover img { transform: scale(1.06); }
+  .g-cap {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 14px 12px;
+    background: linear-gradient(transparent, rgba(16,24,34,.85));
+    font-size: 13px; letter-spacing: 1px; color: #f0f4f8;
+  }
+  .g-cap small { display: block; color: #b9c6d4; font-size: 11px; margin-top: 3px; letter-spacing: 2px; }
+  .g-item.wide { grid-column: span 3; aspect-ratio: 16/9; }
+  .g-item.tall { grid-column: span 2; aspect-ratio: 4/3; }
+  @media (max-width: 860px) {
+    .gallery { grid-template-columns: repeat(2, 1fr); }
+    .g-item.wide, .g-item.tall { grid-column: span 2; }
+  }
+  /* 灯箱 */
+  #lightbox {
+    position: fixed; inset: 0; z-index: 200; background: rgba(240,244,248,.94);
+    display: none; place-items: center; cursor: zoom-out;
+  }
+  #lightbox.show { display: grid; }
+  #lightbox img { max-width: 92vw; max-height: 86vh; border: 1px solid var(--line); box-shadow: 0 10px 50px rgba(27,37,49,.3); }
+  #lightbox p { position: absolute; bottom: 26px; color: var(--muted); font-size: 13px; letter-spacing: 2px; }
+
+  /* ============ 参数 ============ */
+  .spec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .spec-card { border: 1px solid var(--line); background: var(--panel); padding: 26px 24px; box-shadow: 0 2px 12px rgba(27,37,49,.06); }
+  .spec-card h3 {
+    font-size: 15px; letter-spacing: 3px; color: var(--gold);
+    padding-bottom: 14px; margin-bottom: 6px; border-bottom: 1px dashed var(--line);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .spec-card h3::before { content: "◆"; font-size: 10px; color: var(--red); }
+  .spec-row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 11px 0; border-bottom: 1px solid rgba(213,221,230,.6); font-size: 14px;
+  }
+  .spec-row:last-child { border-bottom: none; }
+  .spec-row .k { color: var(--muted); }
+  .spec-row .v { font-family: Consolas, monospace; color: var(--text); font-size: 14.5px; text-align: right; }
+  .spec-row .v em { color: var(--hud); font-style: normal; font-size: 11px; margin-left: 4px; }
+
+  /* ============ 型号谱系 ============ */
+  .variant-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .v-card {
+    border: 1px solid var(--line); background: var(--panel);
+    padding: 24px; box-shadow: 0 2px 12px rgba(27,37,49,.06);
+    position: relative; overflow: hidden;
+  }
+  .v-card::before { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 3px; background: var(--red); }
+  .v-card .v-tag {
+    display: inline-block; font-family: Consolas, monospace; font-size: 12px;
+    color: #fff; background: var(--red); padding: 3px 10px; letter-spacing: 2px; margin-bottom: 12px;
+  }
+  .v-card .v-tag.alt { background: var(--hud); }
+  .v-card h4 { font-size: 17px; letter-spacing: 2px; margin-bottom: 10px; }
+  .v-card p { color: var(--muted); font-size: 13.5px; line-height: 1.85; }
+  .v-card .v-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .v-card .v-meta span {
+    font-size: 12px; color: var(--muted); border: 1px solid var(--line);
+    padding: 4px 10px; background: var(--bg);
+  }
+
+  /* ============ 实战表现 ============ */
+  .combat-wrap { display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; }
+  @media (max-width: 900px) { .combat-wrap { grid-template-columns: 1fr; } }
+  .combat-main {
+    border: 1px solid var(--line); background: var(--panel); padding: 28px;
+    box-shadow: 0 2px 12px rgba(27,37,49,.06);
+  }
+  .combat-main h3 { font-size: 17px; letter-spacing: 2px; margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
+  .combat-main h3::before { content: "◆"; font-size: 10px; color: var(--red); }
+  .combat-main p { color: #3d4d60; font-size: 14px; line-height: 2; margin-bottom: 12px; }
+  .combat-main .alert {
+    margin-top: 16px; border-left: 3px solid var(--gold);
+    background: #fbf6e9; padding: 14px 16px; font-size: 13px; color: #6d5c25; line-height: 1.9;
+  }
+  .combat-list { display: flex; flex-direction: column; gap: 12px; }
+  .c-item {
+    border: 1px solid var(--line); background: var(--panel); padding: 18px 20px;
+    box-shadow: 0 2px 10px rgba(27,37,49,.05);
+    display: flex; gap: 14px; align-items: flex-start;
+  }
+  .c-item .year {
+    font-family: Consolas, monospace; color: var(--red); font-size: 13px;
+    white-space: nowrap; padding-top: 2px; min-width: 74px;
+  }
+  .c-item h4 { font-size: 14.5px; letter-spacing: 1px; margin-bottom: 5px; }
+  .c-item p { color: var(--muted); font-size: 13px; line-height: 1.8; }
+
+  /* ============ 时间线 ============ */
+  .timeline { position: relative; max-width: 760px; margin-left: 12px; }
+  .timeline::before { content: ""; position: absolute; left: 0; top: 6px; bottom: 6px; width: 1px; background: #c3cfdb; }
+  .t-item { position: relative; padding: 0 0 38px 34px; }
+  .t-item:last-child { padding-bottom: 0; }
+  .t-item::before {
+    content: ""; position: absolute; left: -5px; top: 5px;
+    width: 9px; height: 9px; background: var(--red); transform: rotate(45deg);
+  }
+  .t-item .year { font-family: Consolas, monospace; color: var(--red); font-size: 15px; letter-spacing: 2px; margin-bottom: 6px; }
+  .t-item h4 { font-size: 16px; letter-spacing: 1px; margin-bottom: 6px; }
+  .t-item p { color: var(--muted); font-size: 13.5px; line-height: 1.8; }
+
+  /* ============ 底部 ============ */
+  footer { border-top: 1px solid var(--line); padding: 34px 5vw; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; color: var(--muted); font-size: 12.5px; letter-spacing: 1px; background: var(--bg2); }
+
+  ::-webkit-scrollbar { width: 10px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: #c3cfdb; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo"><div class="mark">图160</div><span>白天鹅展示台</span></div>
+  <div class="nav-links">
+    <a href="#stage-sec">3D 结构透视</a>
+    <a href="#gallery-sec">多角度图集</a>
+    <a href="#spec-sec">性能参数</a>
+    <a href="#variant-sec">型号谱系</a>
+    <a href="#combat-sec">实战表现</a>
+    <a href="#timeline-sec">发展历程</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="tag">TUPOLEV Tu-160 · BLACKJACK</div>
+  <h1>图-160<span class="en">白 天 鹅 · 可 变 后 掠 翼 超 音 速 战 略 轰 炸 机</span></h1>
+  <p class="sub">由图波列夫设计局研制、喀山戈尔布诺夫航空生产联合体制造的苏联／俄罗斯远程战略轰炸机，采用翼身融合与可变后掠翼布局，四台库兹涅佐夫 NK-32 加力涡扇发动机成对吊挂于翼下。因白色哑光涂装与优雅外形被称作「白天鹅」，北约代号「海盗旗」。1981 年首飞，1987 年服役，至今仍是可变后掠翼轰炸机的巅峰之作。</p>
+  <div class="hero-stats">
+    <div class="chip"><b>54.1m</b>机长</div>
+    <div class="chip"><b>55.7m</b>翼展（展开）</div>
+    <div class="chip"><b>Ma 2.05</b>最大速度</div>
+    <div class="chip"><b>40t</b>内置载弹</div>
+    <div class="chip"><b>1981</b>首飞年份</div>
+  </div>
+
+</header>
+
+<!-- 3D 展示 -->
+<section id="stage-sec">
+  <div class="sec-head"><span class="no">01 / INTERACTIVE</span><h2>3D 结构透视台</h2></div>
+  内嵌 3D 拆解控制台：以公开外形与通用机构呈现变后掠翼、四发短舱、十字尾翼与双弹舱，支持拆解程度与「机翼后掠角」双滑块、6 视角、实体 / 透视 / 剖面三种显示模式与自动导览。
+  <div class="stage-bar">
+    <button id="btn-full">⛶ 全屏控制台</button>
+    <a href="teardown.html" target="_blank" rel="noopener">↗ 新窗口打开</a>
+    <span class="hint">拖拽旋转 · 滚轮缩放 · 点击左侧子系统 · 空格暂停 · H 隐藏界面 · R 重置</span>
+  </div>
+  <div id="stage-frame">
+    <iframe src="teardown.html" title="图-160 3D 结构透视台" loading="lazy" allowfullscreen></iframe>
+  </div>
+  <button id="btn-close" class="btn-close">✕ 退出全屏（ESC）</button>
+
+  <div class="cut-strip">
+    <div class="cut-item" data-cap="结构透视台 · 整体界面"><img src="images/teardown-preview.png" alt="整体界面"><div class="cut-cap">整体界面</div></div>
+    <div class="cut-item" data-cap="机翼展开 20° · 巡航构型"><img src="images/struct-closed.png" alt="展开构型"><div class="cut-cap">展开构型</div></div>
+    <div class="cut-item" data-cap="机翼后掠角 65° · 变后掠翼演示"><img src="images/struct-bay.png" alt="全后掠构型"><div class="cut-cap">全后掠构型</div></div>
+    <div class="cut-item" data-cap="剖切模式 · 翼身融合承力结构"><img src="images/struct-section.png" alt="剖切检视"><div class="cut-cap">剖切检视</div></div>
+    <div class="cut-item" data-cap="俯视检视 · 变后掠翼与四发布局"><img src="images/struct-orbit.png" alt="俯视检视"><div class="cut-cap">俯视检视</div></div>
+
+  </div>
+  <p class="cut-note">↑ 结构透视台五种状态预览，点击可放大。控制台为完全自包含的 3D 页面，无需联网即可运行。</p>
+</section>
+
+<!-- 图库 -->
+<section id="gallery-sec" style="background: var(--bg2);">
+  <div class="sec-head"><span class="no">02 / GALLERY</span><h2>多角度图集</h2></div>
+  图集为公开来源的真实照片（Wikimedia Commons 自由授权实拍 + 公开媒体报道图片），覆盖正面、前侧、空中巡航、大角度盘旋、编队、起飞爬升、航展静态展示、座舱与机头特写等 20 个观察位。点击图片查看大图与来源说明。
+  <div class="gallery">
+    <div class="g-item wide" data-cap="图-160 在跑道上正面滑行，机翼处于展开状态，可见四台发动机短舱的矩形进气口与前起落架。图片来源：National Security Journal 公开报道配图。"><img src="images/front-taxi.jpg" alt="图-160 正面滑行，机翼展开，前起落架与两侧进气道清晰可见"><div class="g-cap">正面滑行<small>FRONT TAXI · 展开翼与六轮主起落架</small></div></div>
+    <div class="g-item wide" data-cap="白色涂装的图-160 正面接地视角，十字尾翼与翼下四发短舱对称布局一目了然。Wikimedia Commons：File:Tu-160 (12956971034).jpg（Rob Schleiffert，CC BY-SA 2.0）。"><img src="images/taxi.jpg" alt="白色涂装的图-160 正面视角，起落架放下"><div class="g-cap">正面接地<small>FRONT VIEW · 起落架放下</small></div></div>
+    <div class="g-item tall" data-cap="图-160 正面全展翼状态（后掠角 20°、翼展 55.7 m），可见与机身融合的翼根固定段和十字形尾翼。Wikimedia Commons：File:Tupolev Tu-160 in 1993.jpg。"><img src="images/front.jpg" alt="图-160 正面全展翼视角，平尾与垂尾构成十字尾翼"><div class="g-cap">正面全展翼<small>FULL SPAN · 20° 后掠角</small></div></div>
+    <div class="g-item tall" data-cap="图-160「维塔利·科皮洛夫」号前侧视角，可辨认翼身融合的翼根边条、机头雷达罩与起落架。Wikimedia Commons：File:Tupolev Tu-160 &quot;Vitaliy Kopylov&quot;.jpg（Dmitry Pichugin）。"><img src="images/front-quarter.jpg" alt="图-160 前侧视角，白色涂装与可变后掠翼转轴"><div class="g-cap">前侧视角<small>FRONT QUARTER · 翼身融合</small></div></div>
+    <div class="g-item tall" data-cap="莫斯科航展（MAKS-2007）现场的图-160 前机身，可见俄文涂装与围观人群。Wikimedia Commons：File:MAKS-2007-Tu-160.jpg。"><img src="images/nose.jpg" alt="航展上的图-160 前机身与俄文涂装"><div class="g-cap">涂装机身<small>LIVERY · 航展现场</small></div></div>
+    <div class="g-item wide" data-cap="图-160 空中大角度转弯，机背与翼下成对吊挂的四台 NK-32 发动机短舱、十字尾翼同时入镜。Wikimedia Commons：File:Tupolev Tu-160 Pichugin-2.jpg（Dmitriy Pichugin）。"><img src="images/bank.jpg" alt="图-160 空中大角度盘旋，露出翼下四台发动机短舱"><div class="g-cap">大角度盘旋<small>BANKING · 翼下四发</small></div></div>
+    <div class="g-item wide" data-cap="图-160 与护航战斗机在蓝天中编队飞行，机翼处于部分后掠状态。Wikimedia Commons：File:Tupolev Tu-160 (4712407970).jpg。"><img src="images/formation.jpg" alt="蓝天上图-160 与战斗机组成的编队"><div class="g-cap">编队飞行<small>FORMATION · 三机编队</small></div></div>
+    <div class="g-item tall" data-cap="图-160 展开翼状态下的空中侧视，细长机身与翼根整流边条清晰。Wikimedia Commons：File:Tupolev Tu-160 aircraft.jpg（Dmitry Pichugin）。"><img src="images/cruise.jpg" alt="图-160 空中侧视巡航，机翼展开"><div class="g-cap">空中巡航<small>IN FLIGHT · 展开翼巡航</small></div></div>
+    <div class="g-item tall" data-cap="图-160 飞越城市与河流上空，垂尾红星、机身上俄文机名与编号清晰可见。图片来源：FAIR 公开报道配图（World’s 5 most powerful bombers）。"><img src="images/overflight.jpg" alt="图-160 飞越地表，垂尾红星与俄文机名涂装"><div class="g-cap">城市上空<small>OVERFLIGHT · 涂装细节</small></div></div>
+    <div class="g-item tall" data-cap="白色涂装图-160 于城郊上空通场，可见机翼展开与翼下短舱。Wikimedia Commons：File:Tupolev Tu-160 RF-94109.jpg（Alex Beltyukov，CC BY-SA 3.0）。"><img src="images/overcity.jpg" alt="图-160 在城郊上空低空通场"><div class="g-cap">低空通场<small>LOW PASS · 地表背景</small></div></div>
+    <div class="g-item wide" data-cap="MAKS-2011 航展静态展示区的图-160，观众沿停机坪排队参观，可见机头与展开的翼尖。Wikimedia Commons：File:Tupolev Tu-160 at the MAKS-2011 (02).jpg（Doomych）。"><img src="images/airshow.jpg" alt="MAKS 航展上的图-160 与围观人群"><div class="g-cap">航展静态展示<small>MAKS 2011 · 公众开放</small></div></div>
+    <div class="g-item wide" data-cap="图-160 低空通场准备着陆，前三点起落架全部放下、机翼展开。Wikimedia Commons：File:TU-160 (24843600249).jpg（Dmitry Terekhov，CC BY-SA 2.0）。"><img src="images/approach.jpg" alt="图-160 低空通场，起落架已放下"><div class="g-cap">进场通场<small>APPROACH · 起落架放下</small></div></div>
+    <div class="g-item tall" data-cap="MAKS-2007 航展上的图-160 起飞滑跑，背景为机场周边山地。Wikimedia Commons：File:Tu-160 at MAKS 2007.jpg（Sergey Krivchikov - Russian AviaPhoto Team）。"><img src="images/takeoff.jpg" alt="图-160 在航展机场起飞滑跑，山景背景"><div class="g-cap">起飞滑跑<small>TAKEOFF · MAKS 2007</small></div></div>
+    <div class="g-item tall" data-cap="图-160 起飞离地爬升，机翼展开、起落架收起中，背景为树林与丘陵。Wikimedia Commons：File:Tupolev Tu-160 Pichugin-1.jpg（Dmitry Pichugin）。"><img src="images/climb.jpg" alt="图-160 起飞后爬升，起落架正在收起"><div class="g-cap">起飞爬升<small>CLIMB OUT · 收起落架</small></div></div>
+    <div class="g-item tall" data-cap="MAKS-2013 航展停机坪，图-160 与其他机型一同对公众开放展示。Wikimedia Commons：File:Tu-160 MAKS 2013.jpg。"><img src="images/static.jpg" alt="航展停机坪上多架军机与参观人群"><div class="g-cap">停机坪列阵<small>STATIC LINE · 航展现场</small></div></div>
+    <div class="g-item wide" data-cap="图-160 四人机组的驾驶舱，正副驾驶并列、风挡框与机械仪表板清晰可见；乘员由前起落架舱进入座舱。Wikimedia Commons：File:Tupolev Tu-160 cockpit Beltyukov-1.jpg（Alex Beltyukov，CC BY-SA 3.0）。"><img src="images/cockpit.jpg" alt="图-160 驾驶舱内部，正副驾驶席位与仪表板"><div class="g-cap">座舱内部<small>COCKPIT · 四人机组成员位</small></div></div>
+    <div class="g-item wide" data-cap="苏联时期图-160 座舱的密集圆形机械仪表与操纵台，与 Tu-160M 玻璃化座舱形成对照。Wikimedia Commons：File:Tu 160 NTW 2 3 94 3.jpg。"><img src="images/panel.jpg" alt="图-160 座舱传统圆形仪表板特写"><div class="g-cap">仪表板<small>INSTRUMENT PANEL · 传统仪表</small></div></div>
+    <div class="g-item tall" data-cap="俄罗斯恩格斯-2 战略轰炸机基地的图-160（契卡洛夫号相关图组），机翼展开、起落架收起中，摄于 2012 年。Wikimedia Commons：File:2012-10-31 engels-02 tu-160 chkalov.jpg。"><img src="images/engels.jpg" alt="恩格斯-2 基地图-160 起飞离地"><div class="g-cap">基地起飞<small>ENGELS-2 · 战略轰炸机基地</small></div></div>
+    <div class="g-item tall" data-cap="停机坪上的图-160，白色哑光涂装、垂尾红星与展开的机翼。Wikimedia Commons：File:Tupolev Tu-160 in 2008.jpg。"><img src="images/ground.jpg" alt="停机坪上的图-160 正面偏侧，垂尾红星"><div class="g-cap">地面整备<small>GROUND · 2008 年</small></div></div>
+    <div class="g-item tall" data-cap="图-160 正面近距特写，五块座舱风挡、机头雷达罩与前起落架着陆灯。图片来源：HiWars 公开报道配图。"><img src="images/closeup.jpg" alt="图-160 正面特写，座舱风挡与前起落架着陆灯"><div class="g-cap">座舱正面特写<small>CLOSE-UP · 风挡与着陆灯</small></div></div>
+
+  </div>
+</section>
+
+<!-- 参数 -->
+<section id="spec-sec">
+  <div class="sec-head"><span class="no">03 / SPECIFICATIONS</span><h2>性能参数</h2></div>
+  以下数据综合俄方公开通报与权威公开资料整理；不同来源存在口径差异的项目已注明，未公开或不作推测的项目标注「公开资料未披露」。
+  <div class="spec-grid">
+    <div class="spec-card">
+      <h3>基本尺寸</h3>
+      <div class="spec-row"><span class="k">机长</span><span class="v">54.1 m<em>另有 54.095 m 写法</em></span></div>
+      <div class="spec-row"><span class="k">机高</span><span class="v">13.1 m</span></div>
+      <div class="spec-row"><span class="k">翼展（20° 展开）</span><span class="v">55.70 m</span></div>
+      <div class="spec-row"><span class="k">翼展（65° 全后掠）</span><span class="v">35.60 m</span></div>
+    </div>
+    <div class="spec-card">
+      <h3>重量与载荷</h3>
+      <div class="spec-row"><span class="k">空重</span><span class="v">118 t</span></div>
+      <div class="spec-row"><span class="k">最大起飞重量</span><span class="v">275 t<em>个别报道写 285 t</em></span></div>
+      <div class="spec-row"><span class="k">内置最大载弹</span><span class="v">40 t<em>含外挂的口径写 45 t</em></span></div>
+      <div class="spec-row"><span class="k">最大燃油量</span><span class="v">160 t</span></div>
+    </div>
+    <div class="spec-card">
+      <h3>飞行性能</h3>
+      <div class="spec-row"><span class="k">最大速度</span><span class="v">Ma 2.05<em>12,200 m 高度，约 2,500 km/h</em></span></div>
+      <div class="spec-row"><span class="k">巡航速度</span><span class="v">Ma 0.9</span></div>
+      <div class="spec-row"><span class="k">实用升限</span><span class="v">15,000 m<em>部分资料记 21,000 m</em></span></div>
+      <div class="spec-row"><span class="k">作战半径</span><span class="v">约 7,300 km<em>亚音速、9 t 载荷剖面</em></span></div>
+    </div>
+    <div class="spec-card">
+      <h3>动力装置</h3>
+      <div class="spec-row"><span class="k">发动机</span><span class="v">4 × NK-32 加力涡扇<em>库兹涅佐夫设计局</em></span></div>
+      <div class="spec-row"><span class="k">单台加力推力</span><span class="v">约 245 kN<em>约 25 吨力</em></span></div>
+      <div class="spec-row"><span class="k">Tu-160M 动力</span><span class="v">NK-32-02<em>俄方称航程增加约 1,000 km</em></span></div>
+      <div class="spec-row"><span class="k">空中加油</span><span class="v">具备<em>机头左侧可伸缩受油管</em></span></div>
+    </div>
+    <div class="spec-card">
+      <h3>武器与航电</h3>
+      <div class="spec-row"><span class="k">弹舱</span><span class="v">2 个内置弹舱<em>各配旋转式挂架</em></span></div>
+      <div class="spec-row"><span class="k">典型挂载</span><span class="v">12 枚 Kh-55 / Kh-101 系列<em>或 24 枚 Kh-15 短距攻击导弹</em></span></div>
+      <div class="spec-row"><span class="k">机炮</span><span class="v">无</span></div>
+      <div class="spec-row"><span class="k">Tu-160M 航电</span><span class="v">玻璃化座舱<em>诺维拉 NV1.70 雷达、喜马拉雅电子战等</em></span></div>
+    </div>
+    <div class="spec-card">
+      <h3>身份档案</h3>
+      <div class="spec-row"><span class="k">北约代号</span><span class="v">Blackjack（海盗旗）</span></div>
+      <div class="spec-row"><span class="k">俄方昵称</span><span class="v">白天鹅<em>Белый лебедь</em></span></div>
+      <div class="spec-row"><span class="k">研制 / 制造</span><span class="v">图波列夫设计局 / 喀山厂</span></div>
+      <div class="spec-row"><span class="k">首飞 / 服役</span><span class="v">1981.12.18 / 1987</span></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- 型号谱系 -->
+<section id="variant-sec" style="background: var(--bg2);">
+  <div class="sec-head"><span class="no">04 / VARIANTS</span><h2>公开型号谱系</h2></div>
+  按俄方公开发布的技术状态划分；「Tu-160M2」属早期过渡称谓，现官方与主流报道多统一称 Tu-160M，不推测未公开改型。
+  <div class="variant-grid">
+    <div class="v-card">
+      <span class="v-tag alt">1987 - 至今</span>
+      <h4>Tu-160 基本型</h4>
+      <p>苏联时期量产的战略导弹载机，1987 年 4—5 月起交付、1988 年形成初始作战能力。可变后掠翼 20°—65°、四台 NK-32、两个内置弹舱构成其标志性构型；苏联解体后由俄罗斯空天军远程航空兵接续使用。</p>
+      <div class="v-meta"><span>苏联量产</span><span>白天鹅涂装</span></div>
+    </div>
+    <div class="v-card">
+      <span class="v-tag">2015 立项 · 2020 首飞</span>
+      <h4>Tu-160M 深度现代化</h4>
+      <p>2015 年普京批准对现役机深度改装：全新数字架构航电、玻璃化座舱、诺维拉 NV1.70 雷达、喜马拉雅电子战与雷杜特-70M 自卫系统，武器系统兼容 Kh-555 / Kh-101 / Kh-102。首架改装原型机 2020 年 2 月 2 日首飞。</p>
+      <div class="v-meta"><span>航电换新</span><span>在役机改装</span></div>
+    </div>
+    <div class="v-card">
+      <span class="v-tag">2022 首飞 · 2023 交付</span>
+      <h4>全新制造 Tu-160M</h4>
+      <p>2022 年 1 月 12 日，首架「从零开始建造」的 Tu-160M 在喀山厂首飞（600 m 高度、约 30 分钟），设计文件全面数字化、恢复钛合金真空焊接，俄方称系统和设备现代化程度约 80%，配 NK-32-02 发动机。2023 年 2 月首批新造机交付，2025 年 12 月俄国防部宣布再接收 2 架。</p>
+      <div class="v-meta"><span>产线复建</span><span>NK-32-02</span></div>
+    </div>
+    <div class="v-card">
+      <span class="v-tag">方案 / 未量产</span>
+      <h4>Tu-160SK 与 M2 称谓</h4>
+      <p>Tu-160SK 为苏联时期提出的空射火箭载机方案，仅有方案与展示资料，未量产。「Tu-160M2」在 2017—2018 年俄方早期表述中出现（用苏联遗留 08-04 号机身），后期官方口径统一为 Tu-160M，不作为独立型号收录。</p>
+      <div class="v-meta"><span>方案型</span><span>过渡称谓</span></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- 实战表现 -->
+<section id="combat-sec">
+  <div class="sec-head"><span class="no">05 / COMBAT RECORD</span><h2>实战与任务表现</h2></div>
+  先说结论：图-160 有公开的实战记录——2015 年叙利亚行动中首次实战发射 Kh-101，2022 年后主要在俄境内空域发射远程巡航导弹，不进入对方防空区。
+  <div class="combat-wrap">
+    <div class="combat-main">
+      <h3>官方公开的任务表现</h3>
+      <p><b>2015 年叙利亚首次实战。</b>11 月 17 日，5 架 Tu-160 与 6 架 Tu-95MS 从恩格斯基地起飞，向叙利亚境内目标发射 Kh-555 与 Kh-101 空射巡航导弹，是 Kh-101 的首次公开实战使用；11 月 19、20 日又有同类出动。</p>
+      <p><b>防区外发射是主要用法。</b>2022 年后公开通报中，Tu-160 主要在俄境内／里海等空域发射 Kh-101 等巡航导弹打击乌克兰境内目标，不进入对方防空区；公开记录里的出场频率低于 Tu-95MS。</p>
+      <p><b>战略威慑与远程展示并行。</b>2007 年起恢复中断多年的战略巡航；2018 年 12 月长途飞抵委内瑞拉，2019 年 10 月两架首次降落南非；2025 年后有开源监测称机队向远东基地集中，属公开报道与研判，不作定论。</p>
+      <div class="alert">口径说明：本页只整理俄方公开通报与权威媒体、智库公开评估的内容。产量、在役架数与战果存在多方估算与分歧，页面一律采用保守表述；未获官方确认的战损、部署细节不予收录。</div>
+
+    </div>
+    <div class="combat-list">
+      <div class="c-item"><span class="year">2015.11</span><div><h4>叙利亚首次实战</h4><p>Tu-160 与 Tu-95MS 联合出动，向 IS 目标发射 Kh-555 / Kh-101 巡航导弹，Kh-101 首次实战使用。</p></div></div>
+      <div class="c-item"><span class="year">2018.12</span><div><h4>远程飞抵委内瑞拉</h4><p>两架图-160 长途飞行 1 万余公里降落委内瑞拉，引发广泛关注。</p></div></div>
+      <div class="c-item"><span class="year">2022.06.26</span><div><h4>里海上空发射</h4><p>乌方通报俄军从阿斯特拉罕地区出动 Tu-95 与 Tu-160，在里海上空发射 Kh-101 打击基辅方向目标。</p></div></div>
+      <div class="c-item"><span class="year">2023.04.30</span><div><h4>大规模导弹袭击</h4><p>ISW 记录 9 架 Tu-95 与 2 架 Tu-160 出动，发射 18 枚 Kh-101/555，乌方称拦截 15 枚。</p></div></div>
+      <div class="c-item"><span class="year">2025.06</span><div><h4>「蛛网」无人机行动</h4><p>乌方称袭击多座战略轰炸机基地，公开卫星图判读以 Tu-95、Tu-22M3 损失为主；关于 Tu-160 是否受损双方说法不一，不作定论。</p></div></div>
+      <div class="c-item"><span class="year">2025.12.17</span><div><h4>再接收 2 架 Tu-160M</h4><p>俄国防部长别洛乌索夫宣布空天军当年接收 2 架 Tu-160M，机队现代化与喀山厂复产计划继续推进。</p></div></div>
+
+    </div>
+  </div>
+</section>
+
+<!-- 时间线 -->
+<section id="timeline-sec" style="background: var(--bg2);">
+  <div class="sec-head"><span class="no">06 / HISTORY</span><h2>发展历程</h2></div>
+  从 1970 年代方案竞标到产线复建的关键节点；产量与在役架数因口径不同存在分歧，采用主流公开写法。
+  <div class="timeline">
+    <div class="t-item"><div class="year">1970s</div><h4>方案竞标与立项</h4><p>苏联启动新一代远程战略轰炸机竞标，图波列夫设计局以「70 号工程」胜出；变后掠翼方案借鉴米亚西舍夫 M-18 的成果。</p></div>
+    <div class="t-item"><div class="year">1981.12.18</div><h4>首飞成功</h4><p>原型机在茹科夫斯基试飞场完成首飞（部分资料记 12 月 19 日）；1981 年 11 月已有民航乘客拍到停机坪上的原型机。</p></div>
+    <div class="t-item"><div class="year">1984</div><h4>量产启动</h4><p>喀山戈尔布诺夫航空生产联合体正式获批量产，厂内称「K 型飞机 / 70 产品」。</p></div>
+    <div class="t-item"><div class="year">1987.04</div><h4>交付服役</h4><p>首批交付苏联空军第 184 近卫重型轰炸机航空团（驻乌克兰普里卢基），1988 年形成初始作战能力。</p></div>
+    <div class="t-item"><div class="year">1991—2000</div><h4>苏联解体与机队重组</h4><p>乌克兰境内留驻 19 架；1998 年起在纳恩—卢格计划框架下拆毁 11 架，1999 年 10 月俄乌达成以气债抵扣协议，8 架 Tu-160 与 3 架 Tu-95MS、575 枚巡航导弹移交俄罗斯，最后一架于 2000 年 2 月 21 日飞抵恩格斯基地。</p></div>
+    <div class="t-item"><div class="year">2015</div><h4>现代化立项与首次实战</h4><p>普京批准 Tu-160M 深度现代化计划并决定重启生产线；同年 11 月图-160 在叙利亚完成 Kh-101 首次实战发射。</p></div>
+    <div class="t-item"><div class="year">2022.01.12</div><h4>全新制造 Tu-160M 首飞</h4><p>首架从零开始建造、系统和设备约 80% 换新的 Tu-160M 在喀山厂首飞，标志完整制造流程恢复。</p></div>
+    <div class="t-item"><div class="year">2023—2025</div><h4>新造机陆续交付</h4><p>2023 年 2 月首批 4 架新造 Tu-160M 交付；2025 年 12 月国防部宣布再接收 2 架，机队规模媒体估算约 20 架（非官方数字）。</p></div>
+
+  </div>
+</section>
+
+<footer>
+  <div>图-160 白天鹅展示台 · 军事爱好者系列</div>
+  <div class="warn">* 摄影类图片为公开来源的真实照片（Wikimedia Commons 自由授权实拍与公开媒体报道图片，版权归原作者与原发布机构所有），非 AI 生成；3D 结构透视模型为公开外形与通用机构的科普示意，不代表工程图纸；参数与型号信息整理自公开资料，仅供爱好者交流参考。</div>
+</footer>
+
+<!-- 灯箱 -->
+<div id="lightbox"><img src="" alt=""><p></p></div>
+
+<script>
+/* ---------- 3D 控制台全屏切换 ---------- */
+const stageFrame = document.getElementById('stage-frame');
+const btnFull = document.getElementById('btn-full');
+const btnClose = document.getElementById('btn-close');
+function setFull(on) {
+  stageFrame.classList.toggle('full', on);
+  btnFull.textContent = on ? '退出全屏' : '⛶ 全屏控制台';
+  btnClose.style.display = on ? 'block' : 'none';
+  document.body.style.overflow = on ? 'hidden' : '';
+}
+btnFull.addEventListener('click', () => setFull(!stageFrame.classList.contains('full')));
+btnClose.addEventListener('click', () => setFull(false));
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && stageFrame.classList.contains('full')) setFull(false);
+});
+
+/* ---------- 图库 / 结构图集灯箱 ---------- */
+const lightbox = document.getElementById('lightbox');
+const lbImg = lightbox.querySelector('img');
+const lbCap = lightbox.querySelector('p');
+document.querySelectorAll('.g-item, .cut-item').forEach(item => {
+  item.addEventListener('click', () => {
+    lbImg.src = item.querySelector('img').src;
+    lbCap.textContent = item.dataset.cap;
+    lightbox.classList.add('show');
+  });
+});
+lightbox.addEventListener('click', () => lightbox.classList.remove('show'));
+</script>
+</body>
+</html>

@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>尼米兹级 · 展示台</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --bg2: #eaeef3;
+    --panel: #ffffff;
+    --line: #d5dde6;
+    --text: #1b2531;
+    --muted: #5f7186;
+    --red: #c8102e;
+    --gold: #9a7722;
+    --hud: #0b7d68;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    overflow-x: hidden;
+  }
+  /* ============ 导航 ============ */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 13px 5vw;
+    background: rgba(255,255,255,.88);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .logo { display: flex; align-items: center; gap: 12px; font-weight: 700; letter-spacing: 2px; }
+  .logo .mark {
+    width: 34px; height: 34px; border: 2px solid var(--red);
+    display: grid; place-items: center; color: var(--red);
+    font-size: 12px; font-weight: 800; transform: skewX(-8deg);
+  }
+  .nav-links { display: flex; gap: 26px; font-size: 14px; }
+  .nav-links a { color: var(--muted); text-decoration: none; transition: color .2s; letter-spacing: 1px; }
+  .nav-links a:hover { color: var(--red); }
+  @media (max-width: 760px) { .nav-links { display: none; } }
+
+  /* ============ HERO ============ */
+  .hero {
+    position: relative; min-height: 90vh;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 0 5vw 9vh;
+    background: url("images/feature.jpg") center 40% / cover no-repeat;
+  }
+  .hero::before {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(20,28,38,.30) 0%, rgba(20,28,38,.10) 42%, rgba(244,246,249,1) 100%);
+  }
+  .hero > * { position: relative; }
+  .hero .tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    color: #eaf4f1; font-size: 13px; letter-spacing: 4px; margin-bottom: 18px;
+    text-shadow: 0 1px 6px rgba(10,20,30,.6);
+  }
+  .hero .tag::before { content: ""; width: 26px; height: 1px; background: #eaf4f1; }
+  .hero h1 {
+    font-size: clamp(56px, 10vw, 130px); line-height: 1;
+    font-weight: 800; letter-spacing: 6px;
+    color: #ffffff; text-shadow: 0 2px 18px rgba(10,20,30,.55);
+  }
+  .hero h1 .en {
+    display: block; font-size: clamp(15px, 2vw, 22px); font-weight: 400;
+    color: #e3ebf3; letter-spacing: 8px; margin-top: 14px;
+  }
+  .hero .sub { max-width: 600px; margin-top: 22px; line-height: 1.9; font-size: 15px; color: #33404f; }
+  .hero-stats { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+  .chip {
+    border: 1px solid var(--line); background: rgba(255,255,255,.92);
+    padding: 10px 18px; font-size: 13px; color: var(--muted);
+    box-shadow: 0 2px 10px rgba(27,37,49,.06);
+  }
+  .chip b { color: var(--red); font-size: 16px; margin-right: 6px; font-family: Consolas, monospace; }
+
+  /* ============ 通用区块 ============ */
+  section { padding: 90px 5vw; }
+  .sec-head { display: flex; align-items: baseline; gap: 18px; margin-bottom: 14px; }
+  .sec-head .no { font-family: Consolas, monospace; color: var(--red); font-size: 14px; letter-spacing: 2px; }
+  .sec-head h2 { font-size: clamp(26px, 3.6vw, 40px); letter-spacing: 4px; font-weight: 700; }
+  .sec-desc { color: var(--muted); max-width: 660px; line-height: 1.9; font-size: 14.5px; margin-bottom: 40px; }
+
+  /* ============ 3D 结构透视台 ============ */
+  .stage-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .stage-bar button, .stage-bar a {
+    background: var(--panel); color: var(--text); border: 1px solid var(--line);
+    padding: 9px 16px; font-size: 13px; cursor: pointer; letter-spacing: 1px;
+    text-decoration: none; font-family: inherit; transition: all .2s;
+    box-shadow: 0 2px 8px rgba(27,37,49,.06);
+  }
+  .stage-bar button:hover, .stage-bar a:hover { border-color: var(--hud); color: var(--hud); }
+  .stage-bar .hint { margin-left: auto; color: var(--muted); font-size: 12px; letter-spacing: .5px; }
+  #stage-frame {
+    position: relative; width: 100%; aspect-ratio: 16 / 9;
+    border: 1px solid var(--line); background: #f3f2ee; overflow: hidden;
+    box-shadow: 0 4px 24px rgba(27,37,49,.08);
+  }
+  #stage-frame #stage-shot { width: 100%; height: 100%; object-fit: cover; display: block; cursor: zoom-in; }
+  #stage-frame.full { background: #0b1017; }
+  #stage-frame.full #stage-shot { object-fit: contain; cursor: zoom-out; }
+  #stage-frame.full {
+    position: fixed; inset: 0; z-index: 300;
+    width: 100vw; height: 100vh; aspect-ratio: auto; border: 0;
+  }
+  .btn-close {
+    position: fixed; top: 16px; right: 18px; z-index: 310; display: none;
+    background: rgba(255,255,255,.95); color: var(--text); border: 1px solid var(--line);
+    padding: 9px 16px; font-size: 13px; cursor: pointer; font-family: inherit;
+    box-shadow: 0 3px 14px rgba(27,37,49,.18);
+  }
+  .cut-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 22px; }
+  .cut-item {
+    position: relative; overflow: hidden; cursor: pointer; aspect-ratio: 16 / 9;
+    border: 1px solid var(--line); background: #fff; box-shadow: 0 2px 12px rgba(27,37,49,.07);
+  }
+  .cut-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s; }
+  .cut-item:hover img { transform: scale(1.06); }
+  .cut-cap {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 10px 9px;
+    background: linear-gradient(transparent, rgba(16,24,34,.88));
+    font-size: 12px; letter-spacing: .5px; color: #f0f4f8; text-align: center;
+  }
+  .cut-note { margin-top: 14px; color: var(--muted); font-size: 13px; line-height: 1.9; }
+  @media (max-width: 900px) { .cut-strip { grid-template-columns: repeat(2, 1fr); } .stage-bar .hint { margin-left: 0; } }
+
+  /* ---- hero text contrast (photo-focused variant) ---- */
+  .hero h1 .en { color: #f2f6fb; text-shadow: 0 2px 10px rgba(8,16,26,.9); }
+  .hero .sub { color: #eef3f8; text-shadow: 0 1px 9px rgba(8,16,26,.95); }
+  .hero .tag { text-shadow: 0 1px 8px rgba(8,16,26,.9); }
+
+  /* ============ 图库 ============ */
+  .gallery { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
+  .g-item {
+    position: relative; overflow: hidden; cursor: pointer;
+    border: 1px solid var(--line); background: var(--panel);
+    box-shadow: 0 2px 12px rgba(27,37,49,.07);
+  }
+  .g-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s; }
+  .g-item:hover img { transform: scale(1.06); }
+  .g-cap {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 14px 12px;
+    background: linear-gradient(transparent, rgba(16,24,34,.85));
+    font-size: 13px; letter-spacing: 1px; color: #f0f4f8;
+  }
+  .g-cap small { display: block; color: #b9c6d4; font-size: 11px; margin-top: 3px; letter-spacing: 2px; }
+  .g-item.wide { grid-column: span 3; aspect-ratio: 16/9; }
+  .g-item.tall { grid-column: span 2; aspect-ratio: 4/3; }
+  @media (max-width: 860px) {
+    .gallery { grid-template-columns: repeat(2, 1fr); }
+    .g-item.wide, .g-item.tall { grid-column: span 2; }
+  }
+  /* 灯箱 */
+  #lightbox {
+    position: fixed; inset: 0; z-index: 200; background: rgba(240,244,248,.94);
+    display: none; place-items: center; cursor: zoom-out;
+  }
+  #lightbox.show { display: grid; }
+  #lightbox img { max-width: 92vw; max-height: 86vh; border: 1px solid var(--line); box-shadow: 0 10px 50px rgba(27,37,49,.3); }
+  #lightbox p { position: absolute; bottom: 26px; color: var(--muted); font-size: 13px; letter-spacing: 2px; }
+
+  /* ============ 参数 ============ */
+  .spec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .spec-card { border: 1px solid var(--line); background: var(--panel); padding: 26px 24px; box-shadow: 0 2px 12px rgba(27,37,49,.06); }
+  .spec-card h3 {
+    font-size: 15px; letter-spacing: 3px; color: var(--gold);
+    padding-bottom: 14px; margin-bottom: 6px; border-bottom: 1px dashed var(--line);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .spec-card h3::before { content: "◆"; font-size: 10px; color: var(--red); }
+  .spec-row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 11px 0; border-bottom: 1px solid rgba(213,221,230,.6); font-size: 14px;
+  }
+  .spec-row:last-child { border-bottom: none; }
+  .spec-row .k { color: var(--muted); }
+  .spec-row .v { font-family: Consolas, monospace; color: var(--text); font-size: 14.5px; text-align: right; }
+  .spec-row .v em { color: var(--hud); font-style: normal; font-size: 11px; margin-left: 4px; }
+
+  /* ============ 型号谱系 ============ */
+  .variant-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .v-card {
+    border: 1px solid var(--line); background: var(--panel);
+    padding: 24px; box-shadow: 0 2px 12px rgba(27,37,49,.06);
+    position: relative; overflow: hidden;
+  }
+  .v-card::before { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 3px; background: var(--red); }
+  .v-card .v-tag {
+    display: inline-block; font-family: Consolas, monospace; font-size: 12px;
+    color: #fff; background: var(--red); padding: 3px 10px; letter-spacing: 2px; margin-bottom: 12px;
+  }
+  .v-card .v-tag.alt { background: var(--hud); }
+  .v-card h4 { font-size: 17px; letter-spacing: 2px; margin-bottom: 10px; }
+  .v-card p { color: var(--muted); font-size: 13.5px; line-height: 1.85; }
+  .v-card .v-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .v-card .v-meta span {
+    font-size: 12px; color: var(--muted); border: 1px solid var(--line);
+    padding: 4px 10px; background: var(--bg);
+  }
+
+  /* ============ 实战表现 ============ */
+  .combat-wrap { display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; }
+  @media (max-width: 900px) { .combat-wrap { grid-template-columns: 1fr; } }
+  .combat-main {
+    border: 1px solid var(--line); background: var(--panel); padding: 28px;
+    box-shadow: 0 2px 12px rgba(27,37,49,.06);
+  }
+  .combat-main h3 { font-size: 17px; letter-spacing: 2px; margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
+  .combat-main h3::before { content: "◆"; font-size: 10px; color: var(--red); }
+  .combat-main p { color: #3d4d60; font-size: 14px; line-height: 2; margin-bottom: 12px; }
+  .combat-main .alert {
+    margin-top: 16px; border-left: 3px solid var(--gold);
+    background: #fbf6e9; padding: 14px 16px; font-size: 13px; color: #6d5c25; line-height: 1.9;
+  }
+  .combat-list { display: flex; flex-direction: column; gap: 12px; }
+  .c-item {
+    border: 1px solid var(--line); background: var(--panel); padding: 18px 20px;
+    box-shadow: 0 2px 10px rgba(27,37,49,.05);
+    display: flex; gap: 14px; align-items: flex-start;
+  }
+  .c-item .year {
+    font-family: Consolas, monospace; color: var(--red); font-size: 13px;
+    white-space: nowrap; padding-top: 2px; min-width: 74px;
+  }
+  .c-item h4 { font-size: 14.5px; letter-spacing: 1px; margin-bottom: 5px; }
+  .c-item p { color: var(--muted); font-size: 13px; line-height: 1.8; }
+
+  /* ============ 时间线 ============ */
+  .timeline { position: relative; max-width: 760px; margin-left: 12px; }
+  .timeline::before { content: ""; position: absolute; left: 0; top: 6px; bottom: 6px; width: 1px; background: #c3cfdb; }
+  .t-item { position: relative; padding: 0 0 38px 34px; }
+  .t-item:last-child { padding-bottom: 0; }
+  .t-item::before {
+    content: ""; position: absolute; left: -5px; top: 5px;
+    width: 9px; height: 9px; background: var(--red); transform: rotate(45deg);
+  }
+  .t-item .year { font-family: Consolas, monospace; color: var(--red); font-size: 15px; letter-spacing: 2px; margin-bottom: 6px; }
+  .t-item h4 { font-size: 16px; letter-spacing: 1px; margin-bottom: 6px; }
+  .t-item p { color: var(--muted); font-size: 13.5px; line-height: 1.8; }
+
+  /* ============ 底部 ============ */
+  footer { border-top: 1px solid var(--line); padding: 34px 5vw; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; color: var(--muted); font-size: 12.5px; letter-spacing: 1px; background: var(--bg2); }
+
+  ::-webkit-scrollbar { width: 10px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: #c3cfdb; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo"><div class="mark">68</div><span>尼米兹级展示台</span></div>
+  <div class="nav-links">
+    <a href="#stage-sec">实拍精选</a>
+    <a href="#gallery-sec">多角度图集</a>
+    <a href="#spec-sec">性能参数</a>
+    <a href="#variant-sec">型号谱系</a>
+    <a href="#combat-sec">实战表现</a>
+    <a href="#timeline-sec">发展历程</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="tag">US NAVY · NIMITZ CLASS · CVN-68 — CVN-77</div>
+  <h1>尼米兹级<span class="en">核 动 力 航 空 母 舰 · 十 艘 超 级 航 母</span></h1>
+  <p class="sub">美国海军第二代核动力航空母舰，共 10 艘（CVN-68～CVN-77），全部由弗吉尼亚州纽波特纽斯造船厂建造。采用斜角甲板 CATOBAR 布局，配 4 部蒸汽弹射器、4 部舷侧升降机与阻拦着舰系统；2 座 A4W 压水堆驱动 4 轴，50 年设计寿命中期进行一次换料与综合大修（RCOH）。首舰 1975 年服役，末舰 2009 年服役，在福特级 2017 年入列前长期是世界上最大的军舰。</p>
+  <div class="hero-stats">
+    <div class="chip"><b>332.8m</b>全长</div>
+    <div class="chip"><b>76.8m</b>飞行甲板宽</div>
+    <div class="chip"><b>100,000t+</b>满载排水量</div>
+    <div class="chip"><b>30kn+</b>最大航速</div>
+    <div class="chip"><b>10</b>同级舰</div>
+  </div>
+
+</header>
+
+<!-- 实拍精选 -->
+<section id="stage-sec">
+  <div class="sec-head"><span class="no">01 / PHOTO FEATURE</span><h2>实拍精选台</h2></div>
+  本台以真实照片为主：精选一张公开高清实拍作为主视觉，下方 5 张精选缩略预览，另在「多角度图集」区完整收录 30 张公开实拍照片，覆盖 10 艘同级舰的全舰航行、俯视全甲板、舰岛与舷号、弹射起飞、舰载机编队、双航母打击群、海上补给、港口靠泊与落日剪影等观察位。全部图片可点击放大，不使用 AI 生成示意图、不以 3D 渲染图冒充实拍。
+  <div class="stage-bar">
+    <button id="btn-full">⛶ 全屏查看大图</button>
+    <a href="#gallery-sec">↗ 查看全部 30 张</a>
+    <span class="hint">点击图片查看大图 · 下方 5 张精选缩略图可放大 · 全部为真实实拍照片</span>
+  </div>
+  <div id="stage-frame">
+    <img id="stage-shot" src="images/stage.jpg" alt="尼米兹级核动力航空母舰实拍精选主图" data-cap="尼米兹级 · 实拍精选">
+  </div>
+  <button id="btn-close" class="btn-close">✕ 退出全屏（ESC）</button>
+
+  <div class="cut-strip">
+    <div class="cut-item" data-cap="尼米兹号、罗斯福号与里根号三艘尼米兹级航母在西太平洋并排航行的俯视实拍"><img src="images/three-carriers.jpg" alt="三航母西太同框"><div class="cut-cap">三航母西太同框</div></div>
+    <div class="cut-item" data-cap="艾森豪威尔号舰艏正面破浪航行的实拍照片"><img src="images/eisenhower-bow.jpg" alt="舰艏正面破浪"><div class="cut-cap">舰艏正面破浪</div></div>
+    <div class="cut-item" data-cap="罗斯福号 2020 年 1 月横渡太平洋的俯视实拍，飞行甲板与舰载机列阵完整入镜"><img src="images/roosevelt-deck.jpg" alt="罗斯福号全甲板俯视"><div class="cut-cap">罗斯福号全甲板俯视</div></div>
+    <div class="cut-item" data-cap="艾森豪威尔号 2019 年横渡大西洋时高速转向，舰艉拖出大片白色浪迹"><img src="images/eisenhower-turn.jpg" alt="艾森豪威尔号大转弯"><div class="cut-cap">艾森豪威尔号大转弯</div></div>
+    <div class="cut-item" data-cap="斯坦尼斯号在阿拉伯海日落中航行的剪影实拍"><img src="images/arabian-sunset.jpg" alt="阿拉伯海落日剪影"><div class="cut-cap">阿拉伯海落日剪影</div></div>
+
+  </div>
+  <p class="cut-note">↑ 5 张精选实拍预览，点击可放大。完整 30 张真实照片见下方「多角度图集」，均为美国海军官方影像与公开图库收录的实拍照片，非 AI 生成。</p>
+</section>
+
+<!-- 图库 -->
+<section id="gallery-sec" style="background: var(--bg2);">
+  <div class="sec-head"><span class="no">02 / GALLERY</span><h2>多角度图集</h2></div>
+  共 30 个观察位，全部为真实实拍照片：来源为 Wikimedia Commons 收录的美国海军官方影像（U.S. Navy photo，公有领域）及少量公开摄影作品，涵盖 CVN-68 至 CVN-77 全部 10 艘同级舰，包括 2017 年三航母西太平洋同框、2020 年罗斯福号太平洋航行、艾森豪威尔号历史航拍与 2019 年大转弯、林肯号舰岛与舾装码头、尼米兹号弹射起飞与珍珠港靠泊、斯坦尼斯号阿拉伯海落日、里根号舰艉升降机、杜鲁门号与布什号的海上补给及多国编队等场景。版权归原作者与原发布机构所有，仅供爱好者交流参考；点击图片可查看大图。
+  <div class="gallery">
+    <div class="g-item wide" data-cap="三航母西太同框 · THREE CARRIERS · 2017 WESTPAC。Wikimedia Commons：USS Nimitz (CVN-68), USS Theodore Roosevelt (CVN-71) and USS Ronald Reagan (CVN-76) underway in the Western Pacific on 12 November 2017 (171112-N-LB724-346).jpg（美国海军官方影像 / 公开实拍），点击可查看大图。"><img src="images/three-carriers.jpg" alt="尼米兹号、罗斯福号与里根号三艘尼米兹级航母在西太平洋并排航行的俯视实拍"><div class="g-cap">三航母西太同框<small>THREE CARRIERS · 2017 WESTPAC</small></div></div>
+    <div class="g-item wide" data-cap="艾森豪威尔号左舷鸟瞰 · CVN-69 · AERIAL PORT BOW。Wikimedia Commons：An aerial port bow view of the nuclear-powered aircraft carrier USS DWIGHT D. EISENHOWER (CVN-69) underway - DPLA - 83897e593bbb0ec969e5d4a1808cef0b.jpeg（美国海军官方影像 / 公开实拍），点击可查看大图。"><img src="images/eisenhower-aerial-port.jpg" alt="艾森豪威尔号核动力航母左舷舰艏鸟瞰，飞行甲板列阵清晰的历史航拍"><div class="g-cap">艾森豪威尔号左舷鸟瞰<small>CVN-69 · AERIAL PORT BOW</small></div></div>
+    <div class="g-item tall" data-cap="艾森豪威尔号右舷鸟瞰 · CVN-69 · STARBOARD VIEW。Wikimedia Commons：An aerial starboard view of the nuclear-powered aircraft carrier USS DWIGHT D. EISENHOWER (CVN 69) underway - DPLA - 9a426ca802de0ff9ad7669c0848fe0ed.jpeg（美国海军官方影像 / 公开实拍），点击可查看大图。"><img src="images/eisenhower-aerial-starboard.jpg" alt="艾森豪威尔号右舷全舰鸟瞰的公开历史照片"><div class="g-cap">艾森豪威尔号右舷鸟瞰<small>CVN-69 · STARBOARD VIEW</small></div></div>
+    <div class="g-item tall" data-cap="舰艏正面破浪 · CVN-69 · BOW VIEW。Wikimedia Commons：A bow view of the nuclear-powered aircraft carrier USS DWIGHT D. EISENHOWER (CVN 69) underway off the coast of St. Thomas, Virgin Islands - DPLA - afe9b91218859664d7e31b76bb3079ca.jpeg（美国海军官方影像 / 公开实拍），点击可查看大图。"><img src="images/eisenhower-bow.jpg" alt="艾森豪威尔号舰艏正面破浪航行的实拍照片"><div class="g-cap">舰艏正面破浪<small>CVN-69 · BOW VIEW</small></div></div>
+    <div class="g-item tall" data-cap="斯坦尼斯号与补给舰并行 · CVN-74 · ALONGSIDE USNS YUKON。Wikimedia Commons：Flickr - Official U.S. Navy Imagery - USS John C. Stennis (CVN 74) transits the Pacific Ocean alongside USNS Yukon.jpg（美国海军官方影像 / 公开实拍），点击可查看大图。"><img src="images/stennis-transit-yukon.jpg" alt="斯坦尼斯号横渡太平洋时与 USNS Yukon 并行，甲板标线与舰岛清晰"><div class="g-cap">斯坦尼斯号与补给舰并行<small>CVN-74 · ALONGSIDE USNS YUKON</small></div></div>
+    <div class="g-item wide" data-cap="罗斯福号全甲板俯视 · CVN-71 · FLIGHT DECK 2020。Wikimedia Commons：The aircraft carrier USS Theodore Roosevelt (CVN 71) transits the Pacific Ocean Jan. 25, 2020.jpg（美国海军官方影像 / 公开实拍），点击可查看大图。"><img src="images/roosevelt-deck.jpg" alt="罗斯福号 2020 年 1 月横渡太平洋的俯视实拍，飞行甲板与舰载机列阵完整入镜"><div class="g-cap">罗斯福号全甲板俯视<small>CVN-71 · FLIGHT DECK 2020</small></div></div>
+    <div class="g-item wide" data-cap="罗斯福号另一视角 · CVN-71 · SECOND ANGLE。Wikimedia Commons：USS Theodore Roosevelt (CVN 71) transits the Pacific Ocean Jan. 25, 2020.jpg（美国海军官方影像 / 公开实拍），点击可查看大图。"><img src="images/roosevelt-deck-angle.jpg" alt="罗斯福号同次太平洋航行的另一俯视角度，舰岛与斜角甲板清晰"><div class="g-cap">罗斯福号另一视角<small>CVN-71 · SECOND ANGLE</small></div></div>
+    <div class="g-item tall" data-cap="林肯号左舷全舰 · CVN-72 · PORT VIEW。Wikimedia Commons：A port view of the nuclear-powered aircraft carrier USS ABRAHAM LINCOLN (CVN-72) underway off Cape Henry, Va. - DPLA - c9eced2a2f0b47b462ee98ca9523b956.jpeg（美国海军官方影像 / 公开实拍），点击可查看大图。"><img src="images/lincoln-port.jpg" alt="林肯号在弗吉尼亚角外海航行的左舷全舰历史照片"><div class="g-cap">林肯号左舷全舰<small>CVN-72 · PORT VIEW</small></div></div>
+    <div class="g-item tall" data-cap="林肯号舾装码头 · CVN-72 · NEWPORT NEWS。Wikimedia Commons：A port view of the US Navy (USN) Nuclear-powered Aircraft Carrier USS ABRAHAM LINCOLN (CVN 72) tied up at a fitting out pier of Newport News Shipbuilding and Dry Dock Co - DPLA - 1b9a556f8d9cf3537b80f79fe0ba3844.jpeg（美国海军官方影像 / 公开实拍），点击可查看大图。"><img src="images/lincoln-fitting-out.jpg" alt="林肯号停靠纽波特纽斯造船厂舾装码头的实拍照片"><div class="g-cap">林肯号舾装码头<small>CVN-72 · NEWPORT NEWS</small></div></div>
+    <div class="g-item tall" data-cap="舰岛与 72 舷号 · CVN-72 · ISLAND STRUCTURE。Wikimedia Commons：A view of the port side of the island structure aboard the nuclear-powered aircraft carrier USS ABRAHAM LINCOLN (CVN-72) - DPLA - e050facdf8a6d320081710baa923bee0.jpeg（美国海军官方影像 / 公开实拍），点击可查看大图。"><img src="images/lincoln-island-72.jpg" alt="林肯号舰岛左舷特写，72 舷号与桅杆天线清晰可见"><div class="g-cap">舰岛与 72 舷号<small>CVN-72 · ISLAND STRUCTURE</small></div></div>
+    <div class="g-item wide" data-cap="F/A-18C 弹射起飞 · CATAPULT LAUNCH · CVN-68。Wikimedia Commons：A U.S. Marine Corps F-A-18C Hornet from Marine Fighter Attack Squadron (VMFA) 323 launches from a catapult on the aircraft carrier USS Nimitz (CVN 68) April 25, 2013, while underway in the Pacific Ocean 130425-N-KE148-114.jpg（美国海军官方影像 / 公开实拍），点击可查看大图。"><img src="images/hornet-catapult.jpg" alt="海军陆战队 VMFA-323 的 F/A-18C 从尼米兹号弹射起飞，甲板蒸汽与拦阻装置入镜"><div class="g-cap">F/A-18C 弹射起飞<small>CATAPULT LAUNCH · CVN-68</small></div></div>
+    <div class="g-item wide" data-cap="战斗群编队俯视 · BATTLE GROUP CHARLIE · CVN-70。Wikimedia Commons：An aerial bow view of Battle Group Charlie underway in formation. The nuclear-powered aircraft carrier USS CARL VINSON (CVN-70) is in the center of the group - DPLA - cb8dd9e4b766eb2583cf77d536b08341.jpeg（美国海军官方影像 / 公开实拍），点击可查看大图。"><img src="images/battle-group-charlie.jpg" alt="以卡尔·文森号为核心的战斗群编队航行俯视，多舰尾迹构成阵型"><div class="g-cap">战斗群编队俯视<small>BATTLE GROUP CHARLIE · CVN-70</small></div></div>
+    <div class="g-item tall" data-cap="X-47B 甲板测试 · X-47B · CVN-77。Wikimedia Commons：Northrop Grumman employees conduct tests on an X-47B unmanned combat air system on the flight deck of the aircraft carrier USS George H.W. Bush (CVN 77) in the Atlantic Ocean May 13, 2013 130513-N-TB177-195.jpg（美国海军官方影像 / 公开实拍），点击可查看大图。"><img src="images/x47b-deck-test.jpg" alt="X-47B 无人作战飞机在布什号飞行甲板进行测试的公开实拍"><div class="g-cap">X-47B 甲板测试<small>X-47B · CVN-77</small></div></div>
+    <div class="g-item tall" data-cap="缺员编队通场 · MISSING MAN FORMATION。Wikimedia Commons：Missing man formation 120709-N-MD114-001.jpg（美国海军官方影像 / 公开实拍），点击可查看大图。"><img src="images/missing-man.jpg" alt="舰载机以缺员编队队形从航母上空通场，甲板天线与信号旗入镜"><div class="g-cap">缺员编队通场<small>MISSING MAN FORMATION</small></div></div>
+    <div class="g-item tall" data-cap="海麻雀发射瞬间 · MK 29 · CVN-72。Wikimedia Commons：A trainer missile is launched from a Mark 29 NATO Sea Sparrow launcher on the starboard bow of the nuclear-powered aircraft carrier USS ABRAHAM LINCOLN (CVN-72) - DPLA - 9c7d148287446394ba963f5dfee45bb3.jpeg（美国海军官方影像 / 公开实拍），点击可查看大图。"><img src="images/sea-sparrow-launch.jpg" alt="林肯号右舷舰艏 Mk 29 北约海麻雀发射装置发射训练弹的实拍"><div class="g-cap">海麻雀发射瞬间<small>MK 29 · CVN-72</small></div></div>
+    <div class="g-item wide" data-cap="布什号打击群 · CVN-77 · STRIKE GROUP。Wikimedia Commons：The George H.W. Bush Carrier Strike Group is underway in the Atlantic Ocean. (11330398533).jpg（美国海军官方影像 / 公开实拍），点击可查看大图。"><img src="images/bush-strike-group.jpg" alt="布什号航母打击群在大西洋海况中编队航行，护航舰艇同框"><div class="g-cap">布什号打击群<small>CVN-77 · STRIKE GROUP</small></div></div>
+    <div class="g-item wide" data-cap="两打击群编队 · CVN-70 / CVN-73 · FORMATION。Wikimedia Commons：Ships from the George Washington and Carl Vinson Carrier Strike Groups are underway in formation. (15156435990).jpg（美国海军官方影像 / 公开实拍），点击可查看大图。"><img src="images/two-strike-groups.jpg" alt="华盛顿号与卡尔·文森号两个航母打击群舰艇编队航行的俯视实拍"><div class="g-cap">两打击群编队<small>CVN-70 / CVN-73 · FORMATION</small></div></div>
+    <div class="g-item tall" data-cap="美韩舰艇编队 · CVN-73 · ROK-US EXERCISE。Wikimedia Commons：South Korean and U.S. Navy ships are underway in formation with the aircraft carrier USS George Washington (CVN 73), center, off the coast of South Korea Oct. 3, 2013 131003-N-XN177-162.jpg（美国海军官方影像 / 公开实拍），点击可查看大图。"><img src="images/rok-us-formation.jpg" alt="华盛顿号居中与美韩海军舰艇在韩国近海组成编队"><div class="g-cap">美韩舰艇编队<small>CVN-73 · ROK-US EXERCISE</small></div></div>
+    <div class="g-item tall" data-cap="美加舰艇环航 · CVN-74 · MULTINATIONAL。Wikimedia Commons：Ships from the United States and Canada navigate into formation positions around the US Navy () Nimitz Class Aircraft Carrier USS JOHN C. STENNIS (CVN 74) while underway in the Paci - DPLA - 1e4d98b95634bb3f9738ef62b4339546.jpeg（美国海军官方影像 / 公开实拍），点击可查看大图。"><img src="images/us-canada-formation.jpg" alt="美加舰艇围绕斯坦尼斯号进入编队阵位，海面尾迹清晰"><div class="g-cap">美加舰艇环航<small>CVN-74 · MULTINATIONAL</small></div></div>
+    <div class="g-item tall" data-cap="斯坦尼斯号与新加坡舰艇 · CVN-74 · RSS FORMIDABLE。Wikimedia Commons：USS John C. Stennis, RSS Formidable and RSS Stalwart cruising in formation.jpg（美国海军官方影像 / 公开实拍），点击可查看大图。"><img src="images/stennis-rss-formation.jpg" alt="斯坦尼斯号与新加坡海军可畏号、坚信号护卫舰编队航行"><div class="g-cap">斯坦尼斯号与新加坡舰艇<small>CVN-74 · RSS FORMIDABLE</small></div></div>
+    <div class="g-item wide" data-cap="杜鲁门号海上补给 · RAS · USNS ARCTIC。Wikimedia Commons：The fast combat support ship USNS Arctic (T-AOE 8) transfers cargo to the aircraft carrier USS Harry S. Truman (CVN 75) during a replenishment at sea March 7, 2014, in the Gulf of Oman 140307-N-VE959-266.jpg（美国海军官方影像 / 公开实拍），点击可查看大图。"><img src="images/truman-replenishment.jpg" alt="快速战斗支援舰 USNS Arctic 向杜鲁门号转运物资，两舰并行甲板入镜"><div class="g-cap">杜鲁门号海上补给<small>RAS · USNS ARCTIC</small></div></div>
+    <div class="g-item wide" data-cap="并航补给近景 · CVN-75 · ALONGSIDE。Wikimedia Commons：The aircraft carrier USS Harry S. Truman (CVN 75), right, sails alongside the fast combat support ship USNS Arctic (T-AOE 8) during a replenishment at sea March 7, 2014, in the Gulf of Oman 140307-N-ZZ999-009.jpg（美国海军官方影像 / 公开实拍），点击可查看大图。"><img src="images/truman-alongside.jpg" alt="杜鲁门号与 USNS Arctic 并航补给的近距离视角，舰岛与补给索具清晰"><div class="g-cap">并航补给近景<small>CVN-75 · ALONGSIDE</small></div></div>
+    <div class="g-item tall" data-cap="斯坦尼斯号离珍珠港 · CVN-74 · PEARL HARBOR。Wikimedia Commons：The aircraft carrier USS John C. Stennis (CVN 74) departs Joint Base Pearl Harbor-Hickam, Hawaii, after a scheduled port visit April 24, 2013 130424-N-WF272-027.jpg（美国海军官方影像 / 公开实拍），点击可查看大图。"><img src="images/stennis-pearl-harbor.jpg" alt="斯坦尼斯号结束珍珠港靠泊后离港，港内水面与岸边植被入镜"><div class="g-cap">斯坦尼斯号离珍珠港<small>CVN-74 · PEARL HARBOR</small></div></div>
+    <div class="g-item tall" data-cap="瓦胡岛山景同框 · CVN-74 · HAWAII。Wikimedia Commons：The aircraft carrier USS John C. Stennis (CVN 74) departs Joint Base Pearl Harbor-Hickam, Hawaii, after a scheduled port visit April 24, 2013 130424-N-WX059-162.jpg（美国海军官方影像 / 公开实拍），点击可查看大图。"><img src="images/stennis-hawaii.jpg" alt="斯坦尼斯号驶离珍珠港，背景为瓦胡岛山脊与云层"><div class="g-cap">瓦胡岛山景同框<small>CVN-74 · HAWAII</small></div></div>
+    <div class="g-item tall" data-cap="尼米兹号舰岛 68 · CVN-68 · ISLAND DETAIL。Wikimedia Commons：The aircraft carrier USS Nimitz (CVN 68) arrives at Joint Base Pearl Harbor-Hickam, Hawaii, for a scheduled port visit Dec. 3, 2013 131203-N-FF306-046.jpg（美国海军官方影像 / 公开实拍），点击可查看大图。"><img src="images/nimitz-island-68.jpg" alt="尼米兹号抵达珍珠港时的舰岛特写，68 舷号与信号旗清晰"><div class="g-cap">尼米兹号舰岛 68<small>CVN-68 · ISLAND DETAIL</small></div></div>
+    <div class="g-item wide" data-cap="艾森豪威尔号大转弯 · CVN-69 · HIGH SPEED TURN。Wikimedia Commons：The aircraft carrier USS Dwight D. Eisenhower (CVN 69) transits the Atlantic Ocean, July 16, 2019 (48348665806).jpg（美国海军官方影像 / 公开实拍），点击可查看大图。"><img src="images/eisenhower-turn.jpg" alt="艾森豪威尔号 2019 年横渡大西洋时高速转向，舰艉拖出大片白色浪迹"><div class="g-cap">艾森豪威尔号大转弯<small>CVN-69 · HIGH SPEED TURN</small></div></div>
+    <div class="g-item wide" data-cap="塞浦路斯锚泊 · CVN-69 · LIMASSOL。Wikimedia Commons：Aerial port view of the U.S. Navy Nimitz Class Aircraft Carrier USS DWIGHT D. EISENHOWER (CVN 69) anchored off the coast of Limassol, Cyprus during its port visit there on Oct. 25, - DPLA - 54b86bc13d4abf41318039566df63a90.jpeg（美国海军官方影像 / 公开实拍），点击可查看大图。"><img src="images/eisenhower-anchor.jpg" alt="艾森豪威尔号在塞浦路斯利马索尔外海锚泊的黄昏侧视实拍"><div class="g-cap">塞浦路斯锚泊<small>CVN-69 · LIMASSOL</small></div></div>
+    <div class="g-item tall" data-cap="阿拉伯海落日剪影 · CVN-74 · SUNSET。Wikimedia Commons：The aircraft carrier USS John C. Stennis (CVN 74) operates in the Arabian Sea during sunset on Jan 130105-N-ZZ999-001.jpg（美国海军官方影像 / 公开实拍），点击可查看大图。"><img src="images/arabian-sunset.jpg" alt="斯坦尼斯号在阿拉伯海日落中航行的剪影实拍"><div class="g-cap">阿拉伯海落日剪影<small>CVN-74 · SUNSET</small></div></div>
+    <div class="g-item tall" data-cap="里根号舰艉升降机 · CVN-76 · STERN ELEVATOR。Wikimedia Commons：Port bow view of the US Navy (USN) NIMITZ CLASS- Aircraft Carrier, USS RONALD REAGAN (CVN 76), underway in the Atlantic Ocean during an unscheduled evening departure from Naval Stat - DPLA - 1bd5cdda1c97e4eb1352081017b520a5.jpeg（美国海军官方影像 / 公开实拍），点击可查看大图。"><img src="images/reagan-stern-elevator.jpg" alt="里根号傍晚出航时的左舷舰艉视角，黄色舷侧升降机清晰"><div class="g-cap">里根号舰艉升降机<small>CVN-76 · STERN ELEVATOR</small></div></div>
+    <div class="g-item tall" data-cap="甲板升降机作业 · CVN-75 · DECK CREW。Wikimedia Commons：U.S. Navy Aviation Ordnanceman 3rd Class William Neilds lifts cargo with a forklift on the flight deck of the aircraft carrier USS Harry S. Truman (CVN 75) during a replenishment at sea in the Gulf of Oman 131002-N-GR168-028.jpg（美国海军官方影像 / 公开实拍），点击可查看大图。"><img src="images/deck-elevator-crew.jpg" alt="杜鲁门号飞行甲板上的黄色升降机与弹药搬运作业实拍"><div class="g-cap">甲板升降机作业<small>CVN-75 · DECK CREW</small></div></div>
+
+  </div>
+</section>
+
+<!-- 参数 -->
+<section id="spec-sec">
+  <div class="sec-head"><span class="no">03 / SPECIFICATIONS</span><h2>性能参数</h2></div>
+  以下数据整理自美国海军官方公开发布、Naval Vessel Register、HII 纽波特纽斯与权威年鉴；排水量、航速、舰载机与武备数量存在批次与统计口径差异，已逐项标注，官方未公布的精确数值不做推测。
+  <div class="spec-grid">
+    <div class="spec-card">
+      <h3>舰体尺度</h3>
+      <div class="spec-row"><span class="k">全长</span><span class="v">332.8 m<em>1,092 ft</em></span></div>
+      <div class="spec-row"><span class="k">水线长</span><span class="v">317.0 m<em>1,040 ft</em></span></div>
+      <div class="spec-row"><span class="k">飞行甲板宽</span><span class="v">76.8 m<em>252 ft · 另有 76.4/77.8 m 口径</em></span></div>
+      <div class="spec-row"><span class="k">水线宽</span><span class="v">40.8 m<em>134 ft</em></span></div>
+      <div class="spec-row"><span class="k">吃水</span><span class="v">11.3 m 最大航行<em>限制 12.5 m</em></span></div>
+    </div>
+    <div class="spec-card">
+      <h3>排水量与航速</h3>
+      <div class="spec-row"><span class="k">满载排水量</span><span class="v">100,000–104,600 长吨<em>约 101,600–106,300 公吨</em></span></div>
+      <div class="spec-row"><span class="k">初始设计值</span><span class="v">87,000 长吨<em>后期批次与改装后增重</em></span></div>
+      <div class="spec-row"><span class="k">最大航速</span><span class="v">30 节以上<em>首舰条目记 31.5 节</em></span></div>
+      <div class="spec-row"><span class="k">续航力</span><span class="v">近乎无限<em>核动力 · 20–25 年换料周期</em></span></div>
+      <div class="spec-row"><span class="k">设计寿命</span><span class="v">约 50 年<em>中期一次 RCOH</em></span></div>
+    </div>
+    <div class="spec-card">
+      <h3>核动力装置</h3>
+      <div class="spec-row"><span class="k">反应堆</span><span class="v">2 × 西屋 A4W 压水堆</span></div>
+      <div class="spec-row"><span class="k">推进</span><span class="v">4 × 蒸汽轮机 / 4 轴</span></div>
+      <div class="spec-row"><span class="k">轴功率</span><span class="v">约 260,000 shp<em>约 190 MW · 公开常用口径</em></span></div>
+      <div class="spec-row"><span class="k">换料周期</span><span class="v">20–25 年<em>一次装料</em></span></div>
+      <div class="spec-row"><span class="k">RCOH</span><span class="v">全寿命一次<em>约服役第 23–24 年</em></span></div>
+    </div>
+    <div class="spec-card">
+      <h3>航空作业设施</h3>
+      <div class="spec-row"><span class="k">起飞方式</span><span class="v">CATOBAR<em>斜直两段式飞行甲板</em></span></div>
+      <div class="spec-row"><span class="k">弹射器</span><span class="v">4 部 C-13 蒸汽弹射器<em>首部 2 + 斜角甲板 2</em></span></div>
+      <div class="spec-row"><span class="k">升降机</span><span class="v">4 部舷侧升降机<em>约 25.9 × 15.9 m</em></span></div>
+      <div class="spec-row"><span class="k">拦阻装置</span><span class="v">4 道 MK 7 拦阻索<em>CVN-76/77 有 3 道口径</em></span></div>
+      <div class="spec-row"><span class="k">机库</span><span class="v">封闭式全通甲板<em>内部构造未公开</em></span></div>
+    </div>
+    <div class="spec-card">
+      <h3>舰载机与编制</h3>
+      <div class="spec-row"><span class="k">典型航空联队</span><span class="v">约 64 架<em>另有 85–90 架口径，随部署变化</em></span></div>
+      <div class="spec-row"><span class="k">主力机型</span><span class="v">F/A-18E/F 超级大黄蜂<em>近年增编 F-35C</em></span></div>
+      <div class="spec-row"><span class="k">支援机型</span><span class="v">E-2D · EA-18G · MH-60 等</span></div>
+      <div class="spec-row"><span class="k">舰员</span><span class="v">3,532 人<em>航空联队另 2,480 人</em></span></div>
+      <div class="spec-row"><span class="k">全舰人数</span><span class="v">5,000–5,200 人<em>含航空联队</em></span></div>
+    </div>
+    <div class="spec-card">
+      <h3>舰电与自卫武备</h3>
+      <div class="spec-row"><span class="k">雷达</span><span class="v">AN/SPS-48E · SPS-49(V)5 · SPQ-9B</span></div>
+      <div class="spec-row"><span class="k">电子战</span><span class="v">AN/SLQ-32A(V)4<em>SLQ-25A 拖曳诱饵</em></span></div>
+      <div class="spec-row"><span class="k">近程防空</span><span class="v">2–3 座 Mk 29 海麻雀 / ESSM</span></div>
+      <div class="spec-row"><span class="k">末端拦截</span><span class="v">3–4 座 Mk 15 密集阵 · 2 座 Mk 49 拉姆</span></div>
+      <div class="spec-row"><span class="k">防护</span><span class="v">重要舱室 64 mm 凯夫拉<em>具体防护细节未公开</em></span></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- 型号谱系 -->
+<section id="variant-sec" style="background: var(--bg2);">
+  <div class="sec-head"><span class="no">04 / VARIANTS</span><h2>公开型号谱系</h2></div>
+  美国海军官方一律称「尼米兹级」，不作子级区分；公开资料常按建造批次分为三组，以便说明排水量与甲板、舰岛的渐进改进。以下为整理性划分，不是官方型号。
+  <div class="variant-grid">
+    <div class="v-card">
+      <span class="v-tag alt">CVN-68 ~ 70</span>
+      <h4>早期批次（尼米兹子级）</h4>
+      <p>首舰 1968 年铺设龙骨、1972 年下水、1975 年 5 月 3 日服役；CVAN-68 于同年 6 月 30 日改编号 CVN-68。前三艘在 11 号干船坞建造，更接近初始设计，中文资料常记满载排水量约 91,000 吨级。三舰已于 1998–2009 年间依次完成 RCOH 换料大修。</p>
+      <div class="v-meta"><span>1975 / 1977 / 1982 服役</span><span>初始设计</span></div>
+    </div>
+    <div class="v-card">
+      <span class="v-tag">CVN-71 ~ 75</span>
+      <h4>中期批次（罗斯福子级）</h4>
+      <p>自「西奥多·罗斯福」号起改进防护并加装凯夫拉装甲，舰体与满载排水量相应增大，公开资料多记 97,000 吨以上；部分资料称自 CVN-72 起弹射器改用 C-13-2 型。五舰于 2009–2026 年间陆续进入 RCOH，其中「乔治·华盛顿」号 2017–2023 年大修历时约 69 个月。</p>
+      <div class="v-meta"><span>5 艘</span><span>防护与吨位提升</span></div>
+    </div>
+    <div class="v-card">
+      <span class="v-tag">CVN-76 ~ 77</span>
+      <h4>后期批次（里根子级）</h4>
+      <p>「罗纳德·里根」号与「乔治·H·W·布什」号，舰岛、飞行甲板与航空保障布局进一步优化，CVN-77 以新型「拉姆」导弹取代部分「密集阵」，被视为通向福特级的过渡构型。两舰分别于 2003 年、2009 年服役，尚未进行 RCOH。</p>
+      <div class="v-meta"><span>2 艘</span><span>福特级过渡</span></div>
+    </div>
+    <div class="v-card">
+      <span class="v-tag">CVN-78 / 79</span>
+      <h4>福特级接替</h4>
+      <p>福特级首舰 CVN-78 于 2017 年 7 月 22 日服役，尼米兹级自此不再是世界最大军舰。按 2026 年公开计划，首舰 CVN-68 将于 2027 年 3 月停用，由福特级二号舰 CVN-79「约翰·F·肯尼迪」号（计划同月交付）接替；联邦法律要求海军保持至少 11 艘现役航母。</p>
+      <div class="v-meta"><span>电磁弹射 EMALS</span><span>2027 接替</span></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- 实战表现 -->
+<section id="combat-sec">
+  <div class="sec-head"><span class="no">05 / COMBAT RECORD</span><h2>实战与任务表现</h2></div>
+  先说结论：本级 10 艘舰累计服役超过半个世纪，几乎参与冷战后期以来美国海军所有主要危机响应与作战行动；以下只列官方与权威媒体公开报道的节点。
+  <div class="combat-wrap">
+    <div class="combat-main">
+      <h3>官方公开的任务表现</h3>
+      <p><b>冷战后期危机响应。</b>1979–1980 年伊朗人质危机期间部署，1980 年支援「鹰爪行动」（Operation Eagle Claw / Evening Light，救援中止）；1988 年参与「诚挚意志」护航行动；1991 年 2 月尼米兹号出航赴波斯湾，在「沙漠风暴」行动后期接替「突击者」号；1993、1997 年参与「南部监视」行动。</p>
+      <p><b>2001 年后的反恐战争。</b>尼米兹号 2001 年 9 月调防太平洋，随后参与 10 月起的「持久自由行动」，2003 年 3 月起支援「伊拉克自由行动」；CVN-71 在 2001 年创下连续 153 天海上作业纪录，CVN-72 的甲板是 2003 年 5 月「任务完成」演讲现场；CVN-73 于 2011 年参与日本「友谊行动」救灾。</p>
+      <p><b>近十年的长期部署。</b>尼米兹号 2020 年 6 月至 2021 年 2 月完成约 11 个月不靠港的全球部署（印太与中东）；CVN-76 于 2015 年前驻横须贺；2025 年 3—12 月尼米兹号完成最后一次部署，官方通报航行 82,000 余海里、出动 8,500 余架次并实施 50 次海上补给。2026 年该舰转作训练航母并调整母港至诺福克。</p>
+      <div class="alert">口径说明：本页只整理美国海军官方发布、USNI News 等权威媒体与公开舰史的记录；不同来源对出动架次、部署时长与行动名称存在口径差异，逐项标注，不推测作战细节与未公开内部系统。</div>
+
+    </div>
+    <div class="combat-list">
+      <div class="c-item"><span class="year">1980</span><div><h4>鹰爪行动</h4><p>伊朗人质危机期间，尼米兹号参与救援行动的海上支援，行动因故中止。</p></div></div>
+      <div class="c-item"><span class="year">1991</span><div><h4>沙漠风暴</h4><p>尼米兹号 2 月出航赴波斯湾，在海湾战争后期接替「突击者」号。</p></div></div>
+      <div class="c-item"><span class="year">2001</span><div><h4>持久自由行动</h4><p>调防太平洋后参与阿富汗方向作战，同型多舰随后投入中东部署。</p></div></div>
+      <div class="c-item"><span class="year">2003</span><div><h4>伊拉克自由行动</h4><p>尼米兹号部署 8 个月支援伊拉克方向作战，11 月返回圣迭戈。</p></div></div>
+      <div class="c-item"><span class="year">2020</span><div><h4>11 个月全球部署</h4><p>疫情背景下连续不靠港，横跨印太与中东两大责任区。</p></div></div>
+      <div class="c-item"><span class="year">2025</span><div><h4>最后一次部署</h4><p>3 月出发、12 月 16 日返回，覆盖亚洲与中东方向并参与多舰队协同。</p></div></div>
+
+    </div>
+  </div>
+</section>
+
+<!-- 时间线 -->
+<section id="timeline-sec" style="background: var(--bg2);">
+  <div class="sec-head"><span class="no">06 / HISTORY</span><h2>发展历程</h2></div>
+  从首舰开工到首舰停用规划的关键节点（日期按公开舰史；规划节点以 2026 年海军与 USNI News 通报为准）。
+  <div class="timeline">
+    <div class="t-item"><div class="year">1968.06</div><h4>首舰铺设龙骨</h4><p>CVN-68 在纽波特纽斯造船厂开工，1967 财年获国会批准。</p></div>
+    <div class="t-item"><div class="year">1972.05</div><h4>首舰下水</h4><p>5 月 13 日由尼米兹之女 Catherine Nimitz Lay 主持命名洗礼。</p></div>
+    <div class="t-item"><div class="year">1975.05</div><h4>首舰服役</h4><p>5 月 3 日在诺福克服役，同年 6 月 30 日由 CVAN-68 改编号 CVN-68。</p></div>
+    <div class="t-item"><div class="year">1998</div><h4>首次 RCOH</h4><p>尼米兹号进厂换料与综合大修（1998–2001），开启全级中期大修序列。</p></div>
+    <div class="t-item"><div class="year">2009.01</div><h4>末舰服役</h4><p>1 月 10 日 CVN-77「乔治·H·W·布什」号服役，10 艘全部建成。</p></div>
+    <div class="t-item"><div class="year">2017.07</div><h4>福特级入列</h4><p>CVN-78 服役，结束尼米兹级保持四十余年的世界最大军舰纪录。</p></div>
+    <div class="t-item"><div class="year">2026</div><h4>首舰最后航渡</h4><p>3 月离开布雷默顿绕行南美，7 月抵达诺福克，转作训练航母。</p></div>
+    <div class="t-item"><div class="year">2027.03</div><h4>首舰停用规划</h4><p>计划停用并由 CVN-79 接替；此前曾计划 2026 年 5 月，获延长 10 个月。</p></div>
+
+  </div>
+</section>
+
+<footer>
+  <div>尼米兹级展示台 · 军事爱好者系列</div>
+  <div class="warn">* 页面图片均为公开渠道真实实拍照片（以美国海军官方影像 / Wikimedia Commons 收录为主），非 AI 生成；参数、型号与历程信息整理自公开资料，仅供爱好者交流参考</div>
+</footer>
+
+<!-- 灯箱 -->
+<div id="lightbox"><img src="" alt=""><p></p></div>
+
+<script>
+/* ---------- 3D 控制台全屏切换 ---------- */
+const stageFrame = document.getElementById('stage-frame');
+const btnFull = document.getElementById('btn-full');
+const btnClose = document.getElementById('btn-close');
+function setFull(on) {
+  stageFrame.classList.toggle('full', on);
+  btnFull.textContent = on ? '退出全屏' : '⛶ 全屏查看大图';
+  btnClose.style.display = on ? 'block' : 'none';
+  document.body.style.overflow = on ? 'hidden' : '';
+}
+btnFull.addEventListener('click', () => setFull(!stageFrame.classList.contains('full')));
+btnClose.addEventListener('click', () => setFull(false));
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && stageFrame.classList.contains('full')) setFull(false);
+});
+
+/* ---------- 图库 / 结构图集灯箱 ---------- */
+const lightbox = document.getElementById('lightbox');
+const lbImg = lightbox.querySelector('img');
+const lbCap = lightbox.querySelector('p');
+document.querySelectorAll('.g-item, .cut-item').forEach(item => {
+  item.addEventListener('click', () => {
+    lbImg.src = item.querySelector('img').src;
+    lbCap.textContent = item.dataset.cap;
+    lightbox.classList.add('show');
+  });
+});
+document.getElementById('stage-shot').addEventListener('click', () => {
+  lbImg.src = document.getElementById('stage-shot').src;
+  lbCap.textContent = document.getElementById('stage-shot').dataset.cap;
+  lightbox.classList.add('show');
+});
+lightbox.addEventListener('click', () => lightbox.classList.remove('show'));
+</script>
+</body>
+</html>

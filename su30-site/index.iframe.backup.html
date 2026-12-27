@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>苏-30 侧卫 · 展示台</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --bg2: #eaeef3;
+    --panel: #ffffff;
+    --line: #d5dde6;
+    --text: #1b2531;
+    --muted: #5f7186;
+    --red: #c8102e;
+    --gold: #9a7722;
+    --hud: #0b7d68;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    overflow-x: hidden;
+  }
+  /* ============ 导航 ============ */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 13px 5vw;
+    background: rgba(255,255,255,.88);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .logo { display: flex; align-items: center; gap: 12px; font-weight: 700; letter-spacing: 2px; }
+  .logo .mark {
+    width: 34px; height: 34px; border: 2px solid var(--red);
+    display: grid; place-items: center; color: var(--red);
+    font-size: 12px; font-weight: 800; transform: skewX(-8deg);
+  }
+  .nav-links { display: flex; gap: 26px; font-size: 14px; }
+  .nav-links a { color: var(--muted); text-decoration: none; transition: color .2s; letter-spacing: 1px; }
+  .nav-links a:hover { color: var(--red); }
+  @media (max-width: 760px) { .nav-links { display: none; } }
+
+  /* ============ HERO ============ */
+  .hero {
+    position: relative; min-height: 90vh;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 0 5vw 9vh;
+    background: url("images/feature.jpg") center 40% / cover no-repeat;
+  }
+  .hero::before {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(20,28,38,.30) 0%, rgba(20,28,38,.10) 42%, rgba(244,246,249,1) 100%);
+  }
+  .hero > * { position: relative; }
+  .hero .tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    color: #eaf4f1; font-size: 13px; letter-spacing: 4px; margin-bottom: 18px;
+    text-shadow: 0 1px 6px rgba(10,20,30,.6);
+  }
+  .hero .tag::before { content: ""; width: 26px; height: 1px; background: #eaf4f1; }
+  .hero h1 {
+    font-size: clamp(56px, 10vw, 130px); line-height: 1;
+    font-weight: 800; letter-spacing: 6px;
+    color: #ffffff; text-shadow: 0 2px 18px rgba(10,20,30,.55);
+  }
+  .hero h1 .en {
+    display: block; font-size: clamp(15px, 2vw, 22px); font-weight: 400;
+    color: #e3ebf3; letter-spacing: 8px; margin-top: 14px;
+  }
+  .hero .sub { max-width: 600px; margin-top: 22px; line-height: 1.9; font-size: 15px; color: #33404f; }
+  .hero-stats { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+  .chip {
+    border: 1px solid var(--line); background: rgba(255,255,255,.92);
+    padding: 10px 18px; font-size: 13px; color: var(--muted);
+    box-shadow: 0 2px 10px rgba(27,37,49,.06);
+  }
+  .chip b { color: var(--red); font-size: 16px; margin-right: 6px; font-family: Consolas, monospace; }
+
+  /* ============ 通用区块 ============ */
+  section { padding: 90px 5vw; }
+  .sec-head { display: flex; align-items: baseline; gap: 18px; margin-bottom: 14px; }
+  .sec-head .no { font-family: Consolas, monospace; color: var(--red); font-size: 14px; letter-spacing: 2px; }
+  .sec-head h2 { font-size: clamp(26px, 3.6vw, 40px); letter-spacing: 4px; font-weight: 700; }
+  .sec-desc { color: var(--muted); max-width: 660px; line-height: 1.9; font-size: 14.5px; margin-bottom: 40px; }
+
+  /* ============ 3D 结构透视台 ============ */
+  .stage-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .stage-bar button, .stage-bar a {
+    background: var(--panel); color: var(--text); border: 1px solid var(--line);
+    padding: 9px 16px; font-size: 13px; cursor: pointer; letter-spacing: 1px;
+    text-decoration: none; font-family: inherit; transition: all .2s;
+    box-shadow: 0 2px 8px rgba(27,37,49,.06);
+  }
+  .stage-bar button:hover, .stage-bar a:hover { border-color: var(--hud); color: var(--hud); }
+  .stage-bar .hint { margin-left: auto; color: var(--muted); font-size: 12px; letter-spacing: .5px; }
+  #stage-frame {
+    position: relative; width: 100%; aspect-ratio: 16 / 9;
+    border: 1px solid var(--line); background: #f3f2ee; overflow: hidden;
+    box-shadow: 0 4px 24px rgba(27,37,49,.08);
+  }
+  #stage-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+  #stage-frame.full {
+    position: fixed; inset: 0; z-index: 300;
+    width: 100vw; height: 100vh; aspect-ratio: auto; border: 0;
+  }
+  .btn-close {
+    position: fixed; top: 16px; right: 18px; z-index: 310; display: none;
+    background: rgba(255,255,255,.95); color: var(--text); border: 1px solid var(--line);
+    padding: 9px 16px; font-size: 13px; cursor: pointer; font-family: inherit;
+    box-shadow: 0 3px 14px rgba(27,37,49,.18);
+  }
+  .cut-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 22px; }
+  .cut-item {
+    position: relative; overflow: hidden; cursor: pointer; aspect-ratio: 16 / 9;
+    border: 1px solid var(--line); background: #fff; box-shadow: 0 2px 12px rgba(27,37,49,.07);
+  }
+  .cut-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s; }
+  .cut-item:hover img { transform: scale(1.06); }
+  .cut-cap {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 10px 9px;
+    background: linear-gradient(transparent, rgba(16,24,34,.88));
+    font-size: 12px; letter-spacing: .5px; color: #f0f4f8; text-align: center;
+  }
+  .cut-note { margin-top: 14px; color: var(--muted); font-size: 13px; line-height: 1.9; }
+  @media (max-width: 900px) { .cut-strip { grid-template-columns: repeat(2, 1fr); } .stage-bar .hint { margin-left: 0; } }
+
+  /* ============ 图库 ============ */
+  .gallery { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
+  .g-item {
+    position: relative; overflow: hidden; cursor: pointer;
+    border: 1px solid var(--line); background: var(--panel);
+    box-shadow: 0 2px 12px rgba(27,37,49,.07);
+  }
+  .g-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s; }
+  .g-item:hover img { transform: scale(1.06); }
+  .g-cap {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 14px 12px;
+    background: linear-gradient(transparent, rgba(16,24,34,.85));
+    font-size: 13px; letter-spacing: 1px; color: #f0f4f8;
+  }
+  .g-cap small { display: block; color: #b9c6d4; font-size: 11px; margin-top: 3px; letter-spacing: 2px; }
+  .g-item.wide { grid-column: span 3; aspect-ratio: 16/9; }
+  .g-item.tall { grid-column: span 2; aspect-ratio: 4/3; }
+  @media (max-width: 860px) {
+    .gallery { grid-template-columns: repeat(2, 1fr); }
+    .g-item.wide, .g-item.tall { grid-column: span 2; }
+  }
+  /* 灯箱 */
+  #lightbox {
+    position: fixed; inset: 0; z-index: 200; background: rgba(240,244,248,.94);
+    display: none; place-items: center; cursor: zoom-out;
+  }
+  #lightbox.show { display: grid; }
+  #lightbox img { max-width: 92vw; max-height: 86vh; border: 1px solid var(--line); box-shadow: 0 10px 50px rgba(27,37,49,.3); }
+  #lightbox p { position: absolute; bottom: 26px; color: var(--muted); font-size: 13px; letter-spacing: 2px; }
+
+  /* ============ 参数 ============ */
+  .spec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .spec-card { border: 1px solid var(--line); background: var(--panel); padding: 26px 24px; box-shadow: 0 2px 12px rgba(27,37,49,.06); }
+  .spec-card h3 {
+    font-size: 15px; letter-spacing: 3px; color: var(--gold);
+    padding-bottom: 14px; margin-bottom: 6px; border-bottom: 1px dashed var(--line);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .spec-card h3::before { content: "◆"; font-size: 10px; color: var(--red); }
+  .spec-row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 11px 0; border-bottom: 1px solid rgba(213,221,230,.6); font-size: 14px;
+  }
+  .spec-row:last-child { border-bottom: none; }
+  .spec-row .k { color: var(--muted); }
+  .spec-row .v { font-family: Consolas, monospace; color: var(--text); font-size: 14.5px; text-align: right; }
+  .spec-row .v em { color: var(--hud); font-style: normal; font-size: 11px; margin-left: 4px; }
+
+  /* ============ 型号谱系 ============ */
+  .variant-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .v-card {
+    border: 1px solid var(--line); background: var(--panel);
+    padding: 24px; box-shadow: 0 2px 12px rgba(27,37,49,.06);
+    position: relative; overflow: hidden;
+  }
+  .v-card::before { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 3px; background: var(--red); }
+  .v-card .v-tag {
+    display: inline-block; font-family: Consolas, monospace; font-size: 12px;
+    color: #fff; background: var(--red); padding: 3px 10px; letter-spacing: 2px; margin-bottom: 12px;
+  }
+  .v-card .v-tag.alt { background: var(--hud); }
+  .v-card h4 { font-size: 17px; letter-spacing: 2px; margin-bottom: 10px; }
+  .v-card p { color: var(--muted); font-size: 13.5px; line-height: 1.85; }
+  .v-card .v-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .v-card .v-meta span {
+    font-size: 12px; color: var(--muted); border: 1px solid var(--line);
+    padding: 4px 10px; background: var(--bg);
+  }
+
+  /* ============ 实战表现 ============ */
+  .combat-wrap { display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; }
+  @media (max-width: 900px) { .combat-wrap { grid-template-columns: 1fr; } }
+  .combat-main {
+    border: 1px solid var(--line); background: var(--panel); padding: 28px;
+    box-shadow: 0 2px 12px rgba(27,37,49,.06);
+  }
+  .combat-main h3 { font-size: 17px; letter-spacing: 2px; margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
+  .combat-main h3::before { content: "◆"; font-size: 10px; color: var(--red); }
+  .combat-main p { color: #3d4d60; font-size: 14px; line-height: 2; margin-bottom: 12px; }
+  .combat-main .alert {
+    margin-top: 16px; border-left: 3px solid var(--gold);
+    background: #fbf6e9; padding: 14px 16px; font-size: 13px; color: #6d5c25; line-height: 1.9;
+  }
+  .combat-list { display: flex; flex-direction: column; gap: 12px; }
+  .c-item {
+    border: 1px solid var(--line); background: var(--panel); padding: 18px 20px;
+    box-shadow: 0 2px 10px rgba(27,37,49,.05);
+    display: flex; gap: 14px; align-items: flex-start;
+  }
+  .c-item .year {
+    font-family: Consolas, monospace; color: var(--red); font-size: 13px;
+    white-space: nowrap; padding-top: 2px; min-width: 74px;
+  }
+  .c-item h4 { font-size: 14.5px; letter-spacing: 1px; margin-bottom: 5px; }
+  .c-item p { color: var(--muted); font-size: 13px; line-height: 1.8; }
+
+  /* ============ 时间线 ============ */
+  .timeline { position: relative; max-width: 760px; margin-left: 12px; }
+  .timeline::before { content: ""; position: absolute; left: 0; top: 6px; bottom: 6px; width: 1px; background: #c3cfdb; }
+  .t-item { position: relative; padding: 0 0 38px 34px; }
+  .t-item:last-child { padding-bottom: 0; }
+  .t-item::before {
+    content: ""; position: absolute; left: -5px; top: 5px;
+    width: 9px; height: 9px; background: var(--red); transform: rotate(45deg);
+  }
+  .t-item .year { font-family: Consolas, monospace; color: var(--red); font-size: 15px; letter-spacing: 2px; margin-bottom: 6px; }
+  .t-item h4 { font-size: 16px; letter-spacing: 1px; margin-bottom: 6px; }
+  .t-item p { color: var(--muted); font-size: 13.5px; line-height: 1.8; }
+
+  /* ============ 底部 ============ */
+  footer { border-top: 1px solid var(--line); padding: 34px 5vw; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; color: var(--muted); font-size: 12.5px; letter-spacing: 1px; background: var(--bg2); }
+
+  ::-webkit-scrollbar { width: 10px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: #c3cfdb; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo"><div class="mark">苏30</div><span>侧卫展示台</span></div>
+  <div class="nav-links">
+    <a href="#stage-sec">3D 结构透视</a>
+    <a href="#gallery-sec">多角度图集</a>
+    <a href="#spec-sec">性能参数</a>
+    <a href="#variant-sec">型号谱系</a>
+    <a href="#combat-sec">实战表现</a>
+    <a href="#timeline-sec">发展历程</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="tag">SUKHOI Su-30 · FLANKER-C</div>
+  <h1>苏-30<span class="en">侧 卫 · 双 座 双 发 重 型 多 用 途 战 斗 机</span></h1>
+  <p class="sub">由苏霍伊设计局在苏-27UB 双座教练机基础上发展的双座双发重型多用途战斗机，早期称苏-27PU 远程截击机，1996 年由俄罗斯国防部正式更名为苏-30。家族因出口需求分为两条产线：共青城厂（KnAAPO）的 Su-30MKK / MK2 与伊尔库茨克厂（Irkut）的 Su-30MKI 系列，后者带鸭翼与推力矢量。北约代号 Flanker-C（家族统称），1989 年首飞，累计产量 630 架以上，装备十余个国家。</p>
+  <div class="hero-stats">
+    <div class="chip"><b>21.9m</b>机长</div>
+    <div class="chip"><b>14.7m</b>翼展</div>
+    <div class="chip"><b>Ma 2.0</b>最大速度</div>
+    <div class="chip"><b>8t</b>最大载弹</div>
+    <div class="chip"><b>1989</b>首飞年份</div>
+  </div>
+
+</header>
+
+<!-- 3D 展示 -->
+<section id="stage-sec">
+  <div class="sec-head"><span class="no">01 / INTERACTIVE</span><h2>3D 结构透视台</h2></div>
+  内嵌离线 3D 结构透视控制台：按公开外形整理 11 个可查看子系统，支持「拆解程度」与「鸭翼偏转」双滑块、6 视角、实体 / 透视 / 剖面三种显示模式与 45 秒自动导览。升力体翼身融合机身、翼根大边条、双垂尾、翼下可调进气道、双 AL-31F 与串列双座座舱，以及仅伊尔库特产线（Su-30MKI / SM 等）装备的三翼面鸭翼均可单独聚焦。模型为代码几何的科普示意，不代表工程图纸，不含未公开内部构造；20 张真实实拍照片见下方「多角度图集」。
+  <div class="stage-bar">
+    <button id="btn-full">⛶ 全屏控制台</button>
+    <a href="teardown.html" target="_blank" rel="noopener">↗ 新窗口打开</a>
+    <span class="hint">拖拽旋转 · 滚轮缩放 · 点击左侧子系统 · 空格暂停 · H 隐藏界面 · R 重置</span>
+  </div>
+  <div id="stage-frame">
+    <iframe src="teardown.html" title="苏-30 侧卫 3D 结构透视台" loading="lazy" allowfullscreen></iframe>
+  </div>
+  <button id="btn-close" class="btn-close">✕ 退出全屏（ESC）</button>
+
+  <div class="cut-strip">
+    <div class="cut-item" data-cap="结构透视台 · 整体界面 · 中文 HUD 与全机示意"><img src="images/teardown-preview.png" alt="整体界面"><div class="cut-cap">整体界面</div></div>
+    <div class="cut-item" data-cap="前侧视角 · 双垂尾、翼下进气道与串列双座座舱盖"><img src="images/struct-closed.png" alt="正面构型"><div class="cut-cap">正面构型</div></div>
+    <div class="cut-item" data-cap="挂载视角 · 翼下多用途挂点与武器通用示意"><img src="images/struct-bay.png" alt="外挂构型"><div class="cut-cap">外挂构型</div></div>
+    <div class="cut-item" data-cap="剖面模式 · 机身通用机构布置示意"><img src="images/struct-section.png" alt="剖切检视"><div class="cut-cap">剖切检视</div></div>
+    <div class="cut-item" data-cap="俯视环绕 · 梯形主翼、翼根边条与双发布局"><img src="images/struct-orbit.png" alt="俯视检视"><div class="cut-cap">俯视检视</div></div>
+
+  </div>
+  <p class="cut-note">↑ 结构透视台五种状态预览，点击可放大。控制台为完全自包含的 3D 页面，无需联网即可运行。</p>
+</section>
+
+<!-- 图库 -->
+<section id="gallery-sec" style="background: var(--bg2);">
+  <div class="sec-head"><span class="no">02 / GALLERY</span><h2>多角度图集</h2></div>
+  图集为公开来源的真实实拍照片：Wikimedia Commons 自由授权实拍（俄制各改型、航展与飞行）＋ 新浪军事公开图集（中国空军苏-30MKK 训练与整备影像），共 20 个观察位，覆盖空中飞行、盘旋、编队、加力爬升、机腹与进气道、座舱、地勤整备、航展静展与停机坪列阵。点击图片查看大图与来源说明。
+  <div class="gallery">
+    <div class="g-item wide" data-cap="蓝红涂装苏-30 空中大角度盘旋，机腹挂点、两台发动机短舱与双垂尾同时入镜。Wikimedia Commons：File:Sukhoi Su-30 inflight.jpg。"><img src="images/01-banking.jpg" alt="蓝红涂装苏-30 大角度盘旋，机腹、双发短舱与双垂尾清晰"><div class="g-cap">大角度盘旋<small>BANKING · 机腹与双垂尾</small></div></div>
+    <div class="g-item wide" data-cap="四架苏-30 密集编队飞越海面上空，云层与海面为背景。图片来源：新浪军事「跟拍空军王牌飞行员驾苏-30MKK 战机训练全程」公开图集。"><img src="images/02-formation.jpg" alt="四架苏-30 编队飞越海面上空"><div class="g-cap">四机编队<small>FORMATION · 海面上空</small></div></div>
+    <div class="g-item tall" data-cap="苏-30 正面偏低视角特写，两侧矩形进气道、中央机身与机腹挂点布局清晰。图片来源：新浪军事公开图集。"><img src="images/03-underside.jpg" alt="苏-30 正面偏低视角，两侧进气道与双发短舱"><div class="g-cap">机腹与进气道<small>UNDERSIDE · 双发短舱</small></div></div>
+    <div class="g-item tall" data-cap="灰绿迷彩涂装苏-30 大仰角爬升，机腹、边条与双垂尾完整可见。Wikimedia Commons：File:Sukhoi Su 30.jpg。"><img src="images/04-climb.jpg" alt="迷彩涂装苏-30 大仰角爬升，露出机腹"><div class="g-cap">大仰角爬升<small>CLIMB · 迷彩涂装</small></div></div>
+    <div class="g-item tall" data-cap="蓝天背景下的苏-30 机腹俯视，浅色几何迷彩涂装、机翼与平尾平面形状清晰。Wikimedia Commons：File:SU-30 (3826383261).jpg。"><img src="images/05-topview.jpg" alt="蓝天背景下浅色几何迷彩苏-30 机腹视角"><div class="g-cap">机腹俯视<small>TOP VIEW · 几何迷彩</small></div></div>
+    <div class="g-item wide" data-cap="两架苏-30 在云层背景中近距编队飞行，双座座舱与双垂尾轮廓清楚。图片来源：新浪军事公开图集。"><img src="images/06-two-ship.jpg" alt="两架苏-30 近距编队飞行"><div class="g-cap">双机编队<small>TWO-SHIP · 近距编队</small></div></div>
+    <div class="g-item wide" data-cap="苏-30 加力爬升瞬间，双发尾喷口拖出明亮尾焰，机体呈大迎角姿态。图片来源：新浪军事公开图集。"><img src="images/07-afterburner.jpg" alt="苏-30 加力爬升，尾喷口拖出明亮尾焰"><div class="g-cap">加力爬升<small>AFTERBURNER · 尾焰</small></div></div>
+    <div class="g-item tall" data-cap="机库前的苏-30 正面视角，双垂尾、进气道与前起落架对称布局一目了然。图片来源：新浪军事公开图集。"><img src="images/08-hangar.jpg" alt="机库前的苏-30 正面视角"><div class="g-cap">机库正面<small>HANGAR · 正面视角</small></div></div>
+    <div class="g-item tall" data-cap="苏-30 在跑道上侧面滑行，串列双座座舱、双垂尾与起落架构成典型侧卫轮廓。图片来源：新浪军事公开图集。"><img src="images/09-taxi.jpg" alt="苏-30 在跑道上侧面滑行，双垂尾与起落架清晰"><div class="g-cap">跑道滑行<small>TAXI · 侧面轮廓</small></div></div>
+    <div class="g-item tall" data-cap="莫斯科航展 MAKS 2007 静态展示区的苏-30，白色与蓝色涂装、翼下挂点可见。Wikimedia Commons：File:Sukhoi Su-30 at MAKS 2007.jpg。"><img src="images/10-static.jpg" alt="MAKS 2007 航展停机坪上的苏-30"><div class="g-cap">航展静态展示<small>MAKS 2007 · 公众开放</small></div></div>
+    <div class="g-item wide" data-cap="夕阳背景下的苏-30 编队剪影通场，机翼与双垂尾轮廓分明。图片来源：新浪军事公开图集。"><img src="images/11-sunset.jpg" alt="夕阳中苏-30 编队剪影通场"><div class="g-cap">落日编队<small>SUNSET · 剪影通场</small></div></div>
+    <div class="g-item wide" data-cap="四架苏-30 蓝天密集编队飞行，机背与机翼挂载清晰。图片来源：新浪军事公开图集。"><img src="images/12-four-ship.jpg" alt="四架苏-30 密集编队飞行"><div class="g-cap">四机密集编队<small>FOUR-SHIP · 密集队形</small></div></div>
+    <div class="g-item tall" data-cap="地勤人员在苏-30 进气道与机腹下方进行整备作业，可见大型矩形进气口与挂架细节。图片来源：新浪军事公开图集。"><img src="images/13-maintenance.jpg" alt="地勤在苏-30 进气道下方作业"><div class="g-cap">机腹整备<small>GROUND CREW · 进气道特写</small></div></div>
+    <div class="g-item tall" data-cap="苏-30 座舱内景，飞行员头盔、风挡框与弹射座椅清晰，双座串列布局的典型前舱。图片来源：新浪军事公开图集。"><img src="images/14-cockpit.jpg" alt="苏-30 座舱内飞行员与风挡框"><div class="g-cap">座舱内<small>COCKPIT · 飞行员视角</small></div></div>
+    <div class="g-item tall" data-cap="白色涂装苏-30 正面全机视角，起落架放下，双垂尾与翼展比例清楚。Wikimedia Commons：File:Sukhoi Su-30 at MAKS 2007 3.jpg。"><img src="images/15-front.jpg" alt="白色涂装苏-30 正面全机"><div class="g-cap">正面全机<small>FRONT VIEW · 白色涂装</small></div></div>
+    <div class="g-item wide" data-cap="灰绿涂装苏-30 停机坪侧视，机腹与翼下挂载、地面弹药和整备设备同时入镜。Wikimedia Commons：File:Russian Air Force Su-30.jpg。"><img src="images/16-payload.jpg" alt="灰绿涂装苏-30 停机坪侧视，翼下弹药"><div class="g-cap">停机坪挂载<small>PAYLOAD · 弹药与地勤</small></div></div>
+    <div class="g-item wide" data-cap="苏-30 空中机腹视角，翼下与机身中线挂点、双发尾喷口清晰。图片来源：新浪军事公开图集。"><img src="images/17-belly-flight.jpg" alt="苏-30 空中机腹视角，挂载清晰"><div class="g-cap">机腹飞行<small>BELLY · 空中挂载</small></div></div>
+    <div class="g-item tall" data-cap="国际航展停机坪上的苏-30，蓝色垂尾涂装与围观围栏构成现场感。Wikimedia Commons：File:Gromov Flight Research Institute, 597, Su-30 (21256892220).jpg。"><img src="images/18-airshow.jpg" alt="航展停机坪上蓝色垂尾涂装的苏-30"><div class="g-cap">航展停机坪<small>AIR SHOW · 蓝色垂尾</small></div></div>
+    <div class="g-item tall" data-cap="苏-30 正面接地视角，前起落架、着陆灯与机身右侧橙色减速伞清晰可见。Wikimedia Commons：File:Sukhoi Su-30 at MAKS 2007 2.jpg。"><img src="images/19-front-gear.jpg" alt="苏-30 正面接地，起落架与减速伞"><div class="g-cap">正面接地<small>NOSE GEAR · 减速伞</small></div></div>
+    <div class="g-item tall" data-cap="停机坪上多架苏-30 与保障车辆同框，呈现部队日常出动规模。图片来源：新浪军事公开图集。"><img src="images/20-lineup.jpg" alt="停机坪上多架苏-30 列阵"><div class="g-cap">停机坪列阵<small>FLIGHT LINE · 多机同框</small></div></div>
+
+  </div>
+</section>
+
+<!-- 参数 -->
+<section id="spec-sec">
+  <div class="sec-head"><span class="no">03 / SPECIFICATIONS</span><h2>性能参数</h2></div>
+  以下数据综合苏霍伊／共青城厂公开页面与权威公开资料整理；家族改型众多，不同来源存在口径差异的项目已注明，未公开或不作推测的项目标注「公开资料未披露」。
+  <div class="spec-grid">
+    <div class="spec-card">
+      <h3>基本尺寸</h3>
+      <div class="spec-row"><span class="k">机长</span><span class="v">21.9 m<em>另有 21.935 m 写法</em></span></div>
+      <div class="spec-row"><span class="k">翼展</span><span class="v">14.7 m</span></div>
+      <div class="spec-row"><span class="k">机高</span><span class="v">6.36 m<em>部分资料写 6.4 m</em></span></div>
+      <div class="spec-row"><span class="k">机翼面积</span><span class="v">62.0 m²<em>62.04 m²</em></span></div>
+    </div>
+    <div class="spec-card">
+      <h3>重量与载荷</h3>
+      <div class="spec-row"><span class="k">空重</span><span class="v">17,700 kg<em>MKI 口径有 18,400 kg 异说</em></span></div>
+      <div class="spec-row"><span class="k">正常起飞重量</span><span class="v">24,900 kg</span></div>
+      <div class="spec-row"><span class="k">最大起飞重量</span><span class="v">34,500 kg<em>MKI 口径 38,800 kg</em></span></div>
+      <div class="spec-row"><span class="k">最大载弹量</span><span class="v">8,000 kg<em>12 个外挂点</em></span></div>
+    </div>
+    <div class="spec-card">
+      <h3>飞行性能</h3>
+      <div class="spec-row"><span class="k">最大速度</span><span class="v">Ma 2.0<em>约 2,120 km/h；MKI 家族约 Ma 1.75</em></span></div>
+      <div class="spec-row"><span class="k">巡航速度</span><span class="v">Ma 0.95</span></div>
+      <div class="spec-row"><span class="k">实用升限</span><span class="v">17,300 m<em>Su-30SM 俄媒口径 16,300 m</em></span></div>
+      <div class="spec-row"><span class="k">航程</span><span class="v">3,000 km<em>一次加油 5,200 km / 二次 8,000 km</em></span></div>
+    </div>
+    <div class="spec-card">
+      <h3>动力装置</h3>
+      <div class="spec-row"><span class="k">基本型 / MKK / MK2</span><span class="v">2 × AL-31F<em>单台加力约 125 kN，无矢量</em></span></div>
+      <div class="spec-row"><span class="k">MKI / MKM / MKA / SM</span><span class="v">2 × AL-31FP<em>加力 122.58 kN，喷口 ±15°</em></span></div>
+      <div class="spec-row"><span class="k">Su-30SM2</span><span class="v">2 × AL-41F-1S<em>加力 147.2 kN，苏-35S 同款</em></span></div>
+      <div class="spec-row"><span class="k">海平面爬升率</span><span class="v">230 m/s<em>另有 300 m/s 一说</em></span></div>
+    </div>
+    <div class="spec-card">
+      <h3>武器与航电</h3>
+      <div class="spec-row"><span class="k">固定武器</span><span class="v">1 × GSh-30-1<em>30 mm，备弹 150 发</em></span></div>
+      <div class="spec-row"><span class="k">典型空空导弹</span><span class="v">R-27 / R-73 / R-77<em>SM2 增配 R-37M</em></span></div>
+      <div class="spec-row"><span class="k">对面武器</span><span class="v">Kh-29 / Kh-31 / Kh-59<em>KAB-500 / 1500 制导炸弹</em></span></div>
+      <div class="spec-row"><span class="k">雷达</span><span class="v">N001VE / N001VEP / N011M<em>分别约 100 / 110 km 与 Bars 无源相控阵</em></span></div>
+    </div>
+    <div class="spec-card">
+      <h3>身份档案</h3>
+      <div class="spec-row"><span class="k">北约代号</span><span class="v">Flanker-C<em>MKK 为 G、MKI 系为 H</em></span></div>
+      <div class="spec-row"><span class="k">研制 / 生产</span><span class="v">苏霍伊设计局<em>KnAAPO / Irkut / HAL</em></span></div>
+      <div class="spec-row"><span class="k">机组 / 布局</span><span class="v">2 人串列双座<em>双发、双垂尾</em></span></div>
+      <div class="spec-row"><span class="k">首飞 / 更名</span><span class="v">1989.12.31 / 1996<em>由苏-27PU 更名苏-30</em></span></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- 型号谱系 -->
+<section id="variant-sec" style="background: var(--bg2);">
+  <div class="sec-head"><span class="no">04 / VARIANTS</span><h2>公开型号谱系</h2></div>
+  按公开技术状态与两条产线划分；苏-30 家族改型与用户定制编号众多，此处只收录有明确公开资料支撑的主干型号，不推测未成交方案的内部配置。
+  <div class="variant-grid">
+    <div class="v-card">
+      <span class="v-tag alt">1989 - 1996</span>
+      <h4>Su-30（Su-27PU）基本型</h4>
+      <p>由苏-27UB 双座教练机发展出的远程截击机，1989 年 12 月 31 日首飞，1992 年 4 月 14 日批生产型首飞。无鸭翼、无推力矢量，配 N001 雷达、空中受油管与可供长时间飞行使用的后座舱。1994—1996 年仅向俄国防部交付 5 架，1996 年正式获名「苏-30」。</p>
+      <div class="v-meta"><span>远程截击</span><span>双座长航时</span></div>
+    </div>
+    <div class="v-card">
+      <span class="v-tag">1999 - 2004 交付</span>
+      <h4>Su-30MKK / Su-30MK2（共青城线）</h4>
+      <p>面向中国的多用途型，Flanker-G。1999 年首飞，中国先后采购 76 架 MKK 与 24 架 MK2（另有 73+24 等后期统计口径）。用 N001VE / N001VEP 脉冲多普勒雷达、标准 AL-31F、无鸭翼与矢量喷口；翼根新增两个 2 吨级挂点，MK2 强化对海模式、可发射 Kh-31A。后续兼容国产霹雳-8 / 霹雳-12 / 鹰击-91。</p>
+      <div class="v-meta"><span>对华出口 100 架</span><span>无鸭翼</span></div>
+    </div>
+    <div class="v-card">
+      <span class="v-tag">1997 - 至今</span>
+      <h4>Su-30MKI 三翼面家族（伊尔库茨克线）</h4>
+      <p>以印度 Su-30MKI 为起点：鸭翼 + AL-31FP 矢量推力 + N011M Bars 无源相控阵雷达，1997 年首飞、2002 年 9 月入役，由 HAL 许可生产。衍生出马来西亚 MKM、阿尔及利亚 MKA 与俄自用 Su-30SM（2012 年 9 月 21 日首飞，国产化替代第三国航电）；外销型 SME 供缅甸、亚美尼亚等。</p>
+      <div class="v-meta"><span>鸭翼 + 矢量</span><span>Flanker-H</span></div>
+    </div>
+    <div class="v-card">
+      <span class="v-tag">2022 - 至今</span>
+      <h4>Su-30SM2 与出口衍生</h4>
+      <p>SM 的深度升级：换装苏-35S 的 AL-41F-1S 发动机（加力 147.2 kN）与 N035「雪豹-E」雷达、OLS-35，可挂 R-37M 远程空空弹，2022 年起交付俄空天军与海航。共青城线的 MK2 另有越南 MK2V、委内瑞拉 MK2AMV、印尼 MK2N 等定制编号；Su-30MK3 等方案未成交，不列入装备谱系。</p>
+      <div class="v-meta"><span>AL-41F-1S</span><span>雪豹-E 雷达</span></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- 实战表现 -->
+<section id="combat-sec">
+  <div class="sec-head"><span class="no">05 / COMBAT RECORD</span><h2>实战与任务表现</h2></div>
+  先说结论：苏-30 系列有公开的实战出动与演训记录，但战果与战损的各方说法分歧明显；本页只整理官方通报与权威媒体确认的内容，对单方面声明一律标注。
+  <div class="combat-wrap">
+    <div class="combat-main">
+      <h3>官方公开的任务表现</h3>
+      <p><b>俄罗斯：叙利亚护航与对地打击。</b>2015 年 9 月 30 日俄空天军在叙利亚展开行动，赫梅米姆基地初始集群含 4 架 Su-30SM，主要为攻击机与轰炸机护航；2015 年 10 月俄方公开其挂 R-73、R-27R 空空导弹，2017 年 3 月出现使用无制导火箭执行对地任务的记录。2018 年 5 月 3 日一架 Su-30 从赫梅米姆起飞后坠毁、2 名机组遇难。</p>
+      <p><b>印度：2019 年印巴空战。</b>印度政府新闻信息局（PIB）官方声明称，2 月 27 日参战机型包括幻影-2000、Su-30 与米格-21，Su-30 以战术机动规避 AIM-120，<b>所有参战 Su-30 均安全返场</b>；巴方宣称击落 1 架 Su-30MKI，但未提供残骸证据且说法前后变化，该战损<b>未获公认</b>，本页不作定论。</p>
+      <p><b>中国：战备、演训与体系协同。</b>苏-30MKK / MK2 长期承担东海、台海、中印边境方向战备，曾出现「要打赢、苏-30」的口号；中国军网 2 月 11 日报道「海空雄鹰团」两架苏-30 在体系支撑下接近外军隐身战机并在缠斗中将其锁定、迫其脱离。苏-30MK2 已挂载国产导弹参加中俄联合空中战略巡航。<b>无公开的实战交战记录</b>。</p>
+      <div class="alert">口径说明：产量、在役架数、装备数量与战损统计因时点与来源不同差异较大（如中国 76+24 与 73+24、俄方 Su-30SM 在役约 110 / 130 架等），页面一律采用保守表述；交战方单方面声明、未经俄方或独立核实的损失数字不予收录。2022 年后俄乌方向 Su-30SM/SM2 承担巡逻、对地打击与黑海区域任务，公开影像核对的损失统计存在「至少 7 架」与「超过 20 架」等分歧。</div>
+
+    </div>
+    <div class="combat-list">
+      <div class="c-item"><span class="year">2015.09</span><div><h4>叙利亚护航</h4><p>俄空天军在叙利亚行动初期部署 4 架 Su-30SM，为苏-24M、苏-25SM 与轰炸机提供空中掩护；年底增至约 16 架。</p></div></div>
+      <div class="c-item"><span class="year">2019.02.27</span><div><h4>印巴空战</h4><p>印方 PIB 确认 Su-30 参战并全部安全返场；巴方「击落 Su-30MKI」的宣称未获公认，页面并列双方口径。</p></div></div>
+      <div class="c-item"><span class="year">2000s—</span><div><h4>中国战备与联演</h4><p>苏-30MKK / MK2 承担东海、台海方向战备与「海空雄鹰团」任务，后期挂国产弹参加中俄联合空中战略巡航。</p></div></div>
+      <div class="c-item"><span class="year">2022—</span><div><h4>俄乌方向任务</h4><p>Su-30SM / SM2 执行巡逻、对地打击与黑海区域任务；战损统计分歧明显，只作口径说明不列具体战果。</p></div></div>
+      <div class="c-item"><span class="year">2025.08</span><div><h4>越南阅兵与实弹</h4><p>越南苏-30MK2 编队参加 A80 阅兵；935 团在训练中心进行实弹射击投弹演练（越南《人民军队报》公开报道）。</p></div></div>
+      <div class="c-item"><span class="year">2025.09.18</span><div><h4>委内瑞拉展示 Kh-31</h4><p>「主权加勒比 200」演习中，委内瑞拉第 13 战斗机大队公开展示挂载 Kh-31 反舰导弹的 Su-30MK2。</p></div></div>
+
+    </div>
+  </div>
+</section>
+
+<!-- 时间线 -->
+<section id="timeline-sec" style="background: var(--bg2);">
+  <div class="sec-head"><span class="no">06 / HISTORY</span><h2>发展历程</h2></div>
+  从苏-27PU 远程截击方案到两条出口产线与深度升级型的关键节点；产量、交付与在役数量存在多口径，采用主流公开写法并注明分歧。
+  <div class="timeline">
+    <div class="t-item"><div class="year">1980s</div><h4>苏-27PU 立项</h4><p>苏联在苏-27UB 双座教练机基础上提出远程截击 / 空中指挥改型，用于覆盖北方与远东漫长边界；研制与生产任务转由伊尔库茨克厂承担。</p></div>
+    <div class="t-item"><div class="year">1989.12.31</div><h4>原型机首飞</h4><p>T10PU-5（「蓝色 05」）由试飞员列武诺夫驾驶首飞。新导航系统、可伸缩受油管与可供指挥使用的后座舱构成基本特征。</p></div>
+    <div class="t-item"><div class="year">1992.04.14</div><h4>批生产型首飞</h4><p>第一架生产型苏-30 首飞；因经费短缺，2000 年前俄方仅制造 5 架生产型，交付萨瓦斯列依卡第 54 近卫歼击航空团。</p></div>
+    <div class="t-item"><div class="year">1996</div><h4>正式更名苏-30</h4><p>俄罗斯国防部将苏-27PU 更名为苏-30；1993 年起苏-30MK 出口多用途型在航展亮相，家族进入出口驱动阶段。</p></div>
+    <div class="t-item"><div class="year">1997 - 2002</div><h4>MKI 与 MKK 两条产线</h4><p>Su-30MKI 首飞并于 2002 年 9 月 27 日入役印度空军、由 HAL 许可生产；Su-30MKK 1999 年首飞，1999 / 2001 年两批各 38 架的对华合同先后签署。</p></div>
+    <div class="t-item"><div class="year">2000 - 2004</div><h4>中国 100 架交付完毕</h4><p>2000 年 12 月首批 10 架 MKK 交付空三师，2003 年完成 76 架 MKK，2004 年秋完成海军航空兵 24 架 MK2（另有 73+24 等统计口径）。</p></div>
+    <div class="t-item"><div class="year">2012.09.21</div><h4>Su-30SM 首飞</h4><p>俄空天军自用版 Su-30SM 首飞（2012 年两份合同共 60 架起），后续成为俄军 Su-30 机队主体并发展出 SM2 深度升级型。</p></div>
+    <div class="t-item"><div class="year">2022 - 2026</div><h4>SM2 与延寿升级</h4><p>Su-30SM2（AL-41F-1S + N035 雪豹-E）开始交付；印度推进「超级苏霍伊」升级与 BrahMos-A 整合，马来西亚 18 架 MKM 完成延寿（SLEP）。</p></div>
+
+  </div>
+</section>
+
+<footer>
+  <div>苏-30 侧卫展示台 · 军事爱好者系列</div>
+  <div class="warn">* 图集与首图均为公开发布的真实实拍照片（Wikimedia Commons 自由授权实拍与新浪军事公开图集，版权归原作者与原发布机构所有），非 AI 生成；参数、型号与历程信息整理自苏霍伊／共青城厂公开页面、各国官方通报与权威公开资料，存在分歧的口径已标注；仅供爱好者交流参考。</div>
+</footer>
+
+<!-- 灯箱 -->
+<div id="lightbox"><img src="" alt=""><p></p></div>
+
+<script>
+/* ---------- 3D 控制台全屏切换 ---------- */
+const stageFrame = document.getElementById('stage-frame');
+const btnFull = document.getElementById('btn-full');
+const btnClose = document.getElementById('btn-close');
+function setFull(on) {
+  stageFrame.classList.toggle('full', on);
+  btnFull.textContent = on ? '退出全屏' : '⛶ 全屏控制台';
+  btnClose.style.display = on ? 'block' : 'none';
+  document.body.style.overflow = on ? 'hidden' : '';
+}
+btnFull.addEventListener('click', () => setFull(!stageFrame.classList.contains('full')));
+btnClose.addEventListener('click', () => setFull(false));
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && stageFrame.classList.contains('full')) setFull(false);
+});
+
+/* ---------- 图库 / 结构图集灯箱 ---------- */
+const lightbox = document.getElementById('lightbox');
+const lbImg = lightbox.querySelector('img');
+const lbCap = lightbox.querySelector('p');
+document.querySelectorAll('.g-item, .cut-item').forEach(item => {
+  item.addEventListener('click', () => {
+    lbImg.src = item.querySelector('img').src;
+    lbCap.textContent = item.dataset.cap;
+    lightbox.classList.add('show');
+  });
+});
+lightbox.addEventListener('click', () => lightbox.classList.remove('show'));
+</script>
+</body>
+</html>

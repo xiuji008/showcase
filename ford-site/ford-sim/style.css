@@ -1,0 +1,55 @@
+/* 055 型驱逐舰 3D 结构透视台 · 浅色 HUD */
+html,body{background:#ecedef;overflow:hidden;margin:0}
+#app{position:absolute!important;inset:auto!important;left:0;top:0;width:1600px;height:900px;transform-origin:0 0}
+#app *{font-family:Inter,'JetBrains Mono','Microsoft YaHei','PingFang SC',sans-serif}
+#gl{touch-action:none;cursor:grab}
+#gl.drag{cursor:grabbing}
+
+.hud{position:absolute;inset:0;pointer-events:none;color:#17191d}
+.hud .topbar{position:absolute;left:20px;top:16px;display:flex;flex-direction:column;gap:3px}
+.hud .ttl{font:700 20px/1.2 Inter,'Microsoft YaHei',sans-serif;letter-spacing:1px}
+.hud .sub{font:600 9.5px/1.4 'JetBrains Mono',monospace;letter-spacing:1.6px;color:#7a7f86}
+.hud .tourchip{position:absolute;left:800px;top:22px;transform:translateX(-50%);display:flex;align-items:center;gap:7px;height:22px;padding:0 12px;border:1px solid #dcdee2;background:rgba(255,255,255,.95);color:#16181b;font:600 9px Inter,sans-serif;letter-spacing:1.2px;white-space:nowrap;pointer-events:auto;cursor:pointer}
+.hud .tourchip i{display:block;width:6px;height:6px;border-radius:50%;background:#c8102e}
+.hud .tourchip.on i{animation:blink 1.2s steps(2) infinite}
+@keyframes blink{50%{opacity:.15}}
+
+.hud .panel{position:absolute;background:rgba(255,255,255,.94);border:1px solid #dcdee2;pointer-events:auto}
+.hud .parts{left:20px;top:74px;width:212px;padding:10px 0 6px}
+.hud .ph{font:600 9px/1 'JetBrains Mono',monospace;letter-spacing:1.5px;color:#7a7f86;padding:0 14px 8px}
+.hud .pbtn{display:flex;align-items:center;gap:8px;padding:7px 14px;font:600 12.5px/1 'Microsoft YaHei',sans-serif;cursor:pointer;color:#3c424a}
+.hud .pbtn i{width:7px;height:7px;border:1px solid #b6bcc3;background:transparent}
+.hud .pbtn.on{color:#c8102e;background:#fdeef0}
+.hud .pbtn.on i{background:#c8102e;border-color:#c8102e}
+.hud .pbtn:hover{filter:brightness(.96)}
+
+.hud .right{right:20px;top:74px;width:218px;padding:0 0 4px}
+.hud .ro{padding:10px 0 6px;border-bottom:1px solid #e4e6e9}
+.hud .rorow{display:flex;justify-content:space-between;gap:6px;white-space:nowrap;padding:4px 14px;font:600 11.5px/1.2 'Microsoft YaHei',sans-serif;color:#3c424a}
+.hud .rorow b{color:#17191d;font-size:11px}
+.hud .rofoot{padding:6px 14px 0;font:600 8.5px/1.4 'JetBrains Mono',monospace;color:#9aa0a7;letter-spacing:.5px}
+.hud .partcard{padding:10px 14px 12px}
+.hud .pcname{font:700 15px/1.3 'Microsoft YaHei',sans-serif;color:#c8102e}
+.hud .pcnote{font:500 11.5px/1.5 'Microsoft YaHei',sans-serif;color:#5f6a75;margin-top:4px}
+
+.hud .bar{position:absolute;left:20px;right:20px;bottom:18px;height:56px;display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.94);border:1px solid #dcdee2;padding:0 16px;pointer-events:auto}
+.hud .exwrap{display:flex;align-items:center;gap:10px}
+.hud .lbl{font:600 11.5px/1 'Microsoft YaHei',sans-serif;color:#3c424a;white-space:nowrap}
+.hud .track{position:relative;width:200px;height:6px;background:#e2e4e7;border-radius:3px}
+.hud .fill{position:absolute;left:0;top:0;height:6px;background:#c8102e;border-radius:3px;opacity:.25}
+.hud .knob{position:absolute;top:50%;left:6px;width:16px;height:16px;margin-top:-8px;border-radius:50%;background:#c8102e;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.25);pointer-events:auto;cursor:ew-resize}
+.hud .btngroup{display:flex;gap:6px}
+.hud .mbtn,.hud .vbtn{padding:7px 11px;border:1px solid #dcdee2;background:#fff;font:600 11.5px/1 'Microsoft YaHei',sans-serif;color:#3c424a;cursor:pointer;white-space:nowrap}
+.hud .mbtn.on{background:#17191d;color:#fff;border-color:#17191d}
+.hud .mbtn:hover,.hud .vbtn:hover{filter:brightness(.95)}
+.hud .pbtn2{padding:7px 11px;border:1px solid #dcdee2;background:#fff;font:600 11.5px/1 'Microsoft YaHei',sans-serif;color:#c8102e;cursor:pointer;white-space:nowrap}
+.hud .hint{margin-left:auto;font:500 9.5px/1.4 'Microsoft YaHei',sans-serif;color:#9aa0a7;white-space:nowrap}
+
+.hud .leads{position:absolute;left:0;top:0;pointer-events:none}
+.hud .leads line{stroke:#c8102e;stroke-width:1.2}
+.hud .leads circle{fill:#c8102e}
+.hud .leads rect{fill:rgba(255,255,255,.96);stroke:#dcdee2}
+.hud .leads text{font:600 12px 'Microsoft YaHei',sans-serif;fill:#17191d}
+
+.turn{position:fixed;left:0;right:0;bottom:14px;text-align:center;font:600 12px/1.4 'JetBrains Mono',monospace;letter-spacing:1px;color:#8b8f95;display:none}
+@media (orientation:portrait) and (max-width:820px){.turn{display:block}}

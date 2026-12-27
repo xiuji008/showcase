@@ -10,8 +10,8 @@
 ├── equipment.json              内容配置，改完重跑 scaffold.py --force 刷新页面
 ├── teardown.html               3D 结构透视控制台独立入口（可单独打开）
 ├── TEARDOWN.md                 3D 模型来源、源码结构与复现命令
-├── j10.json                    （上级目录）站点内容源配置
-├── j10-sim/                    （上级目录）3D sim 源码（main.js / style.css / build.mjs / capture.mjs）
+├── j10-sim/                    3D sim 源码（kin / airframe / stage / console / main + build.py）
+├── teardown-out/               3D 构建产物 dist/ 与审片截图 check/
 └── images/                     15 张图片素材（含 3 张航展实拍），清单见 images/README.md
 ```
 
@@ -37,7 +37,7 @@ python -m http.server 8080 --directory j10-site
 
 ## 3D 交互
 
-左侧点选 10 个子系统单独查看；右侧调拆解程度、鸭翼、座舱盖、起落架、外挂，切换 5 视角与实体/透视/剖面模式；底部为 36 秒自动导览。F 全屏、空格播放暂停、ESC 退出。详见 `TEARDOWN.md`。
+左侧点选 10 个子系统单独查看；底部滑块调节拆解程度与鸭翼偏转，切换 6 个视角与实体/透视/剖面模式；45 秒自动导览，任何操作接管、静默 25 秒归还。空格暂停、1-6 切换视角、ESC 退出全屏。详见 `TEARDOWN.md`。
 
 ## 数据口径
 

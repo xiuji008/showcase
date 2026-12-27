@@ -42,7 +42,7 @@ python $SKILL/scripts/scaffold.py --config ./f22.json --out ./f22-site --force
 python $SKILL/scripts/collect.py --site ./f22-site --titles ./f22-site/_work/titles.txt
 
 # 阶段 3（在站点目录下构建；审片脚本用仓库根目录的 skill 路径）
-cd f22-site && node ~/.workbuddy/skills/teardown/sims/build.mjs ./f22-sim && cd ..
+cd f22-site && node ~/.workbuddy/skills/teardown/sims/build.mjs ./f22-sim && cd ..   # 无 node 时：python f22-site/f22-sim/build.py
 node $SKILL/scripts/verify_sim.mjs f22-site/teardown-out/dist/f22-sim.html
 
 # 阶段 4
@@ -66,6 +66,8 @@ python $SKILL/scripts/thumb.py --site ./f22-site
 | `scripts/collect.py` | 按 Commons 文件名下载 960px 缩略图到 `images/real/`，写 `_work/photos.json` 与联系表，支持断点续传 |
 | `scripts/verify_sim.mjs` | 3D 控制台审片：导览分镜 + 交互截图 + JS 错误 + GPU |
 | `scripts/fuse.py` | teardown HTML → 无 iframe 单文件融合；打印各项适配次数，关键项为 0 即报错 |
+| `scripts/unfuse.py` | 融合版 `index.html` → iframe 版（`fuse.py` 的逆操作），保留融合后改过的页面内容，用于重新融合 |
+| `scripts/build_sim.py` | 无 node 时的打包脚本：直接调用 teardown 自带的 esbuild 可执行文件，产出单文件 HTML（等价于上游 build.mjs） |
 | `scripts/verify.py` | 站点静态检查 + 本地 HTTP 服务 + Chrome 截三张图 + JS 错误捕获 |
 | `scripts/thumb.py` | 从站点 Hero 图裁切聚合页缩略图 `assets/thumbs/<id>.webp` |
 | `assets/site-template.html` | 亮色主题骨架（完整 CSS/JS + 6 板块外壳） |
@@ -90,7 +92,7 @@ python $SKILL/scripts/thumb.py --site ./f22-site
 
 - **口径**：只采信官方公开发布与权威媒体；查不到写「公开资料未披露」，不推测型号、参数、内部构造或行动细节。无实战战果就直说。
 - **免责声明**：页脚、站点 README、`images/README.md` 三处保留「图集为公开实拍照片，版权归原作者与发布机构 / 3D 为科普示意 / 参数整理自公开资料 / 仅供爱好者交流」。
-- **不直接编辑构建产物**：改文案改 JSON 后重跑 `scaffold.py`；改模型改 `<id>-sim/` 后重新 build → fuse。融合后要改文案，先用 `index.iframe.backup.html` 还原。
+- **不直接编辑构建产物**：改文案改 JSON 后重跑 `scaffold.py`；改模型改 `<id>-sim/` 后重新 build → fuse。融合后要重新融合，先用 `unfuse.py` 还原 iframe 版（备份文件过期时尤其如此）。
 - **验收**：`verify.py` 与 `verify_sim.mjs` 的 JS 错误必须为 `none`；人工目视确认 3D 模型、中文面板、主站样式未受污染；融合版首屏截图应与融合前字节一致。
 - **必须登记聚合页**：新站点完成后按 `references/aggregator.md` 更新根目录 `index.html` 与 `README.md`，并用浏览器打开核对。
 - **提交**：`assets/thumbs/` 不在 Git 历史里时误删无法恢复，生成后尽快提交；不要提交 `_verify/_profile/` 等浏览器缓存。
@@ -102,7 +104,7 @@ python $SKILL/scripts/thumb.py --site ./f22-site
 | 首屏变深色 / 主页滚不动 | 控制台 CSS 外泄；必须走 `fuse.py` 的 `:root→:host` + Shadow DOM |
 | 3D 区错位留白 | `innerWidth` 未替换；查 `fuse.py` 打印的适配次数 |
 | 换模型后 3D 没变 | 改的是内联产物；应改 `<id>-sim/` → build → 审片 → fuse |
-| 融合后改文案失败 | 先用 `index.iframe.backup.html` 还原，再 scaffold → fuse |
+| 融合后要换模型 / 改文案 | 备份过期时先 `python <skill>/scripts/unfuse.py --site <站点>` 还原 iframe 版，再 fuse |
 | Commons 下载失败 | 文件名与 Commons 标题逐字核对；分批 `--limit`，`collect.py` 支持续传 |
 | 审片脚本找不到 playwright | 确认 `~/.workbuddy/skills/teardown` 已 `npm install`，或设 `TEARDOWN_HOME` |
 | 板块语义不对（航母出现「首飞」） | 按 `equipment-catalog.md` 调整文案 |

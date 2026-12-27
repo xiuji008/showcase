@@ -49,7 +49,7 @@ python $SKILL/scripts/scaffold.py --config ./f22.json --out ./f22-site --force
 - 数值全部来自阶段 0 的资料笔记，**没有沿用示例配置里的歼-20 数据**
 
 > 改内容一律改 JSON 后重跑 `scaffold.py --force`，不要直接编辑 `index.html`；阶段 5 融合后它是约 800 KB 的构建产物。
-> 融合后若要再改文案：先用 `index.iframe.backup.html` 还原 `index.html`，再重跑 scaffold → fuse。
+> 融合后若要换模型或重新融合：先 `python $SKILL/scripts/unfuse.py --site ./f22-site` 从当前页面还原 iframe 版，再 `cp index.iframe.backup.html index.html` 并重跑 fuse。直接用旧备份会丢失融合之后改过的页面内容。
 
 ## 阶段 2 · 实拍图集（真实照片，不用 AI 生成图）
 
@@ -80,6 +80,8 @@ python $SKILL/scripts/scaffold.py --config ./f22.json --out ./f22-site --force
    ```bash
    cd f22-site
    node "$HOME/.workbuddy/skills/teardown/sims/build.mjs" ./f22-sim
+   # 本机没有 node 时改用（直接调用 teardown 自带的 esbuild 可执行文件）：
+   python "$SKILL/scripts/build_sim.py" ./f22-sim
    # → teardown-out/dist/f22-sim.html（约 750–800 KB，自包含，file:// 可开）
    ```
 

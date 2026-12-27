@@ -1,0 +1,522 @@
+{
+  "_note": "F-22 猛禽展示台配置。01 区 3D 结构透视台为基于 teardown skill 自建的程序化科普示意（公开外形与通用机构，非工程图纸）；02 区 25 张图库图片全部为 Wikimedia Commons 收录的真实实拍照片（多数为美国空军官方公开影像，公有领域），非 AI 生成。参数与节点按美国空军、洛克希德·马丁及权威公开资料整理，口径不一或未有定论的项目不作推测。资料核对日期：2026-12-27。",
+  "id": "f22",
+  "title": "F-22 猛禽 · 展示台",
+  "navMark": "F22",
+  "navLabel": "猛禽展示台",
+  "heroImage": "hero.jpg",
+  "hero": {
+    "tag": "LOCKHEED MARTIN F-22A · RAPTOR",
+    "name": "F-22",
+    "en": "猛 禽 · 世 界 首 款 量 产 隐 身 制 空 战 斗 机",
+    "sub": "由洛克希德·马丁与波音联合研制的双发重型隐身战斗机，以低可探测性、超音速巡航、超机动与传感器融合构成「4S」能力。1997 年首飞，2005 年形成初始作战能力，是美国空军制空作战的主力平台；量产 187 架并受立法限制不得出口。",
+    "stats": [
+      {
+        "v": "18.92m",
+        "k": "机长"
+      },
+      {
+        "v": "13.56m",
+        "k": "翼展"
+      },
+      {
+        "v": "Ma 2.25",
+        "k": "最大速度"
+      },
+      {
+        "v": "2×F119",
+        "k": "动力"
+      },
+      {
+        "v": "1997",
+        "k": "首飞年份"
+      },
+      {
+        "v": "187",
+        "k": "量产架数"
+      }
+    ]
+  },
+  "stage": {
+    "title": "F-22 3D 结构透视台",
+    "desc": "内嵌可拆解的离线 3D 控制台：10 个公开外形与通用机构子系统可单独查看，支持「拆解程度 / 二元矢量喷口偏转」双滑块、6 视角、实体 / 透视 / 剖面三种显示模式与 45 秒自动导览；任何点击、拖拽或按键即可接管，静默 25 秒归还导览。3D 为科普示意，不是工程图纸；真实实拍照片见下方「多角度图集」25 张。",
+    "cuts": [
+      {
+        "file": "teardown-preview.png",
+        "cap": "整体界面",
+        "desc": "结构透视台 · 整体界面 · 10 个子系统中文面板"
+      },
+      {
+        "file": "struct-closed.png",
+        "cap": "俯视构型",
+        "desc": "俯视检视 · 菱形主翼 / 边条 / 外倾双垂尾布局"
+      },
+      {
+        "file": "struct-bay.png",
+        "cap": "内置弹舱",
+        "desc": "机腹视角 · 内置主弹舱与侧弹舱（拆解 35%，舱门开启）"
+      },
+      {
+        "file": "struct-section.png",
+        "cap": "剖切检视",
+        "desc": "剖切模式 · S 形进气道、弹舱与双发的通用布置示意"
+      },
+      {
+        "file": "struct-orbit.png",
+        "cap": "总体拆解",
+        "desc": "拆解程度 80% · 10 组子系统分离检视"
+      }
+    ]
+  },
+  "gallery": {
+    "desc": "共 25 张真实实拍照片：来源为维基共享资源（Wikimedia Commons）收录的美国空军官方公开影像（多数属公有领域 / U.S. Air Force photo）与航展航空摄影作品，逐张在灯箱中标注 Commons 原始文件名。涵盖飞行姿态、航展表演、地面与停机坪、编队与特殊视角等场景，版权归原摄影者与原发布机构所有，仅供爱好者交流参考；与 01 区的 3D 科普示意相互对照，点击图片可查看大图。",
+    "items": [
+      {
+        "file": "front-quarter.jpg",
+        "cap": "经典侧前方视角",
+        "sub": "FRONT-QUARTER VIEW",
+        "alt": "F-22 巡航中的经典侧前方俯视实拍",
+        "size": "wide",
+        "full": "F-22 巡航中的经典侧前方视角，可见菱形机翼、进气道与双垂尾布局。维基共享资源收录的常用主图。 · Wikimedia Commons · F-22 Raptor edit1.jpg"
+      },
+      {
+        "file": "twilight-flight.jpg",
+        "cap": "暮色中的飞行",
+        "sub": "TWILIGHT FLIGHT · 2019",
+        "alt": "暮色天光下飞行的 F-22 实拍",
+        "size": "wide",
+        "full": "暮色天光下飞行的 F-22，官方照片编号 190728-F-VA182-1014（2019 年 7 月 28 日）。美国空军公开影像。 · Wikimedia Commons · F-22 Raptor flying at twilight 190728-F-VA182-1014.jpg"
+      },
+      {
+        "file": "vertical-climb.jpg",
+        "cap": "演示队垂直爬升",
+        "sub": "DEMO TEAM · DYESS 2023",
+        "alt": "2023 戴斯航展 F-22 演示队垂直爬升实拍",
+        "size": "tall",
+        "full": "2023 年 4 月 22 日得州戴斯空军基地「Big Country Air Fest」航展，F-22 演示队进行飞行表演。美国空军公开影像。 · Wikimedia Commons · An F-22 Raptor from the F-22 Raptor Demonstration Team performs during the 2023 Dyess Big Country Air Fest at Dyess Air Force Base, Texas, April 22, 2023.jpg"
+      },
+      {
+        "file": "riat-airshow.jpg",
+        "cap": "皇家国际航空纹身展",
+        "sub": "RIAT AIRSHOW",
+        "alt": "RIAT 航展上的 F-22 实拍",
+        "size": "tall",
+        "full": "英国皇家国际航空纹身展（RIAT）上的 F-22 实拍，航展静态展示与飞行表演期间的影像。 · Wikimedia Commons · F-22 Raptor RIAT 1174.jpg"
+      },
+      {
+        "file": "rear-maneuver.jpg",
+        "cap": "后视机动视角",
+        "sub": "REAR VIEW MANEUVER",
+        "alt": "从后方仰视拍摄的机动动作与二元矢量喷口",
+        "size": "tall",
+        "full": "从后方仰视拍摄的 F-22 机动动作，突出二元矢量喷口与尾翼构型。难得的特殊观察位。 · Wikimedia Commons · F-22 Raptor (rear view) performs an aerial maneuver (26618040432).jpg"
+      },
+      {
+        "file": "afterburner-climb.jpg",
+        "cap": "加力爬升",
+        "sub": "AFTERBURNER CLIMB · 2007",
+        "alt": "2007 年官方照片 070401-F-6701P-046，加力爬升实拍",
+        "size": "wide",
+        "full": "2007 年 4 月 1 日官方照片编号 070401-F-6701P-046，F-22 训练飞行实拍。美国空军公开影像。 · Wikimedia Commons · F-22 Raptor - 070401-F-6701P-046.jpg"
+      },
+      {
+        "file": "underside-view.jpg",
+        "cap": "仰视加力",
+        "sub": "UNDERSIDE / AFTERBURNER",
+        "alt": "仰视角度下的 F-22 与尾喷口实拍",
+        "size": "wide",
+        "full": "航展静态展示区的 F-22，可近距离观察隐身外形细节与蒙皮接缝。 · Wikimedia Commons · Lockheed Martin F-22 Raptor (19888825060).jpg"
+      },
+      {
+        "file": "tarmac-crew.jpg",
+        "cap": "停机坪与地勤",
+        "sub": "ON THE TARMAC",
+        "alt": "停机坪上座舱开启的 F-22 与地勤人员",
+        "size": "tall",
+        "full": "停机坪上的 F-22，展示地面状态下的机身轮廓与座舱盖。 · Wikimedia Commons · F-22 on the tarmac.jpg"
+      },
+      {
+        "file": "frontal-closeup.jpg",
+        "cap": "正面近景",
+        "sub": "FRONTAL CLOSE-UP",
+        "alt": "地面正面视角，可见座舱盖与进气道",
+        "size": "tall",
+        "full": "航展通场飞行中的 F-22 实拍，来自维基共享资源收录的航空摄影组图。 · Wikimedia Commons · F-22 Raptor (5143893967).jpg"
+      },
+      {
+        "file": "low-angle.jpg",
+        "cap": "低角度侧视",
+        "sub": "LOW-ANGLE PROFILE",
+        "alt": "低角度拍摄的 F-22 侧面轮廓",
+        "size": "tall",
+        "full": "同一组航空摄影中的低空掠过画面，展现 F-22 的翼身融合外形。 · Wikimedia Commons · F-22 Raptor (5143750563).jpg"
+      },
+      {
+        "file": "formation-oahu.jpg",
+        "cap": "夏威夷近海编队",
+        "sub": "OAHU · APR 2025",
+        "alt": "2025 年 4 月瓦胡岛近海双机编队飞行实拍",
+        "size": "wide",
+        "full": "2025 年 4 月，美国空军上将 Kevin Schneider 驾驶 F-22 在夏威夷瓦胡岛近海飞行。美国空军公开影像。 · Wikimedia Commons · USAF General Kevin Schneider pilots F-22 Raptor off the coast of Oahu, Hawaii, April 2025.jpg"
+      },
+      {
+        "file": "holloman.jpg",
+        "cap": "霍洛曼基地滑行",
+        "sub": "HOLLOMAN AFB",
+        "alt": "霍洛曼空军基地的 F-22 地面滑行实拍",
+        "size": "wide",
+        "full": "霍洛曼空军基地的 F-22 地面实拍，该基地曾长期驻扎 F-22 作战中队。 · Wikimedia Commons · Holloman AFB F-22.jpg"
+      },
+      {
+        "file": "arrival-ramp.jpg",
+        "cap": "转场抵达 · 停机位",
+        "sub": "ARRIVAL · 2016",
+        "alt": "2016 年官方组图 160922-F-LI975-072，抵达停机位",
+        "size": "tall",
+        "full": "2016 年 9 月 22 日官方照片编号 160922-F-LI975-072，F-22 转场抵达时的地面实拍。美国空军公开影像。 · Wikimedia Commons · F-22 Raptor Arrival 160922-F-LI975-072.jpg"
+      },
+      {
+        "file": "twin-tails.jpg",
+        "cap": "双机尾部",
+        "sub": "TWIN TAILS · ARRIVAL",
+        "alt": "2016 年抵达组图中的双机尾部实拍",
+        "size": "tall",
+        "full": "同一组抵达实拍中的另一画面，可见地面保障与机身侧影。美国空军公开影像。 · Wikimedia Commons · F-22 Raptor Arrival 160922-F-LI975-058.jpg"
+      },
+      {
+        "file": "demo-crew.jpg",
+        "cap": "演示队抵达",
+        "sub": "DEMO TEAM ARRIVAL",
+        "alt": "2015 年蓝天使与 F-22 演示队抵达第 177 战斗机联队",
+        "size": "tall",
+        "full": "2015 年 8 月 31 日，「蓝天使」飞行表演队与 F-22 演示队抵达第 177 战斗机联队，官方编号 150831-Z-IM486-158。美国空军/空中国民警卫队公开影像。 · Wikimedia Commons · Blue Angels and F-22 Demo Team arrive at 177th FW 150831-Z-IM486-158.jpg"
+      },
+      {
+        "file": "alaska-sunset.jpg",
+        "cap": "阿拉斯加夕阳",
+        "sub": "ALASKA SUNSET",
+        "alt": "夕阳下座舱开启的 F-22 地面实拍",
+        "size": "wide",
+        "full": "在阿拉斯加方向部署/训练期间拍摄的 F-22，该地区是 F-22 常态战备值班的重点区域之一。 · Wikimedia Commons · F-22 in Alaska.jpg"
+      },
+      {
+        "file": "wet-runway.jpg",
+        "cap": "湿跑道测试",
+        "sub": "WET-RUNWAY TEST · 2003",
+        "alt": "2003 年官方照片 031009-F-5555B-003，湿滑跑道测试",
+        "size": "wide",
+        "full": "2003 年 10 月 9 日官方编号 031009-F-5555B-003，F-22 进行湿滑跑道起降测试。美国空军公开影像。 · Wikimedia Commons · F-22 Raptor Wet-runway testing - 031009-F-5555B-003.jpg"
+      },
+      {
+        "file": "blue-sky.jpg",
+        "cap": "蓝天仰视",
+        "sub": "BLUE SKY · AIRSHOW",
+        "alt": "航展组图中的蓝天仰视画面",
+        "size": "tall",
+        "full": "开启加力燃烧室起飞的 F-22，尾喷口呈现明显的加力火焰。 · Wikimedia Commons · F-22 Raptor afterburner.jpg"
+      },
+      {
+        "file": "silhouette-side.jpg",
+        "cap": "逆光剪影",
+        "sub": "SILHOUETTE SIDE VIEW",
+        "alt": "逆光条件下的 F-22 侧面剪影实拍",
+        "size": "tall",
+        "full": "同一航展摄影组图中的起飞/低空画面。 · Wikimedia Commons · F-22 Raptor (5143807829).jpg"
+      },
+      {
+        "file": "night-ramp.jpg",
+        "cap": "夜间停机坪",
+        "sub": "NIGHT RAMP · 2010",
+        "alt": "2010 年官方照片 100201-F-7443P-570，夜间停机坪实拍",
+        "size": "tall",
+        "full": "2010 年 2 月 1 日官方照片编号 100201-F-7443P-570，F-22 日常训练飞行实拍。美国空军公开影像。 · Wikimedia Commons · F-22 Raptor - 100201-F-7443P-570.jpg"
+      },
+      {
+        "file": "feature-silhouette.jpg",
+        "cap": "逆光起飞 · 测试空域",
+        "sub": "COMPASS ROSS · 2003",
+        "alt": "2003 年官方照片 031009-F-5555B-001，测试空域上空的 F-22 实拍",
+        "size": "wide",
+        "full": "2003 年官方照片 031009-F-5555B-001，测试空域上空的 F-22 实拍。真实实拍照片，非 AI 生成。 · Wikimedia Commons · F-22 Raptor over Compass Ross - 031009-F-5555B-001.jpg"
+      },
+      {
+        "file": "demo-vertical.jpg",
+        "cap": "演示队大迎角爬升",
+        "sub": "HIGH-ALPHA CLIMB",
+        "alt": "F-22 演示队进行大迎角机动的实拍，航展高人气动作",
+        "size": "wide",
+        "full": "F-22 演示队进行大迎角机动的实拍，航展高人气动作。真实实拍照片，非 AI 生成。 · Wikimedia Commons · F-22 demo (14743395442).jpg"
+      },
+      {
+        "file": "final-approach.jpg",
+        "cap": "最后进近",
+        "sub": "FINAL APPROACH",
+        "alt": "F-22 放下起落架进入最后进近的实拍，可见前起落架与机腹构型",
+        "size": "tall",
+        "full": "F-22 放下起落架进入最后进近的实拍，可见前起落架与机腹构型。真实实拍照片，非 AI 生成。 · Wikimedia Commons · F-22 Final Approach 7.jpg"
+      },
+      {
+        "file": "arrival-close.jpg",
+        "cap": "地面保障近景",
+        "sub": "ARRIVAL · 2016",
+        "alt": "2016 年官方组图 160922-F-LI975-089，地面保障近景",
+        "size": "tall",
+        "full": "2016 年官方组图 160922-F-LI975-089，地面保障近景。真实实拍照片，非 AI 生成。 · Wikimedia Commons · F-22 Raptor Arrival 160922-F-LI975-089.jpg"
+      },
+      {
+        "file": "twin-arrival.jpg",
+        "cap": "双机抵达停机坪",
+        "sub": "TWIN ARRIVAL · 2016",
+        "alt": "2016 年官方组图 160922-F-LI975-053，双机抵达停机坪",
+        "size": "tall",
+        "full": "2016 年官方组图 160922-F-LI975-053，双机抵达停机坪。真实实拍照片，非 AI 生成。 · Wikimedia Commons · F-22 Raptor Arrival 160922-F-LI975-053.jpg"
+      }
+    ]
+  },
+  "specs": {
+    "desc": "以下为美国空军与制造商公开资料中较常见的口径；不同来源在航程、升限与速度上存在细微差异，未披露或口径不一的项目不作推测。",
+    "cards": [
+      {
+        "title": "基本尺寸",
+        "rows": [
+          {
+            "k": "机长",
+            "v": "18.92 m"
+          },
+          {
+            "k": "翼展",
+            "v": "13.56 m"
+          },
+          {
+            "k": "机高",
+            "v": "5.08 m"
+          },
+          {
+            "k": "翼面积",
+            "v": "78.04 m²"
+          }
+        ]
+      },
+      {
+        "title": "重量",
+        "rows": [
+          {
+            "k": "空重",
+            "v": "约 19,700 kg"
+          },
+          {
+            "k": "正常起飞重量",
+            "v": "约 29,300 kg"
+          },
+          {
+            "k": "最大起飞重量",
+            "v": "约 38,000 kg"
+          }
+        ]
+      },
+      {
+        "title": "动力装置",
+        "rows": [
+          {
+            "k": "发动机",
+            "v": "2 × F119-PW-100"
+          },
+          {
+            "k": "单台加力推力",
+            "v": "约 156 kN<em>级</em>"
+          },
+          {
+            "k": "喷口",
+            "v": "二元俯仰矢量"
+          }
+        ]
+      },
+      {
+        "title": "飞行性能",
+        "rows": [
+          {
+            "k": "最大速度",
+            "v": "Ma 2.25 级<em>约 2,400 km/h</em>"
+          },
+          {
+            "k": "超音速巡航",
+            "v": "Ma 1.5 以上<em>不加力</em>"
+          },
+          {
+            "k": "实用升限",
+            "v": "约 19,800 m"
+          },
+          {
+            "k": "作战半径",
+            "v": "公开口径不一"
+          }
+        ]
+      },
+      {
+        "title": "航电与武器",
+        "rows": [
+          {
+            "k": "雷达",
+            "v": "AN/APG-77 AESA"
+          },
+          {
+            "k": "机炮",
+            "v": "M61A2 20mm"
+          },
+          {
+            "k": "典型空空挂载",
+            "v": "6 × AIM-120 + 2 × AIM-9"
+          }
+        ]
+      },
+      {
+        "title": "身份档案",
+        "rows": [
+          {
+            "k": "代号",
+            "v": "Raptor 猛禽"
+          },
+          {
+            "k": "研制",
+            "v": "洛克希德·马丁 / 波音"
+          },
+          {
+            "k": "首飞",
+            "v": "1997.09.07"
+          },
+          {
+            "k": "初始作战能力",
+            "v": "2005.12"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "desc": "F-22 家族规模较小，没有形成多国出口型；公开可辨的主要是原型机、试验批次与量产型，以及持续进行的软件与航电升级。",
+    "cards": [
+      {
+        "tag": "1990",
+        "alt": true,
+        "title": "YF-22 原型机",
+        "desc": "先进战术战斗机（ATF）竞标阶段的两架验证机之一，1990 年 9 月首飞，1991 年 4 月赢得竞标。外形与量产型有明显差异，是 F-22 气动布局的验证起点。",
+        "meta": [
+          "竞标验证",
+          "2 架"
+        ]
+      },
+      {
+        "tag": "1997 - 2011",
+        "alt": false,
+        "title": "F-22A 量产型",
+        "desc": "唯一量产型号，1997 年 9 月工程研制机首飞，2005 年 12 月宣布形成初始作战能力。2011 年最后一架量产机下线，共 187 架量产机，另有 8 架试验机；出口长期受国会立法限制。",
+        "meta": [
+          "187 架",
+          "已停产",
+          "禁止出口"
+        ]
+      },
+      {
+        "tag": "2000s",
+        "alt": false,
+        "title": "试验与测试批次",
+        "desc": "早期批次长期承担飞行试验、武器适航与战术开发任务，隶属第 411 飞行试验中队、第 422 测试与评估中队等单位，图库中的测试影像多来自这一阶段。",
+        "meta": [
+          "爱德华兹基地",
+          "战术开发"
+        ]
+      },
+      {
+        "tag": "2010s - 至今",
+        "alt": true,
+        "title": "现代化升级",
+        "desc": "通过增量式软件与硬件升级更新航电、数据链与武器接口（AIM-9X、AIM-120D、小直径炸弹等），并持续改进隐身涂层维护性与任务系统；机队规模小、升级与延寿成本居高不下。",
+        "meta": [
+          "航电升级",
+          "武器适配",
+          "延寿维护"
+        ]
+      }
+    ]
+  },
+  "combat": {
+    "desc": "与部分没有公开实战记录的装备不同，F-22 有官方确认的实战使用与部署记录；以下只列官方发布与权威媒体报道的公开节点。",
+    "main": [
+      "<b>首次实战出动。</b>2014 年 9 月，F-22 在叙利亚对「伊斯兰国」目标的空袭行动中首次投入实战，主要执行护航与对地打击任务，此后常态化参与中东方向轮换部署。",
+      "<b>常态化威慑与护航。</b>在叙利亚、伊拉克及周边空域，F-22 多次为轰炸机、加油机与其他打击机群提供护航，并承担空中警戒与「show of force」任务，公开记录中未见其空对空交战战果。",
+      "<b>首次公开的空对空击落。</b>2023 年 2 月，F-22 在阿拉斯加近海发射 AIM-9X 击落高空侦察气球，成为该型机广受关注的一次实战使用，也是其首次公开的空对空射击记录。",
+      "<b>太平洋方向部署。</b>作为「空中优势」平台，F-22 长期轮换部署至阿拉斯加、夏威夷与西太平洋前沿基地，参与多国联演与战备值班；阿拉斯加与兰利方向的部队承担北美防空识别区警戒。",
+      "<b>机队规模与成本口径。</b>量产型共 187 架，规模小、维护与升级成本高；官方多次以「下一代空中优势」（NGAD）体系规划接替其制空任务，F-22 预计仍将服役相当长时间。"
+    ],
+    "alert": "口径说明：本页只整理官方公开发布与权威媒体报道的内容。媒体对具体拦截次数、部署细节与升级项目效果的说法若无官方确认，不予收录；RCS 数值、作战半径等未公开或口径不一的参数不作推测。",
+    "items": [
+      {
+        "year": "2014.09",
+        "title": "首次实战出动",
+        "desc": "在叙利亚对「伊斯兰国」目标的空袭中首次投入实战，执行护航与打击任务。"
+      },
+      {
+        "year": "2018 起",
+        "title": "中东常态化部署",
+        "desc": "多次轮换至中东方向，为打击机群护航并承担空中警戒任务。"
+      },
+      {
+        "year": "2023.02",
+        "title": "首次公开空对空击落",
+        "desc": "在阿拉斯加近海发射 AIM-9X 击落高空侦察气球。"
+      },
+      {
+        "year": "2020s",
+        "title": "太平洋方向轮换",
+        "desc": "常态化部署阿拉斯加、夏威夷与西太平洋前沿，参与多国联演。"
+      },
+      {
+        "year": "2030s",
+        "title": "NGAD 接替规划",
+        "desc": "美国空军以「下一代空中优势」体系规划接替其制空任务，F-22 继续升级延寿。"
+      }
+    ]
+  },
+  "timeline": {
+    "desc": "从 ATF 竞标到首次实战、再到后续替换规划的关键节点。",
+    "items": [
+      {
+        "year": "1990.09 / 1991.04",
+        "title": "YF-22 首飞并赢得 ATF 竞标",
+        "desc": "洛克希德团队方案胜出，进入工程研制与制造阶段，编号 F-22。"
+      },
+      {
+        "year": "1997.09.07",
+        "title": "首架 F-22 首飞",
+        "desc": "工程研制机完成首飞，此后进入长达数年的试验与改进。"
+      },
+      {
+        "year": "2005.12",
+        "title": "形成初始作战能力",
+        "desc": "美国空军宣布 F-22 达到 IOC，首个作战中队开始承担战备值班。"
+      },
+      {
+        "year": "2011 / 2012",
+        "title": "生产线关闭",
+        "desc": "受成本与需求变化影响停止采购，量产总数定格在 187 架；出口受国会立法限制。"
+      },
+      {
+        "year": "2014.09",
+        "title": "首次实战出动",
+        "desc": "在叙利亚对「伊斯兰国」目标的空袭中首次投入实战。"
+      },
+      {
+        "year": "2023.02",
+        "title": "首次公开的空对空击落",
+        "desc": "在阿拉斯加近海发射 AIM-9X 击落高空侦察气球。"
+      },
+      {
+        "year": "2020s - 2030s",
+        "title": "升级与后续替换",
+        "desc": "机队持续进行航电与武器升级；NGAD 体系规划接替其制空任务。"
+      }
+    ]
+  },
+  "footerLeft": "F-22 猛禽展示台 · 军事爱好者系列",
+  "footerNote": "* 图集为公开实拍照片，版权归原摄影者与原发布机构所有（多数为美国空军公有领域影像，经 Wikimedia Commons 收录）；01 区 3D 控制台为科普示意（公开外形与通用机构，非工程图纸）；参数与文字整理自公开资料，仅供爱好者交流参考，与任何官方机构无关。"
+}

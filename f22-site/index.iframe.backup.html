@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>F-22 猛禽 · 展示台</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --bg2: #eaeef3;
+    --panel: #ffffff;
+    --line: #d5dde6;
+    --text: #1b2531;
+    --muted: #5f7186;
+    --red: #c8102e;
+    --gold: #9a7722;
+    --hud: #0b7d68;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    overflow-x: hidden;
+  }
+  /* ============ 导航 ============ */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 13px 5vw;
+    background: rgba(255,255,255,.88);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .logo { display: flex; align-items: center; gap: 12px; font-weight: 700; letter-spacing: 2px; }
+  .logo .mark {
+    width: 34px; height: 34px; border: 2px solid var(--red);
+    display: grid; place-items: center; color: var(--red);
+    font-size: 12px; font-weight: 800; transform: skewX(-8deg);
+  }
+  .nav-links { display: flex; gap: 26px; font-size: 14px; }
+  .nav-links a { color: var(--muted); text-decoration: none; transition: color .2s; letter-spacing: 1px; }
+  .nav-links a:hover { color: var(--red); }
+  @media (max-width: 760px) { .nav-links { display: none; } }
+
+  /* ============ HERO ============ */
+  .hero {
+    position: relative; min-height: 90vh;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 0 5vw 9vh;
+    background: url("images/hero.jpg") center 40% / cover no-repeat;
+  }
+  .hero::before {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(20,28,38,.30) 0%, rgba(20,28,38,.10) 42%, rgba(244,246,249,1) 100%);
+  }
+  .hero > * { position: relative; }
+  .hero .tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    color: #eaf4f1; font-size: 13px; letter-spacing: 4px; margin-bottom: 18px;
+    text-shadow: 0 1px 6px rgba(10,20,30,.6);
+  }
+  .hero .tag::before { content: ""; width: 26px; height: 1px; background: #eaf4f1; }
+  .hero h1 {
+    font-size: clamp(56px, 10vw, 130px); line-height: 1;
+    font-weight: 800; letter-spacing: 6px;
+    color: #ffffff; text-shadow: 0 2px 18px rgba(10,20,30,.55);
+  }
+  .hero h1 .en {
+    display: block; font-size: clamp(15px, 2vw, 22px); font-weight: 400;
+    color: #e3ebf3; letter-spacing: 8px; margin-top: 14px;
+  }
+  .hero .sub { max-width: 600px; margin-top: 22px; line-height: 1.9; font-size: 15px; color: #33404f; }
+  .hero-stats { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+  .chip {
+    border: 1px solid var(--line); background: rgba(255,255,255,.92);
+    padding: 10px 18px; font-size: 13px; color: var(--muted);
+    box-shadow: 0 2px 10px rgba(27,37,49,.06);
+  }
+  .chip b { color: var(--red); font-size: 16px; margin-right: 6px; font-family: Consolas, monospace; }
+
+  /* ============ 通用区块 ============ */
+  section { padding: 90px 5vw; }
+  .sec-head { display: flex; align-items: baseline; gap: 18px; margin-bottom: 14px; }
+  .sec-head .no { font-family: Consolas, monospace; color: var(--red); font-size: 14px; letter-spacing: 2px; }
+  .sec-head h2 { font-size: clamp(26px, 3.6vw, 40px); letter-spacing: 4px; font-weight: 700; }
+  .sec-desc { color: var(--muted); max-width: 660px; line-height: 1.9; font-size: 14.5px; margin-bottom: 40px; }
+
+  /* ============ 3D 结构透视台 ============ */
+  .stage-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .stage-bar button, .stage-bar a {
+    background: var(--panel); color: var(--text); border: 1px solid var(--line);
+    padding: 9px 16px; font-size: 13px; cursor: pointer; letter-spacing: 1px;
+    text-decoration: none; font-family: inherit; transition: all .2s;
+    box-shadow: 0 2px 8px rgba(27,37,49,.06);
+  }
+  .stage-bar button:hover, .stage-bar a:hover { border-color: var(--hud); color: var(--hud); }
+  .stage-bar .hint { margin-left: auto; color: var(--muted); font-size: 12px; letter-spacing: .5px; }
+  #stage-frame {
+    position: relative; width: 100%; aspect-ratio: 16 / 9;
+    border: 1px solid var(--line); background: #f3f2ee; overflow: hidden;
+    box-shadow: 0 4px 24px rgba(27,37,49,.08);
+  }
+  #stage-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+  #stage-frame.full {
+    position: fixed; inset: 0; z-index: 300;
+    width: 100vw; height: 100vh; aspect-ratio: auto; border: 0;
+  }
+  .btn-close {
+    position: fixed; top: 16px; right: 18px; z-index: 310; display: none;
+    background: rgba(255,255,255,.95); color: var(--text); border: 1px solid var(--line);
+    padding: 9px 16px; font-size: 13px; cursor: pointer; font-family: inherit;
+    box-shadow: 0 3px 14px rgba(27,37,49,.18);
+  }
+  .cut-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 22px; }
+  .cut-item {
+    position: relative; overflow: hidden; cursor: pointer; aspect-ratio: 16 / 9;
+    border: 1px solid var(--line); background: #fff; box-shadow: 0 2px 12px rgba(27,37,49,.07);
+  }
+  .cut-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s; }
+  .cut-item:hover img { transform: scale(1.06); }
+  .cut-cap {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 10px 9px;
+    background: linear-gradient(transparent, rgba(16,24,34,.88));
+    font-size: 12px; letter-spacing: .5px; color: #f0f4f8; text-align: center;
+  }
+  .cut-note { margin-top: 14px; color: var(--muted); font-size: 13px; line-height: 1.9; }
+  @media (max-width: 900px) { .cut-strip { grid-template-columns: repeat(2, 1fr); } .stage-bar .hint { margin-left: 0; } }
+
+  /* ============ 图库 ============ */
+  .gallery { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
+  .g-item {
+    position: relative; overflow: hidden; cursor: pointer;
+    border: 1px solid var(--line); background: var(--panel);
+    box-shadow: 0 2px 12px rgba(27,37,49,.07);
+  }
+  .g-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s; }
+  .g-item:hover img { transform: scale(1.06); }
+  .g-cap {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 14px 12px;
+    background: linear-gradient(transparent, rgba(16,24,34,.85));
+    font-size: 13px; letter-spacing: 1px; color: #f0f4f8;
+  }
+  .g-cap small { display: block; color: #b9c6d4; font-size: 11px; margin-top: 3px; letter-spacing: 2px; }
+  .g-item.wide { grid-column: span 3; aspect-ratio: 16/9; }
+  .g-item.tall { grid-column: span 2; aspect-ratio: 4/3; }
+  @media (max-width: 860px) {
+    .gallery { grid-template-columns: repeat(2, 1fr); }
+    .g-item.wide, .g-item.tall { grid-column: span 2; }
+  }
+  /* 灯箱 */
+  #lightbox {
+    position: fixed; inset: 0; z-index: 200; background: rgba(240,244,248,.94);
+    display: none; place-items: center; cursor: zoom-out;
+  }
+  #lightbox.show { display: grid; }
+  #lightbox img { max-width: 92vw; max-height: 86vh; border: 1px solid var(--line); box-shadow: 0 10px 50px rgba(27,37,49,.3); }
+  #lightbox p { position: absolute; bottom: 26px; color: var(--muted); font-size: 13px; letter-spacing: 2px; }
+
+  /* ============ 参数 ============ */
+  .spec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .spec-card { border: 1px solid var(--line); background: var(--panel); padding: 26px 24px; box-shadow: 0 2px 12px rgba(27,37,49,.06); }
+  .spec-card h3 {
+    font-size: 15px; letter-spacing: 3px; color: var(--gold);
+    padding-bottom: 14px; margin-bottom: 6px; border-bottom: 1px dashed var(--line);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .spec-card h3::before { content: "◆"; font-size: 10px; color: var(--red); }
+  .spec-row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 11px 0; border-bottom: 1px solid rgba(213,221,230,.6); font-size: 14px;
+  }
+  .spec-row:last-child { border-bottom: none; }
+  .spec-row .k { color: var(--muted); }
+  .spec-row .v { font-family: Consolas, monospace; color: var(--text); font-size: 14.5px; text-align: right; }
+  .spec-row .v em { color: var(--hud); font-style: normal; font-size: 11px; margin-left: 4px; }
+
+  /* ============ 型号谱系 ============ */
+  .variant-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .v-card {
+    border: 1px solid var(--line); background: var(--panel);
+    padding: 24px; box-shadow: 0 2px 12px rgba(27,37,49,.06);
+    position: relative; overflow: hidden;
+  }
+  .v-card::before { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 3px; background: var(--red); }
+  .v-card .v-tag {
+    display: inline-block; font-family: Consolas, monospace; font-size: 12px;
+    color: #fff; background: var(--red); padding: 3px 10px; letter-spacing: 2px; margin-bottom: 12px;
+  }
+  .v-card .v-tag.alt { background: var(--hud); }
+  .v-card h4 { font-size: 17px; letter-spacing: 2px; margin-bottom: 10px; }
+  .v-card p { color: var(--muted); font-size: 13.5px; line-height: 1.85; }
+  .v-card .v-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .v-card .v-meta span {
+    font-size: 12px; color: var(--muted); border: 1px solid var(--line);
+    padding: 4px 10px; background: var(--bg);
+  }
+
+  /* ============ 实战表现 ============ */
+  .combat-wrap { display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; }
+  @media (max-width: 900px) { .combat-wrap { grid-template-columns: 1fr; } }
+  .combat-main {
+    border: 1px solid var(--line); background: var(--panel); padding: 28px;
+    box-shadow: 0 2px 12px rgba(27,37,49,.06);
+  }
+  .combat-main h3 { font-size: 17px; letter-spacing: 2px; margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
+  .combat-main h3::before { content: "◆"; font-size: 10px; color: var(--red); }
+  .combat-main p { color: #3d4d60; font-size: 14px; line-height: 2; margin-bottom: 12px; }
+  .combat-main .alert {
+    margin-top: 16px; border-left: 3px solid var(--gold);
+    background: #fbf6e9; padding: 14px 16px; font-size: 13px; color: #6d5c25; line-height: 1.9;
+  }
+  .combat-list { display: flex; flex-direction: column; gap: 12px; }
+  .c-item {
+    border: 1px solid var(--line); background: var(--panel); padding: 18px 20px;
+    box-shadow: 0 2px 10px rgba(27,37,49,.05);
+    display: flex; gap: 14px; align-items: flex-start;
+  }
+  .c-item .year {
+    font-family: Consolas, monospace; color: var(--red); font-size: 13px;
+    white-space: nowrap; padding-top: 2px; min-width: 74px;
+  }
+  .c-item h4 { font-size: 14.5px; letter-spacing: 1px; margin-bottom: 5px; }
+  .c-item p { color: var(--muted); font-size: 13px; line-height: 1.8; }
+
+  /* ============ 时间线 ============ */
+  .timeline { position: relative; max-width: 760px; margin-left: 12px; }
+  .timeline::before { content: ""; position: absolute; left: 0; top: 6px; bottom: 6px; width: 1px; background: #c3cfdb; }
+  .t-item { position: relative; padding: 0 0 38px 34px; }
+  .t-item:last-child { padding-bottom: 0; }
+  .t-item::before {
+    content: ""; position: absolute; left: -5px; top: 5px;
+    width: 9px; height: 9px; background: var(--red); transform: rotate(45deg);
+  }
+  .t-item .year { font-family: Consolas, monospace; color: var(--red); font-size: 15px; letter-spacing: 2px; margin-bottom: 6px; }
+  .t-item h4 { font-size: 16px; letter-spacing: 1px; margin-bottom: 6px; }
+  .t-item p { color: var(--muted); font-size: 13.5px; line-height: 1.8; }
+
+  /* ============ 底部 ============ */
+  footer { border-top: 1px solid var(--line); padding: 34px 5vw; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; color: var(--muted); font-size: 12.5px; letter-spacing: 1px; background: var(--bg2); }
+
+  ::-webkit-scrollbar { width: 10px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: #c3cfdb; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo"><div class="mark">F22</div><span>猛禽展示台</span></div>
+  <div class="nav-links">
+    <a href="#stage-sec">3D 结构透视</a>
+    <a href="#gallery-sec">多角度图集</a>
+    <a href="#spec-sec">性能参数</a>
+    <a href="#variant-sec">型号谱系</a>
+    <a href="#combat-sec">实战表现</a>
+    <a href="#timeline-sec">发展历程</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="tag">LOCKHEED MARTIN F-22A · RAPTOR</div>
+  <h1>F-22<span class="en">猛 禽 · 世 界 首 款 量 产 隐 身 制 空 战 斗 机</span></h1>
+  <p class="sub">由洛克希德·马丁与波音联合研制的双发重型隐身战斗机，以低可探测性、超音速巡航、超机动与传感器融合构成「4S」能力。1997 年首飞，2005 年形成初始作战能力，是美国空军制空作战的主力平台；量产 187 架并受立法限制不得出口。</p>
+  <div class="hero-stats">
+    <div class="chip"><b>18.92m</b>机长</div>
+    <div class="chip"><b>13.56m</b>翼展</div>
+    <div class="chip"><b>Ma 2.25</b>最大速度</div>
+    <div class="chip"><b>2×F119</b>动力</div>
+    <div class="chip"><b>1997</b>首飞年份</div>
+    <div class="chip"><b>187</b>量产架数</div>
+  </div>
+
+</header>
+
+<!-- 3D 展示 -->
+<section id="stage-sec">
+  <div class="sec-head"><span class="no">01 / INTERACTIVE</span><h2>3D 结构透视台</h2></div>
+  内嵌可拆解的离线 3D 控制台：10 个公开外形与通用机构子系统可单独查看，支持「拆解程度 / 二元矢量喷口偏转」双滑块、6 视角、实体 / 透视 / 剖面三种显示模式与 45 秒自动导览；任何点击、拖拽或按键即可接管，静默 25 秒归还导览。3D 为科普示意，不是工程图纸；真实实拍照片见下方「多角度图集」25 张。
+  <div class="stage-bar">
+    <button id="btn-full">⛶ 全屏控制台</button>
+    <a href="teardown.html" target="_blank" rel="noopener">↗ 新窗口打开</a>
+    <span class="hint">拖拽旋转 · 滚轮缩放 · 点击左侧子系统 · 空格暂停 · H 隐藏界面 · R 重置</span>
+  </div>
+  <div id="stage-frame">
+    <iframe src="teardown.html" title="F-22 3D 结构透视台" loading="lazy" allowfullscreen></iframe>
+  </div>
+  <button id="btn-close" class="btn-close">✕ 退出全屏（ESC）</button>
+
+  <div class="cut-strip">
+    <div class="cut-item" data-cap="结构透视台 · 整体界面 · 10 个子系统中文面板"><img src="images/teardown-preview.png" alt="整体界面"><div class="cut-cap">整体界面</div></div>
+    <div class="cut-item" data-cap="俯视检视 · 菱形主翼 / 边条 / 外倾双垂尾布局"><img src="images/struct-closed.png" alt="俯视构型"><div class="cut-cap">俯视构型</div></div>
+    <div class="cut-item" data-cap="机腹视角 · 内置主弹舱与侧弹舱（拆解 35%，舱门开启）"><img src="images/struct-bay.png" alt="内置弹舱"><div class="cut-cap">内置弹舱</div></div>
+    <div class="cut-item" data-cap="剖切模式 · S 形进气道、弹舱与双发的通用布置示意"><img src="images/struct-section.png" alt="剖切检视"><div class="cut-cap">剖切检视</div></div>
+    <div class="cut-item" data-cap="拆解程度 80% · 10 组子系统分离检视"><img src="images/struct-orbit.png" alt="总体拆解"><div class="cut-cap">总体拆解</div></div>
+
+  </div>
+  <p class="cut-note">↑ 结构透视台五种状态预览，点击可放大。控制台为完全自包含的 3D 页面，无需联网即可运行。</p>
+</section>
+
+<!-- 图库 -->
+<section id="gallery-sec" style="background: var(--bg2);">
+  <div class="sec-head"><span class="no">02 / GALLERY</span><h2>多角度图集</h2></div>
+  共 25 张真实实拍照片：来源为维基共享资源（Wikimedia Commons）收录的美国空军官方公开影像（多数属公有领域 / U.S. Air Force photo）与航展航空摄影作品，逐张在灯箱中标注 Commons 原始文件名。涵盖飞行姿态、航展表演、地面与停机坪、编队与特殊视角等场景，版权归原摄影者与原发布机构所有，仅供爱好者交流参考；与 01 区的 3D 科普示意相互对照，点击图片可查看大图。
+  <div class="gallery">
+    <div class="g-item wide" data-cap="F-22 巡航中的经典侧前方视角，可见菱形机翼、进气道与双垂尾布局。维基共享资源收录的常用主图。 · Wikimedia Commons · F-22 Raptor edit1.jpg"><img src="images/front-quarter.jpg" alt="F-22 巡航中的经典侧前方俯视实拍"><div class="g-cap">经典侧前方视角<small>FRONT-QUARTER VIEW</small></div></div>
+    <div class="g-item wide" data-cap="暮色天光下飞行的 F-22，官方照片编号 190728-F-VA182-1014（2019 年 7 月 28 日）。美国空军公开影像。 · Wikimedia Commons · F-22 Raptor flying at twilight 190728-F-VA182-1014.jpg"><img src="images/twilight-flight.jpg" alt="暮色天光下飞行的 F-22 实拍"><div class="g-cap">暮色中的飞行<small>TWILIGHT FLIGHT · 2019</small></div></div>
+    <div class="g-item tall" data-cap="2023 年 4 月 22 日得州戴斯空军基地「Big Country Air Fest」航展，F-22 演示队进行飞行表演。美国空军公开影像。 · Wikimedia Commons · An F-22 Raptor from the F-22 Raptor Demonstration Team performs during the 2023 Dyess Big Country Air Fest at Dyess Air Force Base, Texas, April 22, 2023.jpg"><img src="images/vertical-climb.jpg" alt="2023 戴斯航展 F-22 演示队垂直爬升实拍"><div class="g-cap">演示队垂直爬升<small>DEMO TEAM · DYESS 2023</small></div></div>
+    <div class="g-item tall" data-cap="英国皇家国际航空纹身展（RIAT）上的 F-22 实拍，航展静态展示与飞行表演期间的影像。 · Wikimedia Commons · F-22 Raptor RIAT 1174.jpg"><img src="images/riat-airshow.jpg" alt="RIAT 航展上的 F-22 实拍"><div class="g-cap">皇家国际航空纹身展<small>RIAT AIRSHOW</small></div></div>
+    <div class="g-item tall" data-cap="从后方仰视拍摄的 F-22 机动动作，突出二元矢量喷口与尾翼构型。难得的特殊观察位。 · Wikimedia Commons · F-22 Raptor (rear view) performs an aerial maneuver (26618040432).jpg"><img src="images/rear-maneuver.jpg" alt="从后方仰视拍摄的机动动作与二元矢量喷口"><div class="g-cap">后视机动视角<small>REAR VIEW MANEUVER</small></div></div>
+    <div class="g-item wide" data-cap="2007 年 4 月 1 日官方照片编号 070401-F-6701P-046，F-22 训练飞行实拍。美国空军公开影像。 · Wikimedia Commons · F-22 Raptor - 070401-F-6701P-046.jpg"><img src="images/afterburner-climb.jpg" alt="2007 年官方照片 070401-F-6701P-046，加力爬升实拍"><div class="g-cap">加力爬升<small>AFTERBURNER CLIMB · 2007</small></div></div>
+    <div class="g-item wide" data-cap="航展静态展示区的 F-22，可近距离观察隐身外形细节与蒙皮接缝。 · Wikimedia Commons · Lockheed Martin F-22 Raptor (19888825060).jpg"><img src="images/underside-view.jpg" alt="仰视角度下的 F-22 与尾喷口实拍"><div class="g-cap">仰视加力<small>UNDERSIDE / AFTERBURNER</small></div></div>
+    <div class="g-item tall" data-cap="停机坪上的 F-22，展示地面状态下的机身轮廓与座舱盖。 · Wikimedia Commons · F-22 on the tarmac.jpg"><img src="images/tarmac-crew.jpg" alt="停机坪上座舱开启的 F-22 与地勤人员"><div class="g-cap">停机坪与地勤<small>ON THE TARMAC</small></div></div>
+    <div class="g-item tall" data-cap="航展通场飞行中的 F-22 实拍，来自维基共享资源收录的航空摄影组图。 · Wikimedia Commons · F-22 Raptor (5143893967).jpg"><img src="images/frontal-closeup.jpg" alt="地面正面视角，可见座舱盖与进气道"><div class="g-cap">正面近景<small>FRONTAL CLOSE-UP</small></div></div>
+    <div class="g-item tall" data-cap="同一组航空摄影中的低空掠过画面，展现 F-22 的翼身融合外形。 · Wikimedia Commons · F-22 Raptor (5143750563).jpg"><img src="images/low-angle.jpg" alt="低角度拍摄的 F-22 侧面轮廓"><div class="g-cap">低角度侧视<small>LOW-ANGLE PROFILE</small></div></div>
+    <div class="g-item wide" data-cap="2025 年 4 月，美国空军上将 Kevin Schneider 驾驶 F-22 在夏威夷瓦胡岛近海飞行。美国空军公开影像。 · Wikimedia Commons · USAF General Kevin Schneider pilots F-22 Raptor off the coast of Oahu, Hawaii, April 2025.jpg"><img src="images/formation-oahu.jpg" alt="2025 年 4 月瓦胡岛近海双机编队飞行实拍"><div class="g-cap">夏威夷近海编队<small>OAHU · APR 2025</small></div></div>
+    <div class="g-item wide" data-cap="霍洛曼空军基地的 F-22 地面实拍，该基地曾长期驻扎 F-22 作战中队。 · Wikimedia Commons · Holloman AFB F-22.jpg"><img src="images/holloman.jpg" alt="霍洛曼空军基地的 F-22 地面滑行实拍"><div class="g-cap">霍洛曼基地滑行<small>HOLLOMAN AFB</small></div></div>
+    <div class="g-item tall" data-cap="2016 年 9 月 22 日官方照片编号 160922-F-LI975-072，F-22 转场抵达时的地面实拍。美国空军公开影像。 · Wikimedia Commons · F-22 Raptor Arrival 160922-F-LI975-072.jpg"><img src="images/arrival-ramp.jpg" alt="2016 年官方组图 160922-F-LI975-072，抵达停机位"><div class="g-cap">转场抵达 · 停机位<small>ARRIVAL · 2016</small></div></div>
+    <div class="g-item tall" data-cap="同一组抵达实拍中的另一画面，可见地面保障与机身侧影。美国空军公开影像。 · Wikimedia Commons · F-22 Raptor Arrival 160922-F-LI975-058.jpg"><img src="images/twin-tails.jpg" alt="2016 年抵达组图中的双机尾部实拍"><div class="g-cap">双机尾部<small>TWIN TAILS · ARRIVAL</small></div></div>
+    <div class="g-item tall" data-cap="2015 年 8 月 31 日，「蓝天使」飞行表演队与 F-22 演示队抵达第 177 战斗机联队，官方编号 150831-Z-IM486-158。美国空军/空中国民警卫队公开影像。 · Wikimedia Commons · Blue Angels and F-22 Demo Team arrive at 177th FW 150831-Z-IM486-158.jpg"><img src="images/demo-crew.jpg" alt="2015 年蓝天使与 F-22 演示队抵达第 177 战斗机联队"><div class="g-cap">演示队抵达<small>DEMO TEAM ARRIVAL</small></div></div>
+    <div class="g-item wide" data-cap="在阿拉斯加方向部署/训练期间拍摄的 F-22，该地区是 F-22 常态战备值班的重点区域之一。 · Wikimedia Commons · F-22 in Alaska.jpg"><img src="images/alaska-sunset.jpg" alt="夕阳下座舱开启的 F-22 地面实拍"><div class="g-cap">阿拉斯加夕阳<small>ALASKA SUNSET</small></div></div>
+    <div class="g-item wide" data-cap="2003 年 10 月 9 日官方编号 031009-F-5555B-003，F-22 进行湿滑跑道起降测试。美国空军公开影像。 · Wikimedia Commons · F-22 Raptor Wet-runway testing - 031009-F-5555B-003.jpg"><img src="images/wet-runway.jpg" alt="2003 年官方照片 031009-F-5555B-003，湿滑跑道测试"><div class="g-cap">湿跑道测试<small>WET-RUNWAY TEST · 2003</small></div></div>
+    <div class="g-item tall" data-cap="开启加力燃烧室起飞的 F-22，尾喷口呈现明显的加力火焰。 · Wikimedia Commons · F-22 Raptor afterburner.jpg"><img src="images/blue-sky.jpg" alt="航展组图中的蓝天仰视画面"><div class="g-cap">蓝天仰视<small>BLUE SKY · AIRSHOW</small></div></div>
+    <div class="g-item tall" data-cap="同一航展摄影组图中的起飞/低空画面。 · Wikimedia Commons · F-22 Raptor (5143807829).jpg"><img src="images/silhouette-side.jpg" alt="逆光条件下的 F-22 侧面剪影实拍"><div class="g-cap">逆光剪影<small>SILHOUETTE SIDE VIEW</small></div></div>
+    <div class="g-item tall" data-cap="2010 年 2 月 1 日官方照片编号 100201-F-7443P-570，F-22 日常训练飞行实拍。美国空军公开影像。 · Wikimedia Commons · F-22 Raptor - 100201-F-7443P-570.jpg"><img src="images/night-ramp.jpg" alt="2010 年官方照片 100201-F-7443P-570，夜间停机坪实拍"><div class="g-cap">夜间停机坪<small>NIGHT RAMP · 2010</small></div></div>
+    <div class="g-item wide" data-cap="2003 年官方照片 031009-F-5555B-001，测试空域上空的 F-22 实拍。真实实拍照片，非 AI 生成。 · Wikimedia Commons · F-22 Raptor over Compass Ross - 031009-F-5555B-001.jpg"><img src="images/feature-silhouette.jpg" alt="2003 年官方照片 031009-F-5555B-001，测试空域上空的 F-22 实拍"><div class="g-cap">逆光起飞 · 测试空域<small>COMPASS ROSS · 2003</small></div></div>
+    <div class="g-item wide" data-cap="F-22 演示队进行大迎角机动的实拍，航展高人气动作。真实实拍照片，非 AI 生成。 · Wikimedia Commons · F-22 demo (14743395442).jpg"><img src="images/demo-vertical.jpg" alt="F-22 演示队进行大迎角机动的实拍，航展高人气动作"><div class="g-cap">演示队大迎角爬升<small>HIGH-ALPHA CLIMB</small></div></div>
+    <div class="g-item tall" data-cap="F-22 放下起落架进入最后进近的实拍，可见前起落架与机腹构型。真实实拍照片，非 AI 生成。 · Wikimedia Commons · F-22 Final Approach 7.jpg"><img src="images/final-approach.jpg" alt="F-22 放下起落架进入最后进近的实拍，可见前起落架与机腹构型"><div class="g-cap">最后进近<small>FINAL APPROACH</small></div></div>
+    <div class="g-item tall" data-cap="2016 年官方组图 160922-F-LI975-089，地面保障近景。真实实拍照片，非 AI 生成。 · Wikimedia Commons · F-22 Raptor Arrival 160922-F-LI975-089.jpg"><img src="images/arrival-close.jpg" alt="2016 年官方组图 160922-F-LI975-089，地面保障近景"><div class="g-cap">地面保障近景<small>ARRIVAL · 2016</small></div></div>
+    <div class="g-item tall" data-cap="2016 年官方组图 160922-F-LI975-053，双机抵达停机坪。真实实拍照片，非 AI 生成。 · Wikimedia Commons · F-22 Raptor Arrival 160922-F-LI975-053.jpg"><img src="images/twin-arrival.jpg" alt="2016 年官方组图 160922-F-LI975-053，双机抵达停机坪"><div class="g-cap">双机抵达停机坪<small>TWIN ARRIVAL · 2016</small></div></div>
+
+  </div>
+</section>
+
+<!-- 参数 -->
+<section id="spec-sec">
+  <div class="sec-head"><span class="no">03 / SPECIFICATIONS</span><h2>性能参数</h2></div>
+  以下为美国空军与制造商公开资料中较常见的口径；不同来源在航程、升限与速度上存在细微差异，未披露或口径不一的项目不作推测。
+  <div class="spec-grid">
+    <div class="spec-card">
+      <h3>基本尺寸</h3>
+      <div class="spec-row"><span class="k">机长</span><span class="v">18.92 m</span></div>
+      <div class="spec-row"><span class="k">翼展</span><span class="v">13.56 m</span></div>
+      <div class="spec-row"><span class="k">机高</span><span class="v">5.08 m</span></div>
+      <div class="spec-row"><span class="k">翼面积</span><span class="v">78.04 m²</span></div>
+    </div>
+    <div class="spec-card">
+      <h3>重量</h3>
+      <div class="spec-row"><span class="k">空重</span><span class="v">约 19,700 kg</span></div>
+      <div class="spec-row"><span class="k">正常起飞重量</span><span class="v">约 29,300 kg</span></div>
+      <div class="spec-row"><span class="k">最大起飞重量</span><span class="v">约 38,000 kg</span></div>
+    </div>
+    <div class="spec-card">
+      <h3>动力装置</h3>
+      <div class="spec-row"><span class="k">发动机</span><span class="v">2 × F119-PW-100</span></div>
+      <div class="spec-row"><span class="k">单台加力推力</span><span class="v">约 156 kN<em>级</em></span></div>
+      <div class="spec-row"><span class="k">喷口</span><span class="v">二元俯仰矢量</span></div>
+    </div>
+    <div class="spec-card">
+      <h3>飞行性能</h3>
+      <div class="spec-row"><span class="k">最大速度</span><span class="v">Ma 2.25 级<em>约 2,400 km/h</em></span></div>
+      <div class="spec-row"><span class="k">超音速巡航</span><span class="v">Ma 1.5 以上<em>不加力</em></span></div>
+      <div class="spec-row"><span class="k">实用升限</span><span class="v">约 19,800 m</span></div>
+      <div class="spec-row"><span class="k">作战半径</span><span class="v">公开口径不一</span></div>
+    </div>
+    <div class="spec-card">
+      <h3>航电与武器</h3>
+      <div class="spec-row"><span class="k">雷达</span><span class="v">AN/APG-77 AESA</span></div>
+      <div class="spec-row"><span class="k">机炮</span><span class="v">M61A2 20mm</span></div>
+      <div class="spec-row"><span class="k">典型空空挂载</span><span class="v">6 × AIM-120 + 2 × AIM-9</span></div>
+    </div>
+    <div class="spec-card">
+      <h3>身份档案</h3>
+      <div class="spec-row"><span class="k">代号</span><span class="v">Raptor 猛禽</span></div>
+      <div class="spec-row"><span class="k">研制</span><span class="v">洛克希德·马丁 / 波音</span></div>
+      <div class="spec-row"><span class="k">首飞</span><span class="v">1997.09.07</span></div>
+      <div class="spec-row"><span class="k">初始作战能力</span><span class="v">2005.12</span></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- 型号谱系 -->
+<section id="variant-sec" style="background: var(--bg2);">
+  <div class="sec-head"><span class="no">04 / VARIANTS</span><h2>公开型号谱系</h2></div>
+  F-22 家族规模较小，没有形成多国出口型；公开可辨的主要是原型机、试验批次与量产型，以及持续进行的软件与航电升级。
+  <div class="variant-grid">
+    <div class="v-card">
+      <span class="v-tag alt">1990</span>
+      <h4>YF-22 原型机</h4>
+      <p>先进战术战斗机（ATF）竞标阶段的两架验证机之一，1990 年 9 月首飞，1991 年 4 月赢得竞标。外形与量产型有明显差异，是 F-22 气动布局的验证起点。</p>
+      <div class="v-meta"><span>竞标验证</span><span>2 架</span></div>
+    </div>
+    <div class="v-card">
+      <span class="v-tag">1997 - 2011</span>
+      <h4>F-22A 量产型</h4>
+      <p>唯一量产型号，1997 年 9 月工程研制机首飞，2005 年 12 月宣布形成初始作战能力。2011 年最后一架量产机下线，共 187 架量产机，另有 8 架试验机；出口长期受国会立法限制。</p>
+      <div class="v-meta"><span>187 架</span><span>已停产</span><span>禁止出口</span></div>
+    </div>
+    <div class="v-card">
+      <span class="v-tag">2000s</span>
+      <h4>试验与测试批次</h4>
+      <p>早期批次长期承担飞行试验、武器适航与战术开发任务，隶属第 411 飞行试验中队、第 422 测试与评估中队等单位，图库中的测试影像多来自这一阶段。</p>
+      <div class="v-meta"><span>爱德华兹基地</span><span>战术开发</span></div>
+    </div>
+    <div class="v-card">
+      <span class="v-tag alt">2010s - 至今</span>
+      <h4>现代化升级</h4>
+      <p>通过增量式软件与硬件升级更新航电、数据链与武器接口（AIM-9X、AIM-120D、小直径炸弹等），并持续改进隐身涂层维护性与任务系统；机队规模小、升级与延寿成本居高不下。</p>
+      <div class="v-meta"><span>航电升级</span><span>武器适配</span><span>延寿维护</span></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- 实战表现 -->
+<section id="combat-sec">
+  <div class="sec-head"><span class="no">05 / COMBAT RECORD</span><h2>实战与任务表现</h2></div>
+  与部分没有公开实战记录的装备不同，F-22 有官方确认的实战使用与部署记录；以下只列官方发布与权威媒体报道的公开节点。
+  <div class="combat-wrap">
+    <div class="combat-main">
+      <h3>官方公开的任务表现</h3>
+      <p><b>首次实战出动。</b>2014 年 9 月，F-22 在叙利亚对「伊斯兰国」目标的空袭行动中首次投入实战，主要执行护航与对地打击任务，此后常态化参与中东方向轮换部署。</p>
+      <p><b>常态化威慑与护航。</b>在叙利亚、伊拉克及周边空域，F-22 多次为轰炸机、加油机与其他打击机群提供护航，并承担空中警戒与「show of force」任务，公开记录中未见其空对空交战战果。</p>
+      <p><b>首次公开的空对空击落。</b>2023 年 2 月，F-22 在阿拉斯加近海发射 AIM-9X 击落高空侦察气球，成为该型机广受关注的一次实战使用，也是其首次公开的空对空射击记录。</p>
+      <p><b>太平洋方向部署。</b>作为「空中优势」平台，F-22 长期轮换部署至阿拉斯加、夏威夷与西太平洋前沿基地，参与多国联演与战备值班；阿拉斯加与兰利方向的部队承担北美防空识别区警戒。</p>
+      <p><b>机队规模与成本口径。</b>量产型共 187 架，规模小、维护与升级成本高；官方多次以「下一代空中优势」（NGAD）体系规划接替其制空任务，F-22 预计仍将服役相当长时间。</p>
+      <div class="alert">口径说明：本页只整理官方公开发布与权威媒体报道的内容。媒体对具体拦截次数、部署细节与升级项目效果的说法若无官方确认，不予收录；RCS 数值、作战半径等未公开或口径不一的参数不作推测。</div>
+
+    </div>
+    <div class="combat-list">
+      <div class="c-item"><span class="year">2014.09</span><div><h4>首次实战出动</h4><p>在叙利亚对「伊斯兰国」目标的空袭中首次投入实战，执行护航与打击任务。</p></div></div>
+      <div class="c-item"><span class="year">2018 起</span><div><h4>中东常态化部署</h4><p>多次轮换至中东方向，为打击机群护航并承担空中警戒任务。</p></div></div>
+      <div class="c-item"><span class="year">2023.02</span><div><h4>首次公开空对空击落</h4><p>在阿拉斯加近海发射 AIM-9X 击落高空侦察气球。</p></div></div>
+      <div class="c-item"><span class="year">2020s</span><div><h4>太平洋方向轮换</h4><p>常态化部署阿拉斯加、夏威夷与西太平洋前沿，参与多国联演。</p></div></div>
+      <div class="c-item"><span class="year">2030s</span><div><h4>NGAD 接替规划</h4><p>美国空军以「下一代空中优势」体系规划接替其制空任务，F-22 继续升级延寿。</p></div></div>
+
+    </div>
+  </div>
+</section>
+
+<!-- 时间线 -->
+<section id="timeline-sec" style="background: var(--bg2);">
+  <div class="sec-head"><span class="no">06 / HISTORY</span><h2>发展历程</h2></div>
+  从 ATF 竞标到首次实战、再到后续替换规划的关键节点。
+  <div class="timeline">
+    <div class="t-item"><div class="year">1990.09 / 1991.04</div><h4>YF-22 首飞并赢得 ATF 竞标</h4><p>洛克希德团队方案胜出，进入工程研制与制造阶段，编号 F-22。</p></div>
+    <div class="t-item"><div class="year">1997.09.07</div><h4>首架 F-22 首飞</h4><p>工程研制机完成首飞，此后进入长达数年的试验与改进。</p></div>
+    <div class="t-item"><div class="year">2005.12</div><h4>形成初始作战能力</h4><p>美国空军宣布 F-22 达到 IOC，首个作战中队开始承担战备值班。</p></div>
+    <div class="t-item"><div class="year">2011 / 2012</div><h4>生产线关闭</h4><p>受成本与需求变化影响停止采购，量产总数定格在 187 架；出口受国会立法限制。</p></div>
+    <div class="t-item"><div class="year">2014.09</div><h4>首次实战出动</h4><p>在叙利亚对「伊斯兰国」目标的空袭中首次投入实战。</p></div>
+    <div class="t-item"><div class="year">2023.02</div><h4>首次公开的空对空击落</h4><p>在阿拉斯加近海发射 AIM-9X 击落高空侦察气球。</p></div>
+    <div class="t-item"><div class="year">2020s - 2030s</div><h4>升级与后续替换</h4><p>机队持续进行航电与武器升级；NGAD 体系规划接替其制空任务。</p></div>
+
+  </div>
+</section>
+
+<footer>
+  <div>F-22 猛禽展示台 · 军事爱好者系列</div>
+  <div class="warn">* 图集为公开实拍照片，版权归原摄影者与原发布机构所有（多数为美国空军公有领域影像，经 Wikimedia Commons 收录）；01 区 3D 控制台为科普示意（公开外形与通用机构，非工程图纸）；参数与文字整理自公开资料，仅供爱好者交流参考，与任何官方机构无关。</div>
+</footer>
+
+<!-- 灯箱 -->
+<div id="lightbox"><img src="" alt=""><p></p></div>
+
+<script>
+/* ---------- 3D 控制台全屏切换 ---------- */
+const stageFrame = document.getElementById('stage-frame');
+const btnFull = document.getElementById('btn-full');
+const btnClose = document.getElementById('btn-close');
+function setFull(on) {
+  stageFrame.classList.toggle('full', on);
+  btnFull.textContent = on ? '退出全屏' : '⛶ 全屏控制台';
+  btnClose.style.display = on ? 'block' : 'none';
+  document.body.style.overflow = on ? 'hidden' : '';
+}
+btnFull.addEventListener('click', () => setFull(!stageFrame.classList.contains('full')));
+btnClose.addEventListener('click', () => setFull(false));
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && stageFrame.classList.contains('full')) setFull(false);
+});
+
+/* ---------- 图库 / 结构图集灯箱 ---------- */
+const lightbox = document.getElementById('lightbox');
+const lbImg = lightbox.querySelector('img');
+const lbCap = lightbox.querySelector('p');
+document.querySelectorAll('.g-item, .cut-item').forEach(item => {
+  item.addEventListener('click', () => {
+    lbImg.src = item.querySelector('img').src;
+    lbCap.textContent = item.dataset.cap;
+    lightbox.classList.add('show');
+  });
+});
+lightbox.addEventListener('click', () => lightbox.classList.remove('show'));
+</script>
+</body>
+</html>

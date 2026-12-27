@@ -1,0 +1,103 @@
+c04 OK 1280 853 F-35 White House 2019.jpg
+c05 OK 1280 1021 F-35 aircraft over the White House in June 2019.jpg
+c07 CURL FAIL Command '['curl', '-sS', '-L', '--max-time', '25', '-A', 'Wo
+c06 CURL FAIL Command '['curl', '-sS', '-L', '--max-time', '25', '-A', 'Wo
+c09 OK 1280 852 F-35 Lightning II aircraft fly nighttime mission over CENTCO
+c06 OK 1280 852 F-35 Lightning II Prepares to take off in support of Operati
+c08 CURL FAIL Command '['curl', '-sS', '-L', '--max-time', '25', '-A', 'Wo
+c07 CURL FAIL Command '['curl', '-sS', '-L', '--max-time', '25', '-A', 'Wo
+c07 HTTP 000 F-35 Lightning II takes off during Epic Fury (9593675).jpg
+c10 CURL FAIL Command '['curl', '-sS', '-L', '--max-time', '25', '-A', 'Wo
+c11 CURL FAIL Command '['curl', '-sS', '-L', '--max-time', '25', '-A', 'Wo
+c08 CURL FAIL Command '['curl', '-sS', '-L', '--max-time', '25', '-A', 'Wo
+c08 HTTP 000 F-35 Lightning II aircraft fly nighttime mission over CENTCO
+c10 CURL FAIL Command '['curl', '-sS', '-L', '--max-time', '25', '-A', 'Wo
+c10 HTTP 000 F-35 Lightning II aircraft fly nighttime mission over CENTCO
+c12 CURL FAIL Command '['curl', '-sS', '-L', '--max-time', '25', '-A', 'Wo
+c11 CURL FAIL Command '['curl', '-sS', '-L', '--max-time', '25', '-A', 'Wo
+c11 HTTP 000 F-35 Lightning II aircraft fly nighttime mission over CENTCO
+c12 OK 1280 854 Arctic Thunder Open House at Joint Base Elmendorf-Richardson
+c13 CURL FAIL Command '['curl', '-sS', '-L', '--max-time', '25', '-A', 'Wo
+c14 CURL FAIL Command '['curl', '-sS', '-L', '--max-time', '25', '-A', 'Wo
+c16 OK 1280 1920 F-35 pilot helmet.jpg
+c13 OK 1280 960 Dny NATO 2025 20250920 132501.jpg
+c15 CURL FAIL Command '['curl', '-sS', '-L', '--max-time', '25', '-A', 'Wo
+c14 CURL FAIL Command '['curl', '-sS', '-L', '--max-time', '25', '-A', 'Wo
+c14 HTTP 000 RAAF F-35A Lightning II at Avalon airshow 2025.jpg
+c15 OK 1280 853 Pilot in F-35 cockpit.jpg
+c18 CURL FAIL Command '['curl', '-sS', '-L', '--max-time', '25', '-A', 'Wo
+c19 HTTP 429 Kraków 2026 Lockheed Martin F-35 Lightning II (1).jpg
+c17 CURL FAIL Command '['curl', '-sS', '-L', '--max-time', '25', '-A', 'Wo
+c17 HTTP 429 Lightning over UK, USAF F-35 makes historic overseas flight 
+c21 HTTP 429 Spectators gather at the 2025 Joint Base Andrews Air Show (9
+c18 CURL FAIL Command '['curl', '-sS', '-L', '--max-time', '25', '-A', 'Wo
+c18 HTTP 000 Lightning over UK, USAF F-35 makes historic overseas flight 
+c20 CURL FAIL Command '['curl', '-sS', '-L', '--max-time', '25', '-A', 'Wo
+c20 HTTP 429 Kraków 2026 Lockheed Martin F-35 Lightning II (3).jpg
+c22 CURL FAIL Command '['curl', '-sS', '-L', '--max-time', '25', '-A', 'Wo
+c22 HTTP 429 Four U.S. F-35 flew over the LA Coliseum (4th of July 2026).
+c26 HTTP 429 Stealthfighter.jpg
+c23 HTTP 429 USS Carl Vinson (CVN 70) Conducts Routine Flight Operations 
+c24 CURL FAIL Command '['curl', '-sS', '-L', '--max-time', '25', '-A', 'Wo
+c25 CURL FAIL Command '['curl', '-sS', '-L', '--max-time', '25', '-A', 'Wo
+c24 HTTP 429 Netherlands Air Force Commander Visits F-35 Program Office 0
+c25 HTTP 429 F-35A load crew competes in quarterly competition 160401-F-M
+c28 HTTP 429 F-35 arrival ceremony 130319-F-NE761-069.jpg
+c30 HTTP 429 220424-F-PF238-0414 (52032409104).jpg
+c27 CURL FAIL Command '['curl', '-sS', '-L', '--max-time', '25', '-A', 'Wo
+c27 HTTP 429 Talons Out!.jpg
+c29 CURL FAIL Command '['curl', '-sS', '-L', '--max-time', '25', '-A', 'Wo
+c31 CURL FAIL Command '['curl', '-sS', '-L', '--max-time', '25', '-A', 'Wo
+c29 HTTP 429 220423-F-PF238-0673 (52029683393).jpg
+c32 CURL FAIL Command '['curl', '-sS', '-L', '--max-time', '25', '-A', 'Wo
+c32 OK 1280 852 220420-F-OH119-005 (52023428377).jpg
+c33 CURL FAIL Command '['curl', '-sS', '-L', '--max-time', '25', '-A', 'Wo
+c31 CURL FAIL Command '['curl', '-sS', '-L', '--max-time', '25', '-A', 'Wo
+c31 HTTP 000 201121-F-TY205-9251C.jpg
+c34 CURL FAIL Command '['curl', '-sS', '-L', '--max-time', '25', '-A', 'Wo
+c35 CURL FAIL Command '['curl', '-sS', '-L', '--max-time', '25', '-A', 'Wo
+c33 CURL FAIL Command '['curl', '-sS', '-L', '--max-time', '25', '-A', 'Wo
+c33 HTTP 000 220424-F-FD742-1346 (52028388945).jpg
+c37 HTTP 429 An F-35 Flies Over the White House (48052590006).jpg
+c34 CURL FAIL Command '['curl', '-sS', '-L', '--max-time', '25', '-A', 'Wo
+c34 HTTP 000 230322-F-UT528-1038 - Red Flag-Nellis 23-2, 22-24 Mar, 2023.
+c38 HTTP 429 An F-35 Flies Over the White House (48052635183).jpg
+c36 CURL FAIL Command '['curl', '-sS', '-L', '--max-time', '25', '-A', 'Wo
+c36 HTTP 429 A35-001 in flight.jpg
+c35 CURL FAIL Command '['curl', '-sS', '-L', '--max-time', '25', '-A', 'Wo
+c35 HTTP 000 230323-F-UT528-1004 - Red Flag-Nellis 23-2, 22-23 Mar, 2023.
+c41 HTTP 429 F-35 arrives at Hill AFB, Utah 130913-F-WT312-032.jpg
+c43 CURL FAIL Command '['curl', '-sS', '-L', '--max-time', '25', '-A', 'Wo
+c43 HTTP 429 F-35 takeoff.jpg
+c40 CURL FAIL Command '['curl', '-sS', '-L', '--max-time', '25', '-A', 'Wo
+c40 HTTP 429 Danger Zone - Flickr - United States Marine Corps Official P
+c39 CURL FAIL Command '['curl', '-sS', '-L', '--max-time', '25', '-A', 'Wo
+c39 HTTP 429 An F-35 Lightning II from the Defense Contract Maintenance A
+c42 CURL FAIL Command '['curl', '-sS', '-L', '--max-time', '25', '-A', 'Wo
+c44 CURL FAIL Command '['curl', '-sS', '-L', '--max-time', '25', '-A', 'Wo
+c45 CURL FAIL Command '['curl', '-sS', '-L', '--max-time', '25', '-A', 'Wo
+c44 HTTP 429 F-35I-Adir-0296.jpg
+c46 CURL FAIL Command '['curl', '-sS', '-L', '--max-time', '25', '-A', 'Wo
+c42 CURL FAIL Command '['curl', '-sS', '-L', '--max-time', '25', '-A', 'Wo
+c42 HTTP 000 F-35 Fly (9145334).jpg
+c46 OK 1280 853 F35s stay vigilant in CENTCOM AOR (9965878).jpg
+c47 HTTP 429 F35s stay vigilant in CENTCOM AOR (9965881).jpg
+c49 HTTP 429 IAF-F-35I-and-F-16I.jpg
+c45 CURL FAIL Command '['curl', '-sS', '-L', '--max-time', '25', '-A', 'Wo
+c45 HTTP 000 F35A - RIAT 2016 (28511875871).jpg
+c48 CURL FAIL Command '['curl', '-sS', '-L', '--max-time', '25', '-A', 'Wo
+c48 HTTP 429 Formation of F-35 Aircraft MOD 45157750.jpg
+c52 HTTP 429 KC-135 Stratotanker supports F-35 Lightning II operations (9
+c50 CURL FAIL Command '['curl', '-sS', '-L', '--max-time', '25', '-A', 'Wo
+c51 CURL FAIL Command '['curl', '-sS', '-L', '--max-time', '25', '-A', 'Wo
+c51 HTTP 429 KC-135 refuels F-35s in CENTCOM (9756252).jpg
+c54 CURL FAIL Command '['curl', '-sS', '-L', '--max-time', '25', '-A', 'Wo
+c53 CURL FAIL Command '['curl', '-sS', '-L', '--max-time', '25', '-A', 'Wo
+c53 HTTP 429 Lightning in the Sky (9357443).jpg
+c54 HTTP 429 Lightning Streaks Across USCENTCOM (9358087).jpg
+c55 CURL FAIL Command '['curl', '-sS', '-L', '--max-time', '25', '-A', 'Wo
+c50 CURL FAIL Command '['curl', '-sS', '-L', '--max-time', '25', '-A', 'Wo
+c50 HTTP 000 KC-130s, F-35s hook up for refueling operations 130530-M-AF8
+c55 HTTP 429 New F35B Lightning II in 1st Aerial Photoshoot MOD 45162800.
+c56 HTTP 429 RAF and USMC F35 MOD 45166053.jpg
+c59 HTTP 429 USAF F-35 takes off from the Romanian Air Force 86th Air Bas

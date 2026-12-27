@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>F-35 闪电 II · 展示台</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --bg2: #eaeef3;
+    --panel: #ffffff;
+    --line: #d5dde6;
+    --text: #1b2531;
+    --muted: #5f7186;
+    --red: #c8102e;
+    --gold: #9a7722;
+    --hud: #0b7d68;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    overflow-x: hidden;
+  }
+  /* ============ 导航 ============ */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 13px 5vw;
+    background: rgba(255,255,255,.88);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .logo { display: flex; align-items: center; gap: 12px; font-weight: 700; letter-spacing: 2px; }
+  .logo .mark {
+    width: 34px; height: 34px; border: 2px solid var(--red);
+    display: grid; place-items: center; color: var(--red);
+    font-size: 12px; font-weight: 800; transform: skewX(-8deg);
+  }
+  .nav-links { display: flex; gap: 26px; font-size: 14px; }
+  .nav-links a { color: var(--muted); text-decoration: none; transition: color .2s; letter-spacing: 1px; }
+  .nav-links a:hover { color: var(--red); }
+  @media (max-width: 760px) { .nav-links { display: none; } }
+
+  /* ============ HERO ============ */
+  .hero {
+    position: relative; min-height: 90vh;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 0 5vw 9vh;
+    background: url("images/feature.jpg") center 40% / cover no-repeat;
+  }
+  .hero::before {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(20,28,38,.30) 0%, rgba(20,28,38,.10) 42%, rgba(244,246,249,1) 100%);
+  }
+  .hero > * { position: relative; }
+  .hero .tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    color: #eaf4f1; font-size: 13px; letter-spacing: 4px; margin-bottom: 18px;
+    text-shadow: 0 1px 6px rgba(10,20,30,.6);
+  }
+  .hero .tag::before { content: ""; width: 26px; height: 1px; background: #eaf4f1; }
+  .hero h1 {
+    font-size: clamp(56px, 10vw, 130px); line-height: 1;
+    font-weight: 800; letter-spacing: 6px;
+    color: #ffffff; text-shadow: 0 2px 18px rgba(10,20,30,.55);
+  }
+  .hero h1 .en {
+    display: block; font-size: clamp(15px, 2vw, 22px); font-weight: 400;
+    color: #e3ebf3; letter-spacing: 8px; margin-top: 14px;
+  }
+  .hero .sub { max-width: 600px; margin-top: 22px; line-height: 1.9; font-size: 15px; color: #33404f; }
+  .hero-stats { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+  .chip {
+    border: 1px solid var(--line); background: rgba(255,255,255,.92);
+    padding: 10px 18px; font-size: 13px; color: var(--muted);
+    box-shadow: 0 2px 10px rgba(27,37,49,.06);
+  }
+  .chip b { color: var(--red); font-size: 16px; margin-right: 6px; font-family: Consolas, monospace; }
+
+  /* ============ 通用区块 ============ */
+  section { padding: 90px 5vw; }
+  .sec-head { display: flex; align-items: baseline; gap: 18px; margin-bottom: 14px; }
+  .sec-head .no { font-family: Consolas, monospace; color: var(--red); font-size: 14px; letter-spacing: 2px; }
+  .sec-head h2 { font-size: clamp(26px, 3.6vw, 40px); letter-spacing: 4px; font-weight: 700; }
+  .sec-desc { color: var(--muted); max-width: 660px; line-height: 1.9; font-size: 14.5px; margin-bottom: 40px; }
+
+  /* ============ 3D 结构透视台 ============ */
+  .stage-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .stage-bar button, .stage-bar a {
+    background: var(--panel); color: var(--text); border: 1px solid var(--line);
+    padding: 9px 16px; font-size: 13px; cursor: pointer; letter-spacing: 1px;
+    text-decoration: none; font-family: inherit; transition: all .2s;
+    box-shadow: 0 2px 8px rgba(27,37,49,.06);
+  }
+  .stage-bar button:hover, .stage-bar a:hover { border-color: var(--hud); color: var(--hud); }
+  .stage-bar .hint { margin-left: auto; color: var(--muted); font-size: 12px; letter-spacing: .5px; }
+  #stage-frame {
+    position: relative; width: 100%; aspect-ratio: 16 / 9;
+    border: 1px solid var(--line); background: #f3f2ee; overflow: hidden;
+    box-shadow: 0 4px 24px rgba(27,37,49,.08);
+  }
+  #stage-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+  #stage-frame.full {
+    position: fixed; inset: 0; z-index: 300;
+    width: 100vw; height: 100vh; aspect-ratio: auto; border: 0;
+  }
+  .btn-close {
+    position: fixed; top: 16px; right: 18px; z-index: 310; display: none;
+    background: rgba(255,255,255,.95); color: var(--text); border: 1px solid var(--line);
+    padding: 9px 16px; font-size: 13px; cursor: pointer; font-family: inherit;
+    box-shadow: 0 3px 14px rgba(27,37,49,.18);
+  }
+  .cut-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 22px; }
+  .cut-item {
+    position: relative; overflow: hidden; cursor: pointer; aspect-ratio: 16 / 9;
+    border: 1px solid var(--line); background: #fff; box-shadow: 0 2px 12px rgba(27,37,49,.07);
+  }
+  .cut-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s; }
+  .cut-item:hover img { transform: scale(1.06); }
+  .cut-cap {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 10px 9px;
+    background: linear-gradient(transparent, rgba(16,24,34,.88));
+    font-size: 12px; letter-spacing: .5px; color: #f0f4f8; text-align: center;
+  }
+  .cut-note { margin-top: 14px; color: var(--muted); font-size: 13px; line-height: 1.9; }
+  @media (max-width: 900px) { .cut-strip { grid-template-columns: repeat(2, 1fr); } .stage-bar .hint { margin-left: 0; } }
+
+  /* ============ 图库 ============ */
+  .gallery { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
+  .g-item {
+    position: relative; overflow: hidden; cursor: pointer;
+    border: 1px solid var(--line); background: var(--panel);
+    box-shadow: 0 2px 12px rgba(27,37,49,.07);
+  }
+  .g-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s; }
+  .g-item:hover img { transform: scale(1.06); }
+  .g-cap {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 14px 12px;
+    background: linear-gradient(transparent, rgba(16,24,34,.85));
+    font-size: 13px; letter-spacing: 1px; color: #f0f4f8;
+  }
+  .g-cap small { display: block; color: #b9c6d4; font-size: 11px; margin-top: 3px; letter-spacing: 2px; }
+  .g-item.wide { grid-column: span 3; aspect-ratio: 16/9; }
+  .g-item.tall { grid-column: span 2; aspect-ratio: 4/3; }
+  @media (max-width: 860px) {
+    .gallery { grid-template-columns: repeat(2, 1fr); }
+    .g-item.wide, .g-item.tall { grid-column: span 2; }
+  }
+  /* 灯箱 */
+  #lightbox {
+    position: fixed; inset: 0; z-index: 200; background: rgba(240,244,248,.94);
+    display: none; place-items: center; cursor: zoom-out;
+  }
+  #lightbox.show { display: grid; }
+  #lightbox img { max-width: 92vw; max-height: 86vh; border: 1px solid var(--line); box-shadow: 0 10px 50px rgba(27,37,49,.3); }
+  #lightbox p { position: absolute; bottom: 26px; color: var(--muted); font-size: 13px; letter-spacing: 2px; }
+
+  /* ============ 参数 ============ */
+  .spec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .spec-card { border: 1px solid var(--line); background: var(--panel); padding: 26px 24px; box-shadow: 0 2px 12px rgba(27,37,49,.06); }
+  .spec-card h3 {
+    font-size: 15px; letter-spacing: 3px; color: var(--gold);
+    padding-bottom: 14px; margin-bottom: 6px; border-bottom: 1px dashed var(--line);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .spec-card h3::before { content: "◆"; font-size: 10px; color: var(--red); }
+  .spec-row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 11px 0; border-bottom: 1px solid rgba(213,221,230,.6); font-size: 14px;
+  }
+  .spec-row:last-child { border-bottom: none; }
+  .spec-row .k { color: var(--muted); }
+  .spec-row .v { font-family: Consolas, monospace; color: var(--text); font-size: 14.5px; text-align: right; }
+  .spec-row .v em { color: var(--hud); font-style: normal; font-size: 11px; margin-left: 4px; }
+
+  /* ============ 型号谱系 ============ */
+  .variant-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .v-card {
+    border: 1px solid var(--line); background: var(--panel);
+    padding: 24px; box-shadow: 0 2px 12px rgba(27,37,49,.06);
+    position: relative; overflow: hidden;
+  }
+  .v-card::before { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 3px; background: var(--red); }
+  .v-card .v-tag {
+    display: inline-block; font-family: Consolas, monospace; font-size: 12px;
+    color: #fff; background: var(--red); padding: 3px 10px; letter-spacing: 2px; margin-bottom: 12px;
+  }
+  .v-card .v-tag.alt { background: var(--hud); }
+  .v-card h4 { font-size: 17px; letter-spacing: 2px; margin-bottom: 10px; }
+  .v-card p { color: var(--muted); font-size: 13.5px; line-height: 1.85; }
+  .v-card .v-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .v-card .v-meta span {
+    font-size: 12px; color: var(--muted); border: 1px solid var(--line);
+    padding: 4px 10px; background: var(--bg);
+  }
+
+  /* ============ 实战表现 ============ */
+  .combat-wrap { display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; }
+  @media (max-width: 900px) { .combat-wrap { grid-template-columns: 1fr; } }
+  .combat-main {
+    border: 1px solid var(--line); background: var(--panel); padding: 28px;
+    box-shadow: 0 2px 12px rgba(27,37,49,.06);
+  }
+  .combat-main h3 { font-size: 17px; letter-spacing: 2px; margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
+  .combat-main h3::before { content: "◆"; font-size: 10px; color: var(--red); }
+  .combat-main p { color: #3d4d60; font-size: 14px; line-height: 2; margin-bottom: 12px; }
+  .combat-main .alert {
+    margin-top: 16px; border-left: 3px solid var(--gold);
+    background: #fbf6e9; padding: 14px 16px; font-size: 13px; color: #6d5c25; line-height: 1.9;
+  }
+  .combat-list { display: flex; flex-direction: column; gap: 12px; }
+  .c-item {
+    border: 1px solid var(--line); background: var(--panel); padding: 18px 20px;
+    box-shadow: 0 2px 10px rgba(27,37,49,.05);
+    display: flex; gap: 14px; align-items: flex-start;
+  }
+  .c-item .year {
+    font-family: Consolas, monospace; color: var(--red); font-size: 13px;
+    white-space: nowrap; padding-top: 2px; min-width: 74px;
+  }
+  .c-item h4 { font-size: 14.5px; letter-spacing: 1px; margin-bottom: 5px; }
+  .c-item p { color: var(--muted); font-size: 13px; line-height: 1.8; }
+
+  /* ============ 时间线 ============ */
+  .timeline { position: relative; max-width: 760px; margin-left: 12px; }
+  .timeline::before { content: ""; position: absolute; left: 0; top: 6px; bottom: 6px; width: 1px; background: #c3cfdb; }
+  .t-item { position: relative; padding: 0 0 38px 34px; }
+  .t-item:last-child { padding-bottom: 0; }
+  .t-item::before {
+    content: ""; position: absolute; left: -5px; top: 5px;
+    width: 9px; height: 9px; background: var(--red); transform: rotate(45deg);
+  }
+  .t-item .year { font-family: Consolas, monospace; color: var(--red); font-size: 15px; letter-spacing: 2px; margin-bottom: 6px; }
+  .t-item h4 { font-size: 16px; letter-spacing: 1px; margin-bottom: 6px; }
+  .t-item p { color: var(--muted); font-size: 13.5px; line-height: 1.8; }
+
+  /* ============ 底部 ============ */
+  footer { border-top: 1px solid var(--line); padding: 34px 5vw; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; color: var(--muted); font-size: 12.5px; letter-spacing: 1px; background: var(--bg2); }
+
+  ::-webkit-scrollbar { width: 10px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: #c3cfdb; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo"><div class="mark">F35</div><span>闪电 II 展示台</span></div>
+  <div class="nav-links">
+    <a href="#stage-sec">3D 结构透视</a>
+    <a href="#gallery-sec">多角度图集</a>
+    <a href="#spec-sec">性能参数</a>
+    <a href="#variant-sec">型号谱系</a>
+    <a href="#combat-sec">实战表现</a>
+    <a href="#timeline-sec">发展历程</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="tag">LOCKHEED MARTIN F-35 · LIGHTNING II</div>
+  <h1>F-35<span class="en">闪 电 II · 联 合 攻 击 战 斗 机</span></h1>
+  <p class="sub">由洛克希德·马丁主研制的第五代隐身多用途战斗机，源自「联合攻击战斗机（JSF）」计划。以同一平台衍生 F-35A 常规起降型、F-35B 短距起飞/垂直降落型与 F-35C 舰载型，强调低可探测性、传感器融合与体系互联。2006 年首飞，2024 年获准全速生产。</p>
+  <div class="hero-stats">
+    <div class="chip"><b>15.7m</b>机长（A 型）</div>
+    <div class="chip"><b>10.7m</b>翼展（A/B 型）</div>
+    <div class="chip"><b>Ma 1.6</b>最大速度</div>
+    <div class="chip"><b>2006</b>首飞年份</div>
+    <div class="chip"><b>1,400+</b>累计交付</div>
+  </div>
+
+</header>
+
+<!-- 3D 展示 -->
+<section id="stage-sec">
+  <div class="sec-head"><span class="no">01 / INTERACTIVE</span><h2>3D 结构透视台</h2></div>
+  内嵌离线 3D 结构透视控制台：按公开外形整理 11 个可查看子系统，支持「拆解程度」与「STOVL 构型」双滑块、6 视角、实体 / 透视 / 剖面三种显示模式与 45 秒自动导览。单台 F135、DSI 无隔道进气道、双内置弹舱、外倾双垂尾与 F-35B 专属升力风扇均可单独聚焦。模型为代码几何的科普示意，不代表工程图纸，不含未公开内部构造；20 张真实实拍照片见下方「多角度图集」。
+  <div class="stage-bar">
+    <button id="btn-full">⛶ 全屏控制台</button>
+    <a href="teardown.html" target="_blank" rel="noopener">↗ 新窗口打开</a>
+    <span class="hint">拖拽旋转 · 滚轮缩放 · 点击左侧子系统 · 空格暂停 · H 隐藏界面 · R 重置</span>
+  </div>
+  <div id="stage-frame">
+    <iframe src="teardown.html" title="F-35 闪电 II 3D 结构透视台" loading="lazy" allowfullscreen></iframe>
+  </div>
+  <button id="btn-close" class="btn-close">✕ 退出全屏（ESC）</button>
+
+  <div class="cut-strip">
+    <div class="cut-item" data-cap="结构透视台 · 整体界面 · 中文 HUD 与全机示意"><img src="images/teardown-preview.png" alt="整体界面"><div class="cut-cap">整体界面</div></div>
+    <div class="cut-item" data-cap="正面视角 · 外倾双垂尾、DSI 鼓包与座舱盖"><img src="images/struct-closed.png" alt="正面构型"><div class="cut-cap">正面构型</div></div>
+    <div class="cut-item" data-cap="内置弹舱 · 舱门开启与内置武器示意"><img src="images/struct-bay.png" alt="弹舱开启"><div class="cut-cap">弹舱开启</div></div>
+    <div class="cut-item" data-cap="剖面模式 · 机身通用机构布置示意"><img src="images/struct-section.png" alt="剖切检视"><div class="cut-cap">剖切检视</div></div>
+    <div class="cut-item" data-cap="俯视环绕 · 全机翼面与隐身外形"><img src="images/struct-orbit.png" alt="俯视检视"><div class="cut-cap">俯视检视</div></div>
+
+  </div>
+  <p class="cut-note">↑ 结构透视台五种状态预览，点击可放大。控制台为完全自包含的 3D 页面，无需联网即可运行。</p>
+</section>
+
+<!-- 图库 -->
+<section id="gallery-sec" style="background: var(--bg2);">
+  <div class="sec-head"><span class="no">02 / GALLERY</span><h2>多角度图集</h2></div>
+  共 20 个观察位，全部为真实实拍照片：来源为 Wikimedia Commons 收录的美国空军 / 海军 / 海军陆战队、以色列空军、澳大利亚皇家空军等官方摄影师公开发布的影像（多为公有领域或 CC 授权），涵盖全机俯视与侧面轮廓、F-35C 舰载型与航母甲板、四机编队、以色列 F-35I、加力与跨音速水汽锥、夜间任务、空中加油、红旗军演、航展静展、机鼻与弹舱细节、座舱与地勤挂载等场景。图片说明按实际画面标注，不推测未公开的机型细节。版权归原作者与原发布机构所有，仅供爱好者交流参考；点击图片可查看大图。
+  <div class="gallery">
+    <div class="g-item wide" data-cap="全机俯视外形 · TOP VIEW · 首飞与加油试飞"><img src="images/f35a-top.jpg" alt="F-35 全机俯视外形实拍照片"><div class="g-cap">全机俯视外形<small>TOP VIEW · 首飞与加油试飞</small></div></div>
+    <div class="g-item wide" data-cap="侧面轮廓 · SIDE PROFILE · RIAT 2016"><img src="images/f35a-side.jpg" alt="F-35 侧面轮廓实拍照片"><div class="g-cap">侧面轮廓<small>SIDE PROFILE · RIAT 2016</small></div></div>
+    <div class="g-item tall" data-cap="航母甲板作业 · CARRIER DECK · USS CARL VINSON"><img src="images/f35c-carrier.jpg" alt="航母甲板飞行作业实拍照片"><div class="g-cap">航母甲板作业<small>CARRIER DECK · USS CARL VINSON</small></div></div>
+    <div class="g-item tall" data-cap="F-35C 海上飞行 · VX-23 · 大翼展舰载型"><img src="images/f35c-flight.jpg" alt="F-35C 舰载型海上飞行实拍照片"><div class="g-cap">F-35C 海上飞行<small>VX-23 · 大翼展舰载型</small></div></div>
+    <div class="g-item tall" data-cap="跨音速水汽锥 · TRANSONIC · VAPOR CONE"><img src="images/shockwave.jpg" alt="F-35 跨音速飞行产生水汽锥实拍照片"><div class="g-cap">跨音速水汽锥<small>TRANSONIC · VAPOR CONE</small></div></div>
+    <div class="g-item wide" data-cap="四机编队 · FORMATION · 仰拍蓝天"><img src="images/formation.jpg" alt="F-35 四机编队飞行实拍照片"><div class="g-cap">四机编队<small>FORMATION · 仰拍蓝天</small></div></div>
+    <div class="g-item wide" data-cap="以色列 F-35I 编队 · ADIR &amp; F-16I · IAF"><img src="images/f35i-formation.jpg" alt="以色列 F-35I 与 F-16I 编队实拍照片"><div class="g-cap">以色列 F-35I 编队<small>ADIR & F-16I · IAF</small></div></div>
+    <div class="g-item tall" data-cap="加力穿云爬升 · AFTERBURNER · ASCENDING"><img src="images/afterburner.jpg" alt="F-35 加力爬升穿越云层实拍照片"><div class="g-cap">加力穿云爬升<small>AFTERBURNER · ASCENDING</small></div></div>
+    <div class="g-item tall" data-cap="F-35I 加力飞行 · ADIR 0296 · IAF"><img src="images/f35i-afterburn.jpg" alt="以色列 F-35I 加力飞行实拍照片"><div class="g-cap">F-35I 加力飞行<small>ADIR 0296 · IAF</small></div></div>
+    <div class="g-item tall" data-cap="夜间加力尾喷 · NIGHT MISSION · CENTCOM"><img src="images/night-mission.jpg" alt="F-35 夜间任务加力尾喷实拍照片"><div class="g-cap">夜间加力尾喷<small>NIGHT MISSION · CENTCOM</small></div></div>
+    <div class="g-item wide" data-cap="空中加油 · AERIAL REFUELING · KC-130"><img src="images/refuel.jpg" alt="F-35 与 KC-130 空中加油编队实拍照片"><div class="g-cap">空中加油<small>AERIAL REFUELING · KC-130</small></div></div>
+    <div class="g-item wide" data-cap="红旗军演 · RED FLAG · NELLIS 23-2"><img src="images/red-flag.jpg" alt="F-35 参加红旗军演飞行实拍照片"><div class="g-cap">红旗军演<small>RED FLAG · NELLIS 23-2</small></div></div>
+    <div class="g-item tall" data-cap="航展地面静展 · AVALON 2025 · RAAF"><img src="images/airshow.jpg" alt="澳大利亚皇家空军 F-35A 航展静展实拍照片"><div class="g-cap">航展地面静展<small>AVALON 2025 · RAAF</small></div></div>
+    <div class="g-item tall" data-cap="正面静态展示 · STATIC DISPLAY · 正面构型"><img src="images/static.jpg" alt="F-35 正面静态展示实拍照片"><div class="g-cap">正面静态展示<small>STATIC DISPLAY · 正面构型</small></div></div>
+    <div class="g-item tall" data-cap="机鼻特写 · NOSE DETAIL · 隐身外形"><img src="images/nose.jpg" alt="F-35 机鼻正面特写实拍照片"><div class="g-cap">机鼻特写<small>NOSE DETAIL · 隐身外形</small></div></div>
+    <div class="g-item wide" data-cap="座舱与飞行员 · COCKPIT · 头盔显示"><img src="images/cockpit.jpg" alt="F-35 座舱内飞行员实拍照片"><div class="g-cap">座舱与飞行员<small>COCKPIT · 头盔显示</small></div></div>
+    <div class="g-item wide" data-cap="机腹与弹舱细节 · WEAPONS BAY · 地面检视"><img src="images/bay.jpg" alt="F-35 机腹与内置弹舱细节实拍照片"><div class="g-cap">机腹与弹舱细节<small>WEAPONS BAY · 地面检视</small></div></div>
+    <div class="g-item tall" data-cap="迎头飞来 · HEAD ON · 正面视角"><img src="images/head-on.jpg" alt="F-35 迎头飞来正面实拍照片"><div class="g-cap">迎头飞来<small>HEAD ON · 正面视角</small></div></div>
+    <div class="g-item tall" data-cap="低空通场 · LOW PASS · 起飞低空"><img src="images/lowpass.jpg" alt="F-35 低空通场实拍照片"><div class="g-cap">低空通场<small>LOW PASS · 起飞低空</small></div></div>
+    <div class="g-item tall" data-cap="地勤挂载作业 · LOAD CREW · 弹药挂载"><img src="images/ground-crew.jpg" alt="F-35 地勤弹药挂载作业实拍照片"><div class="g-cap">地勤挂载作业<small>LOAD CREW · 弹药挂载</small></div></div>
+
+  </div>
+</section>
+
+<!-- 参数 -->
+<section id="spec-sec">
+  <div class="sec-head"><span class="no">03 / SPECIFICATIONS</span><h2>性能参数</h2></div>
+  以下数值取自洛克希德·马丁官方 F-35 Fast Facts 与 A/B/C 产品卡；官方仅以「磅级」「大于值」等口径给出的项目照录，未公布的精确数值不做推测。
+  <div class="spec-grid">
+    <div class="spec-card">
+      <h3>基本尺寸（A 型）</h3>
+      <div class="spec-row"><span class="k">机长</span><span class="v">15.7 m<em>51.4 ft</em></span></div>
+      <div class="spec-row"><span class="k">翼展</span><span class="v">10.7 m<em>C 型 13.1 m</em></span></div>
+      <div class="spec-row"><span class="k">机高</span><span class="v">4.38 m</span></div>
+      <div class="spec-row"><span class="k">翼面积</span><span class="v">42.7 m²<em>C 型 62.1 m²</em></span></div>
+    </div>
+    <div class="spec-card">
+      <h3>飞行性能</h3>
+      <div class="spec-row"><span class="k">最大速度</span><span class="v">Ma 1.6<em>满内挂构型</em></span></div>
+      <div class="spec-row"><span class="k">作战半径</span><span class="v">>1,093 km<em>A 型 · 内油</em></span></div>
+      <div class="spec-row"><span class="k">航程</span><span class="v">>2,200 km<em>A 型 · 内油</em></span></div>
+      <div class="spec-row"><span class="k">最大过载</span><span class="v">9.0 G<em>B 型 7.0 / C 型 7.5</em></span></div>
+      <div class="spec-row"><span class="k">实用升限</span><span class="v">50,000 ft 以上<em>仅美空军官网给 A 型</em></span></div>
+    </div>
+    <div class="spec-card">
+      <h3>动力与重量</h3>
+      <div class="spec-row"><span class="k">发动机</span><span class="v">F135-PW-100<em>B 型 F135-PW-600</em></span></div>
+      <div class="spec-row"><span class="k">推力</span><span class="v">40,000 lb 级<em>台架额定值 · 非装机</em></span></div>
+      <div class="spec-row"><span class="k">B 型升力系统</span><span class="v">罗罗 LiftSystem<em>升力风扇 + 3BSM 喷管</em></span></div>
+      <div class="spec-row"><span class="k">最大起飞重量</span><span class="v">70,000 lb 级<em>B 型 60,000 lb 级</em></span></div>
+      <div class="spec-row"><span class="k">内油</span><span class="v">8,278 kg<em>A 型</em></span></div>
+    </div>
+    <div class="spec-card">
+      <h3>武器与挂载</h3>
+      <div class="spec-row"><span class="k">武器载荷</span><span class="v">8,160 kg<em>A/C 型 · 内外合计</em></span></div>
+      <div class="spec-row"><span class="k">标准内挂</span><span class="v">2 × AIM-120 + 2 × JDAM</span></div>
+      <div class="spec-row"><span class="k">内置机炮</span><span class="v">GAU-22/A 25mm<em>仅 A 型内置</em></span></div>
+      <div class="spec-row"><span class="k">内挂点</span><span class="v">4 个<em>两个内置弹舱</em></span></div>
+      <div class="spec-row"><span class="k">外挂点</span><span class="v">6 个<em>非隐身构型</em></span></div>
+    </div>
+    <div class="spec-card">
+      <h3>身份档案</h3>
+      <div class="spec-row"><span class="k">正式名称</span><span class="v">F-35 Lightning II</span></div>
+      <div class="spec-row"><span class="k">项目代号</span><span class="v">JSF 联合攻击战斗机</span></div>
+      <div class="spec-row"><span class="k">主承包商</span><span class="v">洛克希德·马丁</span></div>
+      <div class="spec-row"><span class="k">总装地</span><span class="v">沃思堡 / 卡梅里 / 名古屋</span></div>
+      <div class="spec-row"><span class="k">官方计划采购</span><span class="v">美军约 2,456 架</span></div>
+    </div>
+    <div class="spec-card">
+      <h3>隐身与航电</h3>
+      <div class="spec-row"><span class="k">隐身</span><span class="v">Very Low Observable<em>官方定性表述</em></span></div>
+      <div class="spec-row"><span class="k">传感器</span><span class="v">APG-81 AESA / EOTS / DAS</span></div>
+      <div class="spec-row"><span class="k">信息融合</span><span class="v">传感器融合 · 头盔显示</span></div>
+      <div class="spec-row"><span class="k">RCS 数值</span><span class="v">公开资料未披露</span></div>
+      <div class="spec-row"><span class="k">Block 4</span><span class="v">迄今最大能力升级<em>官方表述</em></span></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- 型号谱系 -->
+<section id="variant-sec" style="background: var(--bg2);">
+  <div class="sec-head"><span class="no">04 / VARIANTS</span><h2>公开型号谱系</h2></div>
+  同一平台三种起降构型，航电与传感器体系基本相同；以下按洛克希德·马丁产品卡与美军官网口径分档。
+  <div class="variant-grid">
+    <div class="v-card">
+      <span class="v-tag alt">CTOL · 2006 首飞</span>
+      <h4>F-35A 常规起降型</h4>
+      <p>美国空军及多数国际采购国使用的基础型，采用常规跑道起降，是三型中产量最大、唯一内置 25mm GAU-22/A 机炮的型号。2016 年 8 月美空军宣布初始作战能力。</p>
+      <div class="v-meta"><span>常规跑道</span><span>机炮内置</span></div>
+    </div>
+    <div class="v-card">
+      <span class="v-tag">STOVL · 2008 首飞</span>
+      <h4>F-35B 短距起飞 / 垂直降落型</h4>
+      <p>世界首款超音速 STOVL 隐身战机，由 F135-PW-600 发动机驱动罗罗 LiftSystem 升力风扇与三轴承旋转喷管实现垂直升力；美国海军陆战队、英国皇家空军/海军、意大利与日本等使用。2015 年 7 月陆战队率先宣布 IOC。</p>
+      <div class="v-meta"><span>升力风扇</span><span>两栖舰 / 短跑道</span></div>
+    </div>
+    <div class="v-card">
+      <span class="v-tag">CV · 2010 首飞</span>
+      <h4>F-35C 舰载型</h4>
+      <p>美国海军航母舰载型，翼展与翼面积显著加大、机翼可折叠，起落架加强并设着舰钩，采用弹射起飞 / 阻拦着舰。2019 年 2 月美海军宣布初始作战能力。</p>
+      <div class="v-meta"><span>可折叠大翼展</span><span>弹射 / 阻拦</span></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- 实战表现 -->
+<section id="combat-sec">
+  <div class="sec-head"><span class="no">05 / COMBAT RECORD</span><h2>实战与任务表现</h2></div>
+  与部分未公开实战记录的装备不同，F-35 有官方确认的实战使用记录；以下只列官方发布与权威媒体报道的公开节点。
+  <div class="combat-wrap">
+    <div class="combat-main">
+      <h3>官方公开的任务表现</h3>
+      <p><b>全球首次实战：以色列空军 F-35I。</b>2018 年 5 月，以色列空军司令公开表示以军在近期对叙利亚境内目标的空袭中使用了 F-35I，以色列成为全球首个在实战中使用 F-35 的国家（中新网、新华社转引）。</p>
+      <p><b>美军首次实战：陆战队 F-35B。</b>2018 年 9 月，美国海军陆战队 F-35B 从「埃塞克斯」号两栖攻击舰起飞打击阿富汗塔利班目标，为美军 F-35 首次实战空袭。</p>
+      <p><b>美国空军首次实战：F-35A。</b>2019 年 4 月 30 日，两架 F-35A 从阿联酋宰夫拉基地起飞，在伊拉克瓦迪阿沙伊地区投放 JDAM 打击「伊斯兰国」目标，属「坚定决心行动」。</p>
+      <p><b>英国首次实战使用。</b>2019 年 6 月，英国皇家空军 617 中队 F-35B 从塞浦路斯阿克罗蒂里起飞，在叙利亚与伊拉克上空执行武装侦察任务（新华社报道）。</p>
+      <p><b>官方 Fast Facts 列出的作战行动。</b>洛克希德·马丁 2026 年 11 月 Fast Facts 列出 F-35 参与过的行动名称：Epic Fury、Midnight Hammer、Rough Rider、Rising Lion、Absolute Resolve、Inherent Resolve、Shader，并列出 2026 年 3 月以色列 F-35 击落一架伊朗 Yak-130 的空对空战果。</p>
+      <p><b>规模口径。</b>官方 2026 年 11 月口径：累计交付 1,400+ 架、飞行 100 万+ 小时、17 国在本土运行、14 个军种宣布 IOC；参与方共 20 个（美国 + 19 个盟国 / FMS 客户）。</p>
+      <div class="alert">口径说明：以上为官方公开发布与权威媒体报道内容；战果细节以发布方公开表述为准，本页不采信网络传言，也不推测未公开的作战效能。</div>
+
+    </div>
+    <div class="combat-list">
+      <div class="c-item"><span class="year">2015.07</span><div><h4>陆战队 F-35B 宣布 IOC</h4><p>美国海军陆战队 VMFA-121 成为首个形成初始作战能力的 F-35 部队。</p></div></div>
+      <div class="c-item"><span class="year">2016.08</span><div><h4>空军 F-35A 宣布 IOC</h4><p>美国空军第 34 战斗机中队形成初始作战能力。</p></div></div>
+      <div class="c-item"><span class="year">2018.05</span><div><h4>以色列首次实战使用</h4><p>以色列空军公开确认 F-35I 参与对叙利亚目标的空袭，为 F-35 全球首次实战。</p></div></div>
+      <div class="c-item"><span class="year">2018.09</span><div><h4>美军 F-35B 首次实战</h4><p>陆战队 F-35B 从两栖攻击舰起飞打击阿富汗目标。</p></div></div>
+      <div class="c-item"><span class="year">2019.02</span><div><h4>海军 F-35C 宣布 IOC</h4><p>美国海军 VFA-147 形成初始作战能力，三型全部完成 IOC。</p></div></div>
+      <div class="c-item"><span class="year">2019.04</span><div><h4>F-35A 首次实战空袭</h4><p>美空军 F-35A 在伊拉克执行 JDAM 打击任务。</p></div></div>
+      <div class="c-item"><span class="year">2024.03</span><div><h4>获准全速生产</h4><p>美国国防部签署里程碑 C / 全速生产决策备忘录。</p></div></div>
+
+    </div>
+  </div>
+</section>
+
+<!-- 时间线 -->
+<section id="timeline-sec" style="background: var(--bg2);">
+  <div class="sec-head"><span class="no">06 / HISTORY</span><h2>发展历程</h2></div>
+  从 JSF 竞标到全速生产，依洛克希德·马丁官方 Fast Facts、美国国防部与权威媒体公开节点整理。
+  <div class="timeline">
+    <div class="t-item"><div class="year">2001.10.26</div><h4>X-35 中标</h4><p>洛克希德·马丁 X-35 击败波音 X-32，获得 JSF 系统研制与验证（SDD）合同。</p></div>
+    <div class="t-item"><div class="year">2006.12.15</div><h4>F-35A 首飞</h4><p>首架 F-35A（AA-1）在德州沃斯堡完成首飞。</p></div>
+    <div class="t-item"><div class="year">2008.06.11</div><h4>F-35B 首飞</h4><p>短距起飞 / 垂直降落型 BF-1 完成首飞。</p></div>
+    <div class="t-item"><div class="year">2010</div><h4>B 型垂直着陆 / C 型首飞</h4><p>3 月 F-35B 完成首次垂直着陆；6 月 F-35C（CF-01）首飞。</p></div>
+    <div class="t-item"><div class="year">2015—2019</div><h4>三型相继形成 IOC</h4><p>陆战队 F-35B（2015.07）、空军 F-35A（2016.08）、海军 F-35C（2019.02）陆续宣布初始作战能力。</p></div>
+    <div class="t-item"><div class="year">2018.04—05</div><h4>研制试飞结束 / 首次实战</h4><p>SDD 研制试飞结束；同年 5 月以色列公开确认 F-35I 首次实战使用。</p></div>
+    <div class="t-item"><div class="year">2024.03.12</div><h4>里程碑 C / 全速生产</h4><p>美国国防部批准 F-35 全速生产，项目历时 23 年进入新阶段。</p></div>
+    <div class="t-item"><div class="year">2026.11</div><h4>交付 1,400+ 架</h4><p>官方 Fast Facts：累计交付 1,400+ 架，飞行 100 万+ 小时，20 个参与方、17 国本土运行；Block 4 / TR-3 升级推进中。</p></div>
+
+  </div>
+</section>
+
+<footer>
+  <div>F-35 闪电 II 展示台 · 军事爱好者系列</div>
+  <div class="warn">* 图集与首图均为各国军方 / 官方摄影师公开发布的真实实拍照片（经 Wikimedia Commons 收录，多为公有领域或 CC 授权），版权归原作者与原发布机构所有，非 AI 生成；参数、型号与历程信息整理自洛克希德·马丁官方 Fast Facts、美国国防部与美军官网等公开资料，官方未公布的数值已标注；仅供爱好者交流参考</div>
+</footer>
+
+<!-- 灯箱 -->
+<div id="lightbox"><img src="" alt=""><p></p></div>
+
+<script>
+/* ---------- 3D 控制台全屏切换 ---------- */
+const stageFrame = document.getElementById('stage-frame');
+const btnFull = document.getElementById('btn-full');
+const btnClose = document.getElementById('btn-close');
+function setFull(on) {
+  stageFrame.classList.toggle('full', on);
+  btnFull.textContent = on ? '退出全屏' : '⛶ 全屏控制台';
+  btnClose.style.display = on ? 'block' : 'none';
+  document.body.style.overflow = on ? 'hidden' : '';
+}
+btnFull.addEventListener('click', () => setFull(!stageFrame.classList.contains('full')));
+btnClose.addEventListener('click', () => setFull(false));
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && stageFrame.classList.contains('full')) setFull(false);
+});
+
+/* ---------- 图库 / 结构图集灯箱 ---------- */
+const lightbox = document.getElementById('lightbox');
+const lbImg = lightbox.querySelector('img');
+const lbCap = lightbox.querySelector('p');
+document.querySelectorAll('.g-item, .cut-item').forEach(item => {
+  item.addEventListener('click', () => {
+    lbImg.src = item.querySelector('img').src;
+    lbCap.textContent = item.dataset.cap;
+    lightbox.classList.add('show');
+  });
+});
+lightbox.addEventListener('click', () => lightbox.classList.remove('show'));
+</script>
+</body>
+</html>

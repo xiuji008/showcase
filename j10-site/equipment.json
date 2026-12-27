@@ -4,7 +4,7 @@
   "title": "歼-10 猛龙 · 展示台",
   "navMark": "歼10",
   "navLabel": "猛龙展示台",
-  "heroImage": "formation.png",
+  "heroImage": "hero.jpg",
   "hero": {
     "tag": "CHENGDU J-10 · VIGOROUS DRAGON / FIREBIRD",
     "name": "歼-10",
@@ -30,14 +30,32 @@
     ]
   },
   "gallery": {
-    "desc": "覆盖地面停放、正面进气道、顶部翼面布局、飞行姿态、座舱细节、鸭翼特写与阅兵编队等关键观察位。点击图片查看大图。",
+    "desc": "图集为 Wikimedia Commons 与中国军网等公开渠道收录的真实实拍照片，版权归原摄影者与原发布机构。覆盖地面停放、正面与机腹视角、飞行机动、座舱细节、飞行表演编队与阅兵梯队等关键观察位。点击图片查看大图与来源。",
     "items": [
-      {"file": "side.png", "cap": "侧面轮廓", "sub": "SIDE PROFILE · 停机坪状态", "alt": "侧面轮廓", "size": "wide"},
-      {"file": "front.png", "cap": "正面视角", "sub": "FRONT VIEW · 腹部进气道", "alt": "正面视角", "size": "wide"},
-      {"file": "top.png", "cap": "顶部俯视", "sub": "TOP VIEW · 鸭翼三角翼布局", "alt": "顶部俯视", "size": "tall"},
-      {"file": "flight.png", "cap": "高空飞行", "sub": "IN FLIGHT · 机动爬升", "alt": "高空飞行", "size": "tall"},
-      {"file": "cockpit.png", "cap": "座舱细节", "sub": "COCKPIT DETAIL · 气泡座舱盖", "alt": "座舱细节", "size": "wide"},
-      {"file": "canard.png", "cap": "鸭翼特写", "sub": "CANARD · 近距耦合前翼", "alt": "鸭翼特写", "size": "wide"}
+      {"file": "side-profile.jpg", "cap": "侧面轮廓", "sub": "SIDE PROFILE · 歼-10A 放下起落架", "alt": "歼-10A 放下起落架的侧面轮廓实拍", "size": "wide",
+       "full": "歼-10A 放下起落架的侧面轮廓，可见近距耦合鸭翼、三角主翼、腹部进气道与单垂尾布局。 · Wikimedia Commons · Chengdu J10A, China - Air Force JP7674204.jpg"},
+      {"file": "front-view.jpg", "cap": "正面视角", "sub": "FRONT VIEW · 歼-10A 进近", "alt": "歼-10A 正面仰视实拍", "size": "wide",
+       "full": "歼-10A 进近中的正面仰视，可见机头雷达罩、鸭翼与腹部进气道。 · Wikimedia Commons · Chengdu J10A, China - Air Force JP7674205.jpg"},
+      {"file": "underside.jpg", "cap": "机腹仰视", "sub": "UNDERSIDE · 莫斯科航展四机编队", "alt": "歼-10 四机编队机腹仰视实拍", "size": "tall",
+       "full": "2013 年莫斯科航展（MAKS-2013）八一飞行表演队四机编队从头顶飞过，可见翼面、腹鳍与挂载布局。 · Wikimedia Commons · Chengdu J-10 at the MAKS-2013 (05).jpg"},
+      {"file": "in-flight.jpg", "cap": "起飞爬升", "sub": "IN FLIGHT · 长春航空展 2023", "alt": "歼-10 表演机起飞爬升实拍", "size": "tall",
+       "full": "2023 年长春航空开放活动上，歼-10 表演机离陆爬升。 · Wikimedia Commons · J-10 AUG01 09 taking off at CCAS2023 (20230724104603).jpg"},
+      {"file": "ground-display.jpg", "cap": "地面静态展示", "sub": "STATIC DISPLAY · 歼-10C 2025", "alt": "歼-10C 地面静态展示实拍", "size": "tall",
+       "full": "2025 年长春航空开放活动上的歼-10C 静态展示，翼下挂载霹雳系列空空导弹。 · Wikimedia Commons · J-10C 20250921.jpg"},
+      {"file": "cockpit.jpg", "cap": "座舱与前机身", "sub": "COCKPIT · 歼-10SY 表演机", "alt": "歼-10SY 表演机座舱与前机身细节实拍", "size": "wide",
+       "full": "歼-10SY 表演机滑行中的座舱与前机身细节，可见气泡座舱盖与鸭翼。 · Wikimedia Commons · Chengdu J-10SY.jpg"},
+      {"file": "formation.jpg", "cap": "六机三角编队", "sub": "FORMATION · 八一飞行表演队 2010", "alt": "八一飞行表演队歼-10 六机三角编队实拍", "size": "wide",
+       "full": "八一飞行表演队歼-10 六机三角编队。 · Wikimedia Commons · 中国空军八一飞行表演队 六机三角编队 2010.jpg"},
+      {"file": "parade-formation.jpg", "cap": "国庆 70 周年阅兵梯队", "sub": "PARADE · 国庆 70 周年 2019", "alt": "国庆 70 周年阅兵歼-10 梯队实拍", "size": "wide",
+       "full": "2019 年国庆 70 周年阅兵空中梯队的歼-10 编队，拉出彩色烟带。 · Wikimedia Commons · Starting aerial formation of PRC70 Parade (20191001112358).jpg"},
+      {"file": "singapore-airshow.jpg", "cap": "新加坡航展飞行表演", "sub": "AIRSHOW · 新加坡航展 2020", "alt": "八一飞行表演队在新加坡航展的歼-10 编队实拍", "size": "wide",
+       "full": "2020 年新加坡航展上八一飞行表演队歼-10 编队拉彩烟飞行。 · Wikimedia Commons · August 1st Singapore Air Show 2020.jpg"},
+      {"file": "zhuhai-2026-1.jpg", "cap": "航展 · 彩烟通场", "sub": "AIRSHOW 2026 · 八一表演队歼-10 · 中国军网", "alt": "珠海航展 歼-10 彩烟通场", "size": "wide",
+       "full": "第十六届珠海航展（2026.12）八一飞行表演队歼-10 六机彩烟通场。 · 中国军网（www.81.cn）官方图"},
+      {"file": "zhuhai-2026-2.jpg", "cap": "航展 · 编队飞越静态展区", "sub": "AIRSHOW 2026 · 中国军网", "alt": "珠海航展 歼-10 编队拉彩烟", "size": "wide",
+       "full": "第十六届珠海航展上歼-10 表演机编队拉彩烟飞越静态展区。 · 中国军网（www.81.cn）官方图"},
+      {"file": "zhuhai-2026-3.jpg", "cap": "航展 · 密集编队", "sub": "AIRSHOW 2026 · 中国军网", "alt": "珠海航展 歼-10 密集编队", "size": "tall",
+       "full": "第十六届珠海航展上歼-10 表演机六机密集编队与运-20 静态展示同框。 · 中国军网（www.81.cn）官方图"}
     ]
   },
   "specs": {
@@ -115,5 +133,5 @@
     ]
   },
   "footerLeft": "歼-10 猛龙展示台 · 军事爱好者系列",
-  "footerNote": "* 页面图片为 AI 生成示意图，3D 结构透视模型为公开资料科普示意，参数与型号信息整理自公开资料，仅供爱好者交流参考"
+  "footerNote": "* 页面图片为公开渠道收录的真实实拍照片（Wikimedia Commons / 中国军网），版权归原摄影者与原发布机构；3D 结构透视模型为公开资料科普示意，参数与型号信息整理自公开资料，仅供爱好者交流参考"
 }

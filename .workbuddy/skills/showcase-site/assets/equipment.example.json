@@ -1,10 +1,10 @@
 {
-  "_note": "参考配置（歼-20）。复制本文件改造成新装备；所有数值/年份/型号必须按公开资料重新核实，禁止直接沿用。字段说明见 references/site-spec.md。下划线开头的键会被脚手架忽略。",
+  "_note": "参考配置（歼-20）。复制本文件改造成新装备；所有数值/年份/型号必须按公开资料重新核实，禁止直接沿用。heroImage 与 gallery.items 只能是真实实拍照片（Wikimedia Commons 等），禁止 AI 生成图。字段说明见 references/site-spec.md。下划线开头的键会被脚手架忽略。",
   "id": "j20",
   "title": "歼-20 威龙 · 展示台",
   "navMark": "歼20",
   "navLabel": "威龙展示台",
-  "heroImage": "formation.png",
+  "heroImage": "hero.jpg",
   "hero": {
     "tag": "CHENGDU J-20 · MIGHTY DRAGON",
     "name": "歼-20",
@@ -30,14 +30,20 @@
     ]
   },
   "gallery": {
-    "desc": "覆盖地面停放、正面进气道、顶部翼面布局、座舱细节、弹舱开启、双座型、编队与航展飞行等关键观察位。点击图片查看大图。",
+    "desc": "图集为 Wikimedia Commons 等公开渠道收录的真实实拍照片，版权归原摄影者与原发布机构；点击图片查看大图与来源。",
     "items": [
-      {"file": "side.png", "cap": "侧面轮廓", "sub": "SIDE PROFILE · 停机坪状态", "alt": "侧面轮廓", "size": "wide"},
-      {"file": "front.png", "cap": "正面视角", "sub": "FRONT VIEW · 进气道", "alt": "正面视角", "size": "wide"},
-      {"file": "top.png", "cap": "顶部俯视", "sub": "TOP VIEW · 翼面布局", "alt": "顶部俯视", "size": "tall"},
-      {"file": "flight.png", "cap": "高空巡航", "sub": "IN FLIGHT · 金色时刻", "alt": "高空巡航", "size": "tall"},
-      {"file": "cockpit.png", "cap": "座舱细节", "sub": "COCKPIT DETAIL · 前机身", "alt": "座舱细节", "size": "wide"},
-      {"file": "formation.png", "cap": "三机编队", "sub": "FORMATION · 制空阵型", "alt": "编队飞行", "size": "wide"}
+      {"file": "side-profile.jpg", "cap": "侧面轮廓", "sub": "SIDE PROFILE · 地面停放", "alt": "歼-20 地面停放的侧面轮廓实拍", "size": "wide",
+       "full": "地面停放状态的侧面轮廓，可见鸭翼、三角主翼与单垂尾布局。 · Wikimedia Commons · <Commons 原始文件名>"},
+      {"file": "front-quarter.jpg", "cap": "正面视角", "sub": "FRONT VIEW · 进气道", "alt": "歼-20 正面视角实拍", "size": "wide",
+       "full": "正面视角，可见菱形机头与两侧进气道。 · Wikimedia Commons · <Commons 原始文件名>"},
+      {"file": "top-view.jpg", "cap": "顶部俯视", "sub": "TOP VIEW · 翼面布局", "alt": "歼-20 顶部俯视实拍", "size": "tall",
+       "full": "顶部俯视，可见翼面与尾撑布局。 · Wikimedia Commons · <Commons 原始文件名>"},
+      {"file": "in-flight.jpg", "cap": "空中飞行", "sub": "IN FLIGHT · 航展飞行", "alt": "歼-20 空中飞行实拍", "size": "tall",
+       "full": "航展飞行展示中的空中姿态。 · Wikimedia Commons · <Commons 原始文件名>"},
+      {"file": "cockpit.jpg", "cap": "座舱细节", "sub": "COCKPIT DETAIL · 前机身", "alt": "歼-20 座舱与前机身细节实拍", "size": "wide",
+       "full": "座舱盖与前机身细节。 · Wikimedia Commons · <Commons 原始文件名>"},
+      {"file": "formation.jpg", "cap": "双机编队", "sub": "FORMATION · 公开飞行", "alt": "歼-20 双机编队实拍", "size": "wide",
+       "full": "公开飞行展示中的双机编队。 · Wikimedia Commons · <Commons 原始文件名>"}
     ]
   },
   "specs": {
@@ -107,5 +113,5 @@
     ]
   },
   "footerLeft": "歼-20 威龙展示台 · 军事爱好者系列",
-  "footerNote": "* 页面图片为 AI 生成示意图，3D 结构透视模型为公开资料科普示意，参数与型号信息整理自公开资料，仅供爱好者交流参考"
+  "footerNote": "* 页面图片为公开渠道收录的真实实拍照片，版权归原摄影者与原发布机构；3D 结构透视模型为公开资料科普示意，参数与型号信息整理自公开资料，仅供爱好者交流参考"
 }

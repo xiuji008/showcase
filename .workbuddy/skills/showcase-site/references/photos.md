@@ -61,3 +61,17 @@ python <skill>/scripts/collect.py --site ./f22-site --titles ./f22-site/_work/ti
 - `python <skill>/scripts/verify.py --site <站点> --no-browser` → 图片缺失 0 张
 - 每张图库图的 `full` 都含 Commons 原始文件名，且能在 `_work/photos.json` 中找到
 - `images/real/` 与 `_work/photos.json` 一并提交，作为来源凭证
+- `grep -rn "AI 生成\|AI 生成示意" <站点>` 不得命中页脚、README、图库说明
+
+## 7. 老站点迁移：AI 示意图 → 真实实拍
+
+早期站点（如 `j10-site` 迁移前）的 Hero 与图库用的是 AI 生成 `.png`。迁移时按下面顺序做，不要跳步：
+
+1. **盘点**：列出 `images/*.png` 中除 `struct-*.png`、`teardown-preview.png` 之外的文件，这些全部是待替换对象；对照 `equipment.json` 的 `heroImage` 与 `gallery.items`。
+2. **找图下载**：按第 1–2 节补齐 `_work/titles.txt`，跑 `collect.py`，用 `_work/contact.jpg` 挑图。目标是每个原有观察位（侧 / 正 / 顶 / 飞行 / 细节 / 编队）都有对应的实拍；找不到的角度直接去掉该条目，不保留 AI 图。
+3. **替换文件**：选中的图复制到 `images/` 并按语义重命名为 `.jpg`（`side-profile.jpg`、`front-view.jpg`、`in-flight.jpg` …）；**删除旧的 AI `.png`**，不要留在仓库里。
+4. **改配置**：`equipment.json` 的 `heroImage`、`gallery.items`（每条补 `full`）、`footerNote` 同步；`gallery.desc` 改为「图集为公开渠道收录的真实实拍照片，版权归原摄影者与原发布机构」。
+5. **改页面**：融合版站点直接改 `index.html` 与 `index.iframe.backup.html` 两处，或改 backup 后 `unfuse.py` → `fuse.py` 重新融合。图库条目的 `data-full` / 说明文字要与 JSON 一致。
+6. **改文档**：`images/README.md` 改为逐张来源表并写明「全站无 AI 生成图」；站点 `README.md` 免责声明去掉「AI 生成」。
+7. **重跑缩略图与验收**：Hero 换了图必须重跑 `thumb.py`，否则聚合页卡片仍是旧 AI 图；然后 `verify.py --no-browser`，再用浏览器目视确认 Hero 与图库。
+8. **登记**：聚合页 `SITES` 里该站点的 `shots` 数量按新图库更新。

@@ -70,6 +70,10 @@ python $SKILL/scripts/scaffold.py --config ./f22.json --out ./f22-site --force
 
 检查点：`verify.py --no-browser` 显示「缺失 0 张」；图库里没有 AI 生成图、没有 3D 渲染冒充实拍。
 
+### 老站点迁移（把 AI 示意图换成实拍）
+
+早期站点的 Hero / 图库可能是 AI 生成的 `.png` 示意图，处理任何老站点时都要顺手迁移，步骤见 `photos.md` 第 7 节。迁移完成后 `grep -rn "AI 生成" <site>` 必须只命中 `images/README.md` 里的「全站无 AI 生成图」这一句。
+
 ## 阶段 3 · 3D 结构透视控制台
 
 用 `teardown` skill（<https://github.com/elvarofficial/teardown>，MIT）构建，输出一个离线可开的 HTML 页。详细规范、契约与常见坑见 `teardown-guide.md`。

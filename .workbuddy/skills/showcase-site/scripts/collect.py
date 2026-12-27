@@ -16,6 +16,8 @@ Outputs:
 import argparse
 import hashlib
 import json
+import shutil
+import subprocess
 import sys
 import urllib.parse
 import urllib.request
@@ -37,6 +39,18 @@ def thumb_url(title: str, width: int = 960) -> str:
 
 
 def fetch(url: str, dst: Path, timeout: int = 40) -> str:
+    """Download with curl when available (uses the OS certificate store, which keeps working
+    behind corporate proxies that break Python's ssl verification), else urllib."""
+    if shutil.which("curl"):
+        r = subprocess.run(["curl", "-sS", "-L", "--max-time", str(timeout), "--connect-timeout", "15",
+                            "-A", UA, url, "-o", str(dst), "-w", "%{http_code}"],
+                           capture_output=True, text=True, timeout=timeout + 15)
+        code = (r.stdout or "").strip().splitlines()[-1] if (r.stdout or "").strip() else "000"
+        if r.returncode == 0 and code == "200":
+            return "200"
+        if code != "000":
+            return code
+        return "ERR " + (r.stderr or "").strip()[-90:]
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r, open(dst, "wb") as f:

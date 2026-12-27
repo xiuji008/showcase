@@ -90,8 +90,10 @@ python $SKILL/scripts/thumb.py --site ./f22-site
 
 ## 硬性规则
 
+- **图片只用真实实拍照片（不可协商）**：Hero、图库、任何 `<img>` / 背景图都必须是 Wikimedia Commons 等公开渠道收录的**真实照片**。**禁止** AI 生成图、文生图 / 图生图产物、3D 渲染冒充实拍、手绘或合成示意图进入图库或 Hero。唯一例外是 `images/struct-*.png` 与 `teardown-preview.png`（3D 控制台审片静帧），它们只出现在 01 区并明确标注「3D 示意」。素材不够时宁可少放图，不得用 AI 图补位；也绝不允许调用图像生成工具「补一张」。
+- **每张实拍图必须可追溯**：`gallery.items[].full` 写明拍摄背景 + 「· Wikimedia Commons · 原始文件名」；`images/README.md` 有逐张来源表；`images/real/` 与 `_work/photos.json` 一并提交作为凭证。
 - **口径**：只采信官方公开发布与权威媒体；查不到写「公开资料未披露」，不推测型号、参数、内部构造或行动细节。无实战战果就直说。
-- **免责声明**：页脚、站点 README、`images/README.md` 三处保留「图集为公开实拍照片，版权归原作者与发布机构 / 3D 为科普示意 / 参数整理自公开资料 / 仅供爱好者交流」。
+- **免责声明**：页脚、站点 README、`images/README.md` 三处保留「图集为公开实拍照片，版权归原作者与发布机构 / 3D 为科普示意 / 参数整理自公开资料 / 仅供爱好者交流」；三处都不得再出现「AI 生成示意图」字样。
 - **不直接编辑构建产物**：改文案改 JSON 后重跑 `scaffold.py`；改模型改 `<id>-sim/` 后重新 build → fuse。融合后要重新融合，先用 `unfuse.py` 还原 iframe 版（备份文件过期时尤其如此）。
 - **验收**：`verify.py` 与 `verify_sim.mjs` 的 JS 错误必须为 `none`；人工目视确认 3D 模型、中文面板、主站样式未受污染；融合版首屏截图应与融合前字节一致。
 - **必须登记聚合页**：新站点完成后按 `references/aggregator.md` 更新根目录 `index.html` 与 `README.md`，并用浏览器打开核对。
@@ -105,7 +107,8 @@ python $SKILL/scripts/thumb.py --site ./f22-site
 | 3D 区错位留白 | `innerWidth` 未替换；查 `fuse.py` 打印的适配次数 |
 | 换模型后 3D 没变 | 改的是内联产物；应改 `<id>-sim/` → build → 审片 → fuse |
 | 融合后要换模型 / 改文案 | 备份过期时先 `python <skill>/scripts/unfuse.py --site <站点>` 还原 iframe 版，再 fuse |
-| Commons 下载失败 | 文件名与 Commons 标题逐字核对；分批 `--limit`，`collect.py` 支持续传 |
+| Commons 下载失败 | 文件名与 Commons 标题逐字核对；分批 `--limit`，`collect.py` 支持续传；搜索 API 不稳时改用 `categorymembers` 列分类；Python SSL 失败时脚本自动改用 curl |
+| 老站点里有 AI 生成图 | 按 `references/photos.md` 第 7 节迁移：下载实拍 → 替换 → 改三处文案 → 重跑 `thumb.py` → `verify.py` |
 | 审片脚本找不到 playwright | 确认 `~/.workbuddy/skills/teardown` 已 `npm install`，或设 `TEARDOWN_HOME` |
 | 板块语义不对（航母出现「首飞」） | 按 `equipment-catalog.md` 调整文案 |
 | 聚合页没有新装备 | 按 `aggregator.md` 核对 `SITES`、Hero 副标题、概况表、链接一览表、README |
